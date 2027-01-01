@@ -325,7 +325,7 @@ function telaEstoque(){
   var valorEstoque=S.products.reduce(function(s,p){return s+Number(p.stock||0)*Number(p.cost||0);},0);
   return '<h2>Estoque de materiais</h2><p>Valor em estoque (custo): <b>'+brl(valorEstoque)+'</b></p>'
     +'<input class="busca" placeholder="Buscar produto ou categoria…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
-    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button></div>'
+    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
     +(lista.length?'<div class="lista">'+lista.map(function(p){
       var margem=Number(p.price)>0?Math.round((p.price-p.cost)/p.price*100):0;
       var baixo=Number(p.stock||0)<=Number(p.minStock||0);
@@ -381,6 +381,147 @@ function salvarAjuste(id){
   S.stockMoves.push({id:uid(),date:hoje(),productId:id,qty:q,reason:val('aj-motivo')||'ajuste'});
   salvar();fecharModal();render();
 }
+
+/* ---------- Importar planilha de produtos (Mercado Pago Gestão etc.) ---------- */
+var importacaoPendente=null;
+function normalizarTxt(t){return String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function numeroPlanilha(v){
+  if(typeof v==='number')return v;
+  var t=String(v==null?'':v).replace(/R\$/gi,'').trim();if(!t)return 0;
+  if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+  var n=parseFloat(t);return isNaN(n)?0:n;
+}
+function mapearColunas(cab){
+  var regras={
+    name:['nome do produto','nome','produto','descricao','item','titulo'],
+    price:['preco de venda','preco venda','preco','valor de venda','valor','preco unitario'],
+    cost:['preco de custo','custo','valor de custo'],
+    stock:['estoque atual','quantidade em estoque','estoque','quantidade','qtd','saldo','estoque disponivel'],
+    category:['categoria','grupo','departamento'],
+    unit:['unidade','un','medida'],
+    sku:['sku','codigo de barras','codigo','cod','referencia','ean']
+  };
+  var mapa={},usadas={};
+  Object.keys(regras).forEach(function(campo){
+    for(var r=0;r<regras[campo].length;r++){
+      for(var i=0;i<cab.length;i++){
+        if(usadas[i])continue;
+        if(normalizarTxt(cab[i])===regras[campo][r]){mapa[campo]=i;usadas[i]=1;return;}
+      }
+    }
+  });
+  // segunda passada: contem (ex.: "Preço (R$)")
+  Object.keys(regras).forEach(function(campo){
+    if(mapa[campo]!=null)return;
+    for(var r=0;r<regras[campo].length;r++){
+      for(var i=0;i<cab.length;i++){
+        if(usadas[i])continue;
+        if(normalizarTxt(cab[i]).indexOf(regras[campo][r])>=0){mapa[campo]=i;usadas[i]=1;return;}
+      }
+    }
+  });
+  return mapa;
+}
+function linhasParaProdutos(linhas){
+  // acha a linha de cabecalho: a que tem nome/produto e preco ou estoque
+  var cabIdx=-1,mapa=null;
+  for(var i=0;i<Math.min(linhas.length,15);i++){
+    var m=mapearColunas(linhas[i]||[]);
+    if(m.name!=null&&(m.price!=null||m.stock!=null)){cabIdx=i;mapa=m;break;}
+  }
+  if(cabIdx<0)return null;
+  var produtos=[];
+  for(var j=cabIdx+1;j<linhas.length;j++){
+    var l=linhas[j]||[];
+    var nome=String(l[mapa.name]==null?'':l[mapa.name]).trim();
+    if(!nome)continue;
+    var un=mapa.unit!=null?String(l[mapa.unit]||'').trim().toLowerCase():'';
+    produtos.push({
+      name:nome,
+      category:(mapa.category!=null&&String(l[mapa.category]||'').trim())?String(l[mapa.category]).trim():'Outros',
+      unit:UNIDADES.indexOf(un)>=0?un:'un',
+      cost:mapa.cost!=null?numeroPlanilha(l[mapa.cost]):0,
+      price:mapa.price!=null?numeroPlanilha(l[mapa.price]):0,
+      stock:mapa.stock!=null?numeroPlanilha(l[mapa.stock]):0,
+      sku:mapa.sku!=null?String(l[mapa.sku]||'').trim():''
+    });
+  }
+  return produtos;
+}
+function parseCSV(texto){
+  var primeira=texto.split(/\r?\n/)[0]||'';
+  var sep=[';','\t',','].sort(function(a,b){return primeira.split(b).length-primeira.split(a).length;})[0];
+  var linhas=[],linha=[],campo='',aspas=false;
+  for(var i=0;i<texto.length;i++){
+    var c=texto[i];
+    if(aspas){
+      if(c==='"'){if(texto[i+1]==='"'){campo+='"';i++;}else aspas=false;}
+      else campo+=c;
+    }else if(c==='"')aspas=true;
+    else if(c===sep){linha.push(campo);campo='';}
+    else if(c==='\n'||c==='\r'){
+      if(c==='\r'&&texto[i+1]==='\n')i++;
+      linha.push(campo);campo='';linhas.push(linha);linha=[];
+    }else campo+=c;
+  }
+  if(campo||linha.length){linha.push(campo);linhas.push(linha);}
+  return linhas;
+}
+function carregarSheetJS(cb){
+  if(window.XLSX)return cb(true);
+  var sc=document.createElement('script');
+  sc.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  sc.onload=function(){cb(true);};
+  sc.onerror=function(){cb(false);};
+  document.head.appendChild(sc);
+}
+function importarPlanilha(input){
+  var f=input.files&&input.files[0];input.value='';if(!f)return;
+  var ehExcel=/\.(xlsx|xls)$/i.test(f.name);
+  var r=new FileReader();
+  r.onload=function(){
+    function processar(linhas){
+      var produtos=linhas?linhasParaProdutos(linhas):null;
+      if(!produtos||!produtos.length){alert('Não achei produtos nessa planilha. Confira se ela tem colunas de nome, preço e estoque — ou me mande o arquivo que eu preparo.');return;}
+      importacaoPendente=produtos;
+      var existentes={};S.products.forEach(function(p){existentes[normalizarTxt(p.name)]=1;});
+      var novos=produtos.filter(function(p){return !existentes[normalizarTxt(p.name)];}).length;
+      var amostra=produtos.slice(0,5).map(function(p){return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+esc(p.category)+' · Venda '+brl(p.price)+' · Estoque '+p.stock+' '+esc(p.unit)+'</small></div></div>';}).join('');
+      abrirModal('<h3>Importar '+produtos.length+' produtos</h3>'
+        +'<p>'+novos+' novos e '+(produtos.length-novos)+' já existentes (esses só atualizam preço e estoque, sem duplicar).</p>'
+        +'<div class="lista">'+amostra+'</div>'
+        +(produtos.length>5?'<p><small>…e mais '+(produtos.length-5)+' produtos.</small></p>':'')
+        +'<div class="acoes"><button class="btn bloco" onclick="confirmarImportacao()">Importar agora</button>'
+        +'<button class="btn sec bloco" onclick="importacaoPendente=null;fecharModal()">Cancelar</button></div>');
+    }
+    if(ehExcel){
+      carregarSheetJS(function(ok){
+        if(!ok){alert('Preciso de internet pra ler planilha do Excel. Conecte e tente de novo, ou salve a planilha como CSV.');return;}
+        try{
+          var wb=XLSX.read(new Uint8Array(r.result),{type:'array'});
+          var ws=wb.Sheets[wb.SheetNames[0]];
+          processar(XLSX.utils.sheet_to_json(ws,{header:1,defval:''}));
+        }catch(e){alert('Não consegui ler essa planilha do Excel.');}
+      });
+    }else processar(parseCSV(String(r.result)));
+  };
+  if(ehExcel)r.readAsArrayBuffer(f);else r.readAsText(f);
+}
+function confirmarImportacao(){
+  if(!importacaoPendente)return;
+  var porNome={};S.products.forEach(function(p){porNome[normalizarTxt(p.name)]=p;});
+  var novos=0,atualizados=0;
+  importacaoPendente.forEach(function(np){
+    var ex=porNome[normalizarTxt(np.name)];
+    if(ex){ex.price=np.price;ex.stock=np.stock;if(np.cost)ex.cost=np.cost;if(np.sku)ex.sku=np.sku;atualizados++;}
+    else{var p={id:uid(),name:np.name,category:np.category,unit:np.unit,cost:np.cost,price:np.price,stock:np.stock,minStock:0,photo:'',sku:np.sku};S.products.push(p);porNome[normalizarTxt(p.name)]=p;novos++;}
+  });
+  importacaoPendente=null;
+  salvar();fecharModal();ir('estoque');
+  alert('Pronto! '+novos+' produtos novos e '+atualizados+' atualizados.');
+}
+
 /* ---------- Clientes / fiado ---------- */
 function dividaCliente(id){return S.bills.filter(function(b){return b.type==='receber'&&b.customerId===id&&!b.cancelled;}).reduce(function(s,b){return s+saldoContaBill(b);},0);}
 function telaClientes(){
