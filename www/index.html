@@ -99,6 +99,51 @@ textarea{min-height:70px}
 .venda-total b{font-size:34px;line-height:1.15}
 .venda-total .troco{font-size:17px;font-weight:800;color:#86efac;margin-top:4px}
 .campo-alerta{border-color:var(--vermelho)!important;box-shadow:0 0 0 2px #fee2e2}
+/* ---------- Área de estoque ---------- */
+.est-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.est-card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:13px;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.05);font:inherit;color:inherit}
+.est-card .rot{font-size:11px;color:var(--cinza);text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+.est-card .val{font-size:21px;font-weight:900;margin-top:3px;line-height:1.15}
+.est-card small{color:var(--cinza);font-weight:700}
+button.est-card{cursor:pointer}
+button.est-card.ativo{border-color:var(--laranja);background:#fff7ed;box-shadow:0 0 0 2px #fed7aa inset}
+.est-card.alerta-card .val{color:var(--laranja2)}
+.est-busca-linha{display:flex;gap:8px;align-items:stretch}
+.est-busca-linha .est-busca{flex:1;font-size:17px;padding:14px;border:2px solid var(--laranja)}
+.est-limpar{white-space:nowrap}
+.est-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.est-chip{flex:0 0 auto;border:2px solid var(--borda);background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:800;cursor:pointer;color:var(--preto)}
+.est-chip .n{background:#f3f4f6;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:12px}
+.est-chip.ativo{border-color:var(--preto);background:var(--preto);color:#fff}
+.est-chip.ativo .n{background:var(--laranja);color:#111}
+.est-chip.alerta-chip{border-color:#fed7aa;background:#fff7ed;color:#92400e}
+.est-chip.alerta-chip.ativo{border-color:var(--laranja2);background:var(--laranja);color:#111}
+.est-chip.sem-chip{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+.est-chip.sem-chip.ativo{border-color:var(--vermelho);background:var(--vermelho);color:#fff}
+.est-barra{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 12px}
+.est-contador{font-weight:800;color:#374151}
+.est-ordem{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#374151}
+.est-ordem select{width:auto;padding:10px;font-size:14px}
+.est-regra{color:var(--cinza);font-size:13px;margin:2px 0 0}
+.est-item{background:#fff;border:1px solid var(--borda);border-left:6px solid #d1d5db;border-radius:16px;padding:13px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.est-item.baixo{border-left-color:var(--laranja);background:#fffdf7}
+.est-item.sem{border-left-color:var(--vermelho);background:#fffafa}
+.est-item img{width:56px;height:56px;object-fit:cover;border-radius:12px}
+.est-item .info{flex:1;min-width:0}
+.est-item .nome{font-weight:900;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.est-item .meta{color:var(--cinza);font-size:13px;margin-top:3px}
+.est-item .precos{font-size:13px;margin-top:4px;color:#374151}
+.est-item .precos b{color:var(--preto)}
+.est-qtd{text-align:center;min-width:74px;background:#f9fafb;border:1px solid var(--borda);border-radius:14px;padding:8px 6px}
+.est-qtd b{display:block;font-size:21px;line-height:1.05}
+.est-qtd small{color:var(--cinza);font-weight:800}
+.est-item.baixo .est-qtd{background:#fff7ed;border-color:#fed7aa;color:#92400e}
+.est-item.sem .est-qtd{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.est-acoes{display:flex;flex-direction:column;gap:7px}
+.est-selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.est-mais{margin:14px 0}
+@media(max-width:640px){.est-resumo{grid-template-columns:repeat(2,1fr)}.est-item{align-items:flex-start}.est-acoes{flex-direction:row}.est-item .info{flex-basis:calc(100% - 130px)}}
+@media(max-width:420px){.est-item{flex-wrap:wrap}.est-acoes{width:100%}.est-acoes .btn{flex:1}.est-qtd{min-width:66px}}
 @media(max-width:480px){.pag-grade{grid-template-columns:repeat(2,1fr)}.cart-item .controles{grid-template-columns:auto 64px auto 1fr auto}}
 @media(min-width:700px){.modal{align-items:center;border-radius:20px}.modal-fundo{align-items:center}}
 </style>
@@ -488,22 +533,105 @@ function whatsOrcamento(id){
 }
 
 /* ---------- Estoque ---------- */
+var estBusca='',estCategoria='',estAlerta='',estOrdem='nome',estLimite=60;
+function estoqueStatus(p){
+  var q=Number(p.stock||0),min=Number(p.minStock||0);
+  if(q<=0)return 'sem';
+  if(min>0)return q<=min?'baixo':'ok';
+  return q<=5?'baixo':'ok';
+}
+function estBuscar(v){
+  estBusca=v;estLimite=60;render();
+  var e=document.getElementById('est-busca');
+  if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(err){}}
+}
+function estCat(c){estCategoria=(estCategoria===c?'':c);estLimite=60;render();}
+function estFiltroAlerta(t){estAlerta=(estAlerta===t?'':t);estLimite=60;render();}
+function estOrdemMudou(v){estOrdem=v;estLimite=60;render();}
+function estLimpar(){estBusca='';estCategoria='';estAlerta='';estOrdem='nome';estLimite=60;render();}
+function estMostrarMais(){estLimite+=60;render();}
 function telaEstoque(){
-  var lista=S.products.slice();
-  if(filtro)lista=lista.filter(function(p){return (p.name+' '+p.category).toLowerCase().indexOf(filtro.toLowerCase())>=0;});
-  var valorEstoque=S.products.reduce(function(s,p){return s+Number(p.stock||0)*Number(p.cost||0);},0);
-  return '<h2>Estoque de materiais</h2><p>Valor em estoque (custo): <b>'+brl(valorEstoque)+'</b></p>'
-    +'<input class="busca" placeholder="Buscar produto ou categoria…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+  var todos=S.products.slice();
+  var valorCusto=todos.reduce(function(s,p){return s+Number(p.stock||0)*Number(p.cost||0);},0);
+  var valorVenda=todos.reduce(function(s,p){return s+Number(p.stock||0)*Number(p.price||0);},0);
+  var nBaixo=0,nSem=0,catMap={};
+  todos.forEach(function(p){
+    var st=estoqueStatus(p);
+    if(st==='baixo')nBaixo++;else if(st==='sem')nSem++;
+    var c=String(p.category||'').trim()||'Sem categoria';
+    catMap[c]=(catMap[c]||0)+1;
+  });
+  var categorias=Object.keys(catMap).sort(function(a,b){return catMap[b]-catMap[a]||a.localeCompare(b,'pt-BR');});
+  var termos=normalizarBusca(estBusca).trim().split(/\s+/).filter(Boolean);
+  var lista=todos.filter(function(p){
+    if(estCategoria&&String(p.category||'').trim()!==estCategoria&&!(estCategoria==='Sem categoria'&&!String(p.category||'').trim()))return false;
+    var st=estoqueStatus(p);
+    if(estAlerta==='alertas'&&st==='ok')return false;
+    if((estAlerta==='baixo'||estAlerta==='sem')&&st!==estAlerta)return false;
+    if(termos.length){
+      var alvo=normalizarBusca(p.name+' '+(p.category||'')+' '+(p.sku||''));
+      for(var i=0;i<termos.length;i++)if(alvo.indexOf(termos[i])<0)return false;
+    }
+    return true;
+  });
+  lista.sort(function(a,b){
+    if(estAlerta)return Number(a.stock||0)-Number(b.stock||0)||String(a.name).localeCompare(String(b.name),'pt-BR');
+    if(estOrdem==='menor')return Number(a.stock||0)-Number(b.stock||0)||String(a.name).localeCompare(String(b.name),'pt-BR');
+    if(estOrdem==='valor')return Number(b.stock||0)*Number(b.cost||0)-Number(a.stock||0)*Number(a.cost||0)||String(a.name).localeCompare(String(b.name),'pt-BR');
+    if(estOrdem==='maior')return Number(b.stock||0)-Number(a.stock||0)||String(a.name).localeCompare(String(b.name),'pt-BR');
+    return String(a.name).localeCompare(String(b.name),'pt-BR');
+  });
+  var mostrando=lista.slice(0,estLimite);
+  var temFiltro=!!(estBusca||estCategoria||estAlerta);
+  var html='<h2>Estoque de materiais</h2>'
+    +'<div class="est-resumo">'
+    +'<div class="est-card"><div class="rot">Produtos</div><div class="val">'+todos.length+'</div><small>cadastrados</small></div>'
+    +'<div class="est-card"><div class="rot">Valor em estoque</div><div class="val">'+brl(valorCusto)+'</div><small>pelo custo</small></div>'
+    +'<div class="est-card"><div class="rot">Venda potencial</div><div class="val">'+brl(valorVenda)+'</div><small>se vender tudo</small></div>'
+    +'<button type="button" class="est-card alerta-card'+(estAlerta==='alertas'?' ativo':'')+'" onclick="estFiltroAlerta(\'alertas\')"><div class="rot">⚠️ Alertas</div><div class="val">'+(nBaixo+nSem)+'</div><small>'+nBaixo+' baixo(s) · '+nSem+' sem estoque</small></button>'
+    +'</div>'
+    +'<div class="est-busca-linha"><input id="est-busca" class="est-busca" placeholder="🔎 Buscar por nome, categoria ou código…" value="'+esc(estBusca)+'" oninput="estBuscar(this.value)">'
+    +(temFiltro?'<button type="button" class="btn sec est-limpar" onclick="estLimpar()">Limpar filtros</button>':'')
+    +'</div>'
+    +'<div class="est-chips">'
+    +'<button type="button" class="est-chip'+(!estCategoria?' ativo':'')+'" onclick="estCat(\'\')">Todas<span class="n">'+todos.length+'</span></button>'
+    +categorias.map(function(c){return '<button type="button" class="est-chip'+(estCategoria===c?' ativo':'')+'" data-cat="'+esc(c)+'" onclick="estCat(this.dataset.cat)">'+esc(c)+'<span class="n">'+catMap[c]+'</span></button>';}).join('')
+    +'</div>'
+    +'<div class="est-chips" style="padding-top:2px">'
+    +'<button type="button" class="est-chip alerta-chip'+(estAlerta==='baixo'?' ativo':'')+'" onclick="estFiltroAlerta(\'baixo\')">⚠️ Estoque baixo<span class="n">'+nBaixo+'</span></button>'
+    +'<button type="button" class="est-chip sem-chip'+(estAlerta==='sem'?' ativo':'')+'" onclick="estFiltroAlerta(\'sem\')">🔴 Sem estoque<span class="n">'+nSem+'</span></button>'
+    +'</div>'
+    +'<p class="est-regra">Alerta: <b>sem estoque</b> = 0 ou menos · <b>baixo</b> = até o estoque mínimo do produto, ou até 5 quando não há mínimo definido.</p>'
     +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
-    +(lista.length?'<div class="lista">'+lista.map(function(p){
-      var margem=Number(p.price)>0?Math.round((p.price-p.cost)/p.price*100):0;
-      var baixo=Number(p.stock||0)<=Number(p.minStock||0);
-      return '<div class="item">'+(p.photo?'<img src="'+p.photo+'" alt="">':'')
-        +'<div class="info"><b>'+esc(p.name)+'</b><small>'+esc(p.category)+' · Custo '+brl(p.cost)+' · Venda '+brl(p.price)+' · Margem '+margem+'%</small></div>'
-        +'<span class="selo '+(baixo?'vermelho':'verde')+'">'+p.stock+' '+esc(p.unit)+'</span>'
-        +'<button class="btn sec peq" onclick="formProduto(\''+p.id+'\')">Editar</button>'
-        +'<button class="btn sec peq" onclick="ajusteEstoque(\''+p.id+'\')">± Estoque</button></div>';}).join('')+'</div>'
-      :vazio('Nenhum produto cadastrado. Toque em “Novo produto”.'));
+    +'<div class="est-barra"><span class="est-contador">'+lista.length+' de '+todos.length+' produtos'+(mostrando.length<lista.length?' · mostrando '+mostrando.length:'')+'</span>'
+    +'<label class="est-ordem" style="margin:0">Ordenar <select onchange="estOrdemMudou(this.value)">'
+    +'<option value="nome"'+(estOrdem==='nome'?' selected':'')+'>Nome A–Z</option>'
+    +'<option value="menor"'+(estOrdem==='menor'?' selected':'')+'>Menor estoque</option>'
+    +'<option value="maior"'+(estOrdem==='maior'?' selected':'')+'>Maior estoque</option>'
+    +'<option value="valor"'+(estOrdem==='valor'?' selected':'')+'>Maior valor em estoque</option>'
+    +'</select></label></div>';
+  if(!todos.length)return html+vazio('Nenhum produto cadastrado. Toque em “Novo produto” ou importe a planilha.');
+  if(!lista.length)return html+'<div class="vazio">Nenhum produto encontrado com essa busca/filtro.<br><br><button type="button" class="btn sec" onclick="estLimpar()">Limpar filtros</button></div>';
+  html+='<div class="lista">'+mostrando.map(function(p){
+    var st=estoqueStatus(p);
+    var margem=Number(p.price)>0?Math.round((p.price-p.cost)/p.price*100):null;
+    var selos='';
+    if(st==='sem')selos+='<span class="selo vermelho">🔴 Sem estoque</span>';
+    else if(st==='baixo')selos+='<span class="selo">⚠️ Estoque baixo</span>';
+    if(!(Number(p.price)>0))selos+='<span class="selo cinza">sem preço</span>';
+    return '<div class="est-item '+(st==='ok'?'':st)+'">'
+      +(p.photo?'<img src="'+p.photo+'" alt="">':'')
+      +'<div class="info"><div class="nome">'+esc(p.name)+'</div>'
+      +'<div class="meta">'+esc(p.category||'Sem categoria')+(p.sku?' · Cód. '+esc(p.sku):'')+(Number(p.minStock)>0?' · mínimo '+p.minStock+' '+esc(p.unit):'')+'</div>'
+      +'<div class="precos">Custo <b>'+brl(p.cost)+'</b> → Venda <b>'+brl(p.price)+'</b>'+(margem!==null?' · Margem <b>'+margem+'%</b>':'')+' · Em estoque <b>'+brl(Number(p.stock||0)*Number(p.cost||0))+'</b></div>'
+      +(selos?'<div class="est-selos">'+selos+'</div>':'')
+      +'</div>'
+      +'<div class="est-qtd"><b>'+p.stock+'</b><small>'+esc(p.unit)+'</small></div>'
+      +'<div class="est-acoes"><button class="btn sec peq" onclick="formProduto(\''+p.id+'\')">Editar</button>'
+      +'<button class="btn sec peq" onclick="ajusteEstoque(\''+p.id+'\')">± Estoque</button></div></div>';
+  }).join('')+'</div>';
+  if(mostrando.length<lista.length)html+='<button type="button" class="btn sec bloco est-mais" onclick="estMostrarMais()">Mostrar mais '+(lista.length-mostrando.length)+' produtos</button>';
+  return html;
 }
 var fotoTemp='';
 function formProduto(id){
@@ -511,7 +639,7 @@ function formProduto(id){
   fotoTemp=p.photo||'';
   abrirModal('<h3>'+(id?'Editar produto':'Novo produto')+'</h3>'
     +campo('Nome do produto','p-nome','text',p.name)
-    +'<div class="linha2"><div>'+campoSel('Categoria','p-cat',CATEGORIAS.map(function(c){return '<option'+(c===p.category?' selected':'')+'>'+c+'</option>';}).join(''))+'</div>'
+    +'<div class="linha2"><div>'+campoSel('Categoria','p-cat',(CATEGORIAS.indexOf(p.category)>=0?CATEGORIAS:[p.category].concat(CATEGORIAS)).map(function(c){return '<option'+(c===p.category?' selected':'')+'>'+esc(c)+'</option>';}).join(''))+'</div>'
     +'<div>'+campoSel('Unidade','p-un',UNIDADES.map(function(u){return '<option'+(u===p.unit?' selected':'')+'>'+u+'</option>';}).join(''))+'</div></div>'
     +'<div class="linha2"><div>'+campo('Preço de custo (R$)','p-custo','number',p.cost,'step="any" min="0"')+'</div>'
     +'<div>'+campo('Preço de venda (R$)','p-preco','number',p.price,'step="any" min="0"')+'</div></div>'
