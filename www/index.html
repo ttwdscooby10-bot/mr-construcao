@@ -619,16 +619,35 @@ function telaInicio(){
     +'<div class="card"><span class="icone">🏦</span><div class="rot">Saldo caixa e bancos</div><div class="val '+(saldoBancos<0?'neg':'pos')+'">'+brl(saldoBancos)+'</div></div>'
     +'<div class="card"><span class="icone">💰</span><div class="rot">Lucro bruto do mês</div><div class="val '+(lucro<0?'neg':'pos')+'">'+brl(lucro)+'</div></div>'
     +'</div>';
-  /* Despesas do mes: mesma definicao das Metricas/DRE (metCalcular):
-     contas a pagar pagas no mes pela data do pagamento, incluindo saida
-     de dinheiro e conta antiga paga agora; retirada do dono fica fora. */
-  var despCats=Object.keys(metR.despPorCategoria).map(function(c){return{rotulo:c,valor:metR.despPorCategoria[c]};}).filter(function(l){return l.valor>0.004;}).sort(function(a,b){return b.valor-a.valor;}).slice(0,5);
-  var despComp='';
-  if(metAnt.despesasPagas>0.004){var dpct=(metR.despesasPagas-metAnt.despesasPagas)/metAnt.despesasPagas*100;despComp='<span class="met-comp '+(dpct>0.05?'neg':(dpct<-0.05?'pos':''))+'">'+(dpct>0.05?'↑':(dpct<-0.05?'↓':'→'))+' '+Math.abs(dpct).toFixed(0)+'% vs '+metIv.antRot+'</span>';}
-  else if(metR.despesasPagas>0.004)despComp='<span class="met-comp">sem despesa paga no mês passado até o mesmo dia</span>';
-  html+='<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><span class="icone">💸</span><div class="rot">Despesas do mês</div><div class="val neg" style="font-size:28px">'+brl(metR.despesasPagas)+'</div><small>contas pagas no mês, pela data do pagamento · sem retirada do dono (mesmo critério das Métricas e do DRE)</small></div><div>'+despComp+'</div></div>'
-    +(despCats.length?metBarrasHtml(despCats):'<p class="met-nota">Nenhuma despesa paga neste mês ainda.</p>')
-    +'<div class="acoes"><button class="btn sec peq" onclick="ir(\'contas\')">📅 Ver contas</button><button class="btn sec peq" onclick="ir(\'saidas\')">💸 Saída de dinheiro</button></div></div>';
+  /* Despesas do mes -- FALTA PAGAR (pedido do Scool): saldo em aberto
+     (valor - ja pago) das contas A PAGAR vencidas + vencendo neste mes.
+     Conta paga, a receber, retirada/saida ja paga e mes futuro ficam fora
+     do total; o ja pago no mes aparece so como linha secundaria. */
+  var proxMes=addMeses(mes,1);
+  var aPagarAberto=S.bills.filter(function(b){return b.type==='pagar'&&!b.cancelled&&saldoContaBill(b)>0.004;});
+  var faltaLista=aPagarAberto.filter(function(b){return (b.dueDate||'9999-12-31')<proxMes;}).sort(function(a,b){return (a.dueDate||'').localeCompare(b.dueDate||'');});
+  var faltaVencidas=faltaLista.filter(function(b){return (b.dueDate||'')<h;});
+  var faltaEsteMes=faltaLista.filter(function(b){return (b.dueDate||'')>=h;});
+  var somaSaldo=function(lista){return lista.reduce(function(s2,b){return s2+saldoContaBill(b);},0);};
+  var faltaTotal=somaSaldo(faltaLista),faltaVencido=somaSaldo(faltaVencidas),faltaMes=somaSaldo(faltaEsteMes);
+  var faltaFuturo=somaSaldo(aPagarAberto.filter(function(b){return (b.dueDate||'')>=proxMes;}));
+  var faltaLinhas=faltaLista.slice(0,5).map(function(b){
+    var venc=b.dueDate&&b.dueDate<h,hojeV=b.dueDate===h;
+    return '<div class="item"><div class="info"><b>'+esc(b.description||'Conta a pagar')+'</b><small>'+(venc?'🔴 vencida em ':hojeV?'🟠 vence hoje, ':'vence ')+fmtData(b.dueDate)+(b.category?' · '+esc(b.category):'')+(Number(b.paid||0)>0?' · já pago '+brl(b.paid)+' de '+brl(b.amount):'')+'</small></div>'
+      +(venc?'<span class="selo vermelho">vencida</span>':hojeV?'<span class="selo">hoje</span>':'')
+      +'<b class="neg">'+brl(saldoContaBill(b))+'</b></div>';
+  }).join('');
+  html+='<div class="card" style="margin-top:12px"><div><span class="icone">💸</span><div class="rot">Despesas do mês — falta pagar</div>'
+    +'<div class="val '+(faltaTotal>0.004?'neg':'pos')+'" style="font-size:28px">'+brl(faltaTotal)+'</div>'
+    +'<small>contas a pagar vencidas + vencendo neste mês, só o saldo que falta (parcial entra pelo restante)</small></div>'
+    +(faltaTotal>0.004
+      ?'<p style="margin:10px 0 0">'+(faltaVencidas.length?'<b class="neg">🔴 Vencido: '+brl(faltaVencido)+'</b> ('+faltaVencidas.length+' conta(s))':'<b class="pos">Nada vencido</b>')
+        +' · <b>Vence ainda este mês: '+brl(faltaMes)+'</b> ('+faltaEsteMes.length+' conta(s))</p>'
+        +'<div class="lista" style="margin-top:10px">'+faltaLinhas+'</div>'
+        +(faltaLista.length>5?'<p class="met-nota">…e mais '+(faltaLista.length-5)+' conta(s) em Ver contas.</p>':'')
+      :'<p class="met-nota">🎉 Nada falta pagar neste mês: nenhuma conta a pagar vencida nem vencendo até o fim do mês.</p>')
+    +'<p class="met-nota">Já pago no mês: '+brl(metR.despesasPagas)+(faltaFuturo>0.004?' · mais '+brl(faltaFuturo)+' a pagar nos próximos meses':'')+'</p>'
+    +'<div class="acoes"><button class="btn peq" onclick="ir(\'contas\')">📅 Ver contas</button><button class="btn sec peq" onclick="formConta()">＋ Nova conta</button></div></div>';
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'relatorios\')"><span>📊 <b>Faturamento do mês: '+brl(metR.faturamento)+'</b> '+metComparativo(metR.faturamento,metAnt.faturamento)+'<small>Ticket médio '+brl(metR.ticket)+' · '+metR.nVendas+' venda(s) no mês</small></span><span class="met-resumo-seta">Ver métricas ›</span></button>';
   var fx30=fluxoCalcular(30);
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'fluxo\')"><span>🌊 <b>Saldo previsto em 30 dias: '+brl(fx30.saldoFinal)+'</b>'+(fx30.primeiroNegativo?' <span class="met-comp neg">⚠️ caixa fica negativo em '+fmtData(fx30.primeiroNegativo)+'</span>':'')+'<small>Entra '+brl(fx30.totalEntra)+' · sai '+brl(fx30.totalSai)+' nas contas já lançadas</small></span><span class="met-resumo-seta">Ver fluxo ›</span></button>';
