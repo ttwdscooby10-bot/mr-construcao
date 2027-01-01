@@ -68,6 +68,38 @@ textarea{min-height:70px}
 .busca{margin-bottom:12px}
 .item-row{display:grid;grid-template-columns:1fr 74px 96px 40px;gap:7px;margin-bottom:8px}
 .item-row input,.item-row select{padding:10px 8px;font-size:15px}
+/* ---------- Tela de venda rápida ---------- */
+.venda-secao{border:1px solid var(--borda);border-radius:16px;padding:14px;margin:14px 0;background:#fffdf8}
+.venda-secao>h4{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--laranja2)}
+.venda-busca{font-size:18px;padding:15px;border:2px solid var(--laranja)}
+.venda-resultados{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.venda-resultado{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:12px;cursor:pointer;font-size:15px}
+.venda-resultado:active{border-color:var(--laranja);background:#fff7ed}
+.venda-resultado .info{flex:1;min-width:0}.venda-resultado b{display:block}
+.venda-resultado small{color:var(--cinza)}
+.venda-resultado .preco{font-weight:800;white-space:nowrap}
+.venda-resultado .mais{background:var(--laranja);color:#111;font-weight:900;border-radius:10px;padding:8px 12px;white-space:nowrap}
+.cart-item{border:1px solid var(--borda);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.cart-item .topo{display:flex;gap:8px;align-items:flex-start}
+.cart-item .nome{flex:1;min-width:0;font-weight:800}
+.cart-item .controles{display:grid;grid-template-columns:auto 76px auto 1fr auto;gap:8px;align-items:center;margin-top:10px}
+.cart-item .controles input{padding:10px 6px;text-align:center;font-size:16px}
+.cart-item .qbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--borda);background:#fff7ed;font-size:22px;font-weight:900;cursor:pointer}
+.cart-item .subtotal{font-weight:900;font-size:17px;text-align:right;white-space:nowrap}
+.cart-item .preco-linha{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--cinza);font-size:13px;font-weight:700}
+.cart-item .preco-linha input{width:110px;padding:8px;font-size:15px}
+.aviso-preco{background:#fef3c7;color:#92400e;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:800;margin-top:8px}
+.pag-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.pag-btn{padding:15px 6px;border-radius:14px;border:2px solid var(--borda);background:#fff;font-size:15px;font-weight:800;cursor:pointer;min-height:58px}
+.pag-btn span{display:block;font-size:22px;line-height:1.1}
+.pag-btn.ativo{border-color:var(--laranja);background:#fff7ed;color:var(--laranja2);box-shadow:0 0 0 2px #fed7aa inset}
+.rapidos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.venda-total{background:var(--preto);color:#fff;border-radius:16px;padding:16px;margin:14px 0;text-align:center}
+.venda-total small{display:block;color:#fbbf24;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.venda-total b{font-size:34px;line-height:1.15}
+.venda-total .troco{font-size:17px;font-weight:800;color:#86efac;margin-top:4px}
+.campo-alerta{border-color:var(--vermelho)!important;box-shadow:0 0 0 2px #fee2e2}
+@media(max-width:480px){.pag-grade{grid-template-columns:repeat(2,1fr)}.cart-item .controles{grid-template-columns:auto 64px auto 1fr auto}}
 @media(min-width:700px){.modal{align-items:center;border-radius:20px}.modal-fundo{align-items:center}}
 </style>
 </head>
@@ -187,10 +219,11 @@ function itemMudou(i,campo,valor,modo){
   else it[campo]=num(valor);
   atualizarItens(modo);
 }
-function itemRemover(i,modo){itensTemp.splice(i,1);if(!itensTemp.length)itensTemp.push({productId:'',name:'',qty:1,price:0,cost:0,unit:'un'});atualizarItens(modo);}
+function itemRemover(i,modo){itensTemp.splice(i,1);if(!itensTemp.length&&modo!=='venda')itensTemp.push({productId:'',name:'',qty:1,price:0,cost:0,unit:'un'});atualizarItens(modo);}
 function itemAdicionar(modo){itensTemp.push({productId:'',name:'',qty:1,price:0,cost:0,unit:'un'});atualizarItens(modo);}
 function atualizarItens(modo){
-  var box=document.getElementById('itens-box');if(box)box.innerHTML=linhasItens(modo);
+  var box=document.getElementById('itens-box');
+  if(box)box.innerHTML=(modo==='venda')?linhasCarrinho():linhasItens(modo);
   var t=document.getElementById('itens-total');if(t)t.textContent=brl(totalItens(itensTemp));
   calcTroco();
 }
@@ -214,33 +247,169 @@ function telaVendas(){
     +'<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button></div>'
     +(lista.length?'<div class="lista">'+lista.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda registrada ainda.'));
 }
+/* ---------- Venda rápida: busca, carrinho e pagamento ---------- */
+var vendaResultados=[];
+function normalizarBusca(t){return String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function vendaBuscar(texto){
+  var box=document.getElementById('v-resultados');if(!box)return;
+  var termo=normalizarBusca(texto).trim();
+  vendaResultados=[];
+  if(!termo){box.innerHTML='';return;}
+  var palavras=termo.split(/\s+/);
+  vendaResultados=S.products.filter(function(p){
+    var alvo=normalizarBusca(p.name+' '+(p.category||'')+' '+(p.sku||''));
+    return palavras.every(function(w){return alvo.indexOf(w)>=0;});
+  }).slice(0,12);
+  if(!vendaResultados.length){box.innerHTML='<p style="color:var(--cinza);margin:8px 0">Nenhum produto encontrado para “'+esc(texto)+'”.</p>';return;}
+  box.innerHTML=vendaResultados.map(function(p,i){
+    var semPreco=!(Number(p.price)>0);
+    return '<button type="button" class="venda-resultado" onclick="vendaAddResultado('+i+')">'
+      +'<span class="info"><b>'+esc(p.name)+'</b><small>Estoque: '+Number(p.stock||0)+' '+esc(p.unit||'un')+(p.category?' · '+esc(p.category):'')+(semPreco?' · ⚠️ sem preço':'')+'</small></span>'
+      +'<span class="preco">'+(semPreco?'—':brl(p.price))+'</span><span class="mais">＋</span></button>';
+  }).join('');
+}
+function vendaBuscaTecla(ev){
+  if(ev.key==='Enter'){ev.preventDefault();if(vendaResultados.length)vendaAddResultado(0);}
+}
+function vendaAddResultado(i){
+  var p=vendaResultados[i];if(!p)return;
+  var existente=null;
+  for(var k=0;k<itensTemp.length;k++)if(itensTemp[k].productId===p.id){existente=itensTemp[k];break;}
+  if(existente)existente.qty=Number(existente.qty||0)+1;
+  else itensTemp.push({productId:p.id,name:p.name,qty:1,price:Number(p.price||0),cost:Number(p.cost||0),unit:p.unit||'un'});
+  var busca=document.getElementById('v-busca');if(busca){busca.value='';busca.focus();}
+  vendaResultados=[];
+  var box=document.getElementById('v-resultados');if(box)box.innerHTML='';
+  atualizarItens('venda');
+}
+function linhasCarrinho(){
+  if(!itensTemp.length)return '<div class="vazio">Carrinho vazio. Busque um produto acima e toque em ＋ para adicionar.</div>';
+  return itensTemp.map(function(it,i){
+    var p=prod(it.productId);
+    var semPreco=!(Number(it.price)>0);
+    return '<div class="cart-item">'
+      +'<div class="topo"><div class="nome">'+esc(it.name)+'<br><small style="color:var(--cinza);font-weight:600">'+(p?'Estoque: '+Number(p.stock||0)+' '+esc(p.unit||'un'):'')+'</small></div>'
+      +'<button type="button" class="btn perigo peq" onclick="itemRemover('+i+',\'venda\')" title="Remover item">✕</button></div>'
+      +(semPreco?'<div class="aviso-preco">⚠️ Produto sem preço — digite o preço abaixo antes de salvar.</div>':'')
+      +'<div class="preco-linha">Preço '+esc(it.unit||'un')+': R$ <input type="number" step="any" min="0" value="'+Number(it.price||0)+'" oninput="vendaItemPreco('+i+',this.value)"></div>'
+      +'<div class="controles">'
+      +'<button type="button" class="qbtn" onclick="vendaItemQtd('+i+',-1)">−</button>'
+      +'<input type="number" step="any" min="0" value="'+Number(it.qty||0)+'" onchange="vendaItemQtdValor('+i+',this.value)" aria-label="Quantidade">'
+      +'<button type="button" class="qbtn" onclick="vendaItemQtd('+i+',1)">＋</button>'
+      +'<div class="subtotal" id="cart-sub-'+i+'">'+brl(Number(it.qty||0)*Number(it.price||0))+'</div>'
+      +'<small style="color:var(--cinza);font-weight:700">'+esc(it.unit||'un')+'</small>'
+      +'</div></div>';
+  }).join('');
+}
+function vendaItemQtd(i,delta){
+  var it=itensTemp[i];if(!it)return;
+  it.qty=Math.max(0,Number(it.qty||0)+delta);
+  if(it.qty===0)itensTemp.splice(i,1);
+  atualizarItens('venda');
+}
+function vendaItemQtdValor(i,valor){
+  var it=itensTemp[i];if(!it)return;
+  it.qty=Math.max(0,parseFloat(String(valor).replace(',','.'))||0);
+  if(it.qty===0)itensTemp.splice(i,1);
+  atualizarItens('venda');
+}
+function vendaItemPreco(i,valor){
+  var it=itensTemp[i];if(!it)return;
+  it.price=Math.max(0,parseFloat(String(valor).replace(',','.'))||0);
+  var sub=document.getElementById('cart-sub-'+i);
+  if(sub)sub.textContent=brl(Number(it.qty||0)*Number(it.price||0));
+  var t=document.getElementById('itens-total');if(t)t.textContent=brl(totalItens(itensTemp));
+  calcTroco();
+}
+function vendaTotalAtual(){return totalItens(itensTemp)-num(val('v-desconto'))+num(val('v-frete'));}
+function vendaDescontoPct(){
+  var pct=parseFloat(String(val('v-desconto-pct')).replace(',','.'))||0;
+  var el=document.getElementById('v-desconto');
+  if(el)el.value=(totalItens(itensTemp)*pct/100).toFixed(2).replace('.',',');
+  calcTroco();
+}
+function vendaDescontoRs(){
+  var sub=totalItens(itensTemp);
+  var el=document.getElementById('v-desconto-pct');
+  if(el)el.value=sub>0?String(Math.round(num(val('v-desconto'))/sub*1000)/10):'';
+  calcTroco();
+}
+function vendaPag(tipo){
+  var hidden=document.getElementById('v-pag');if(hidden)hidden.value=tipo;
+  var botoes=document.querySelectorAll('.pag-btn');
+  for(var i=0;i<botoes.length;i++)botoes[i].classList.toggle('ativo',botoes[i].getAttribute('data-pag')===tipo);
+  function mostrar(id,sim){var e=document.getElementById(id);if(e)e.style.display=sim?'':'none';}
+  mostrar('bloco-dinheiro',tipo==='dinheiro');
+  mostrar('bloco-taxa',tipo==='debito'||tipo==='credito');
+  mostrar('bloco-parcelas',tipo==='parcelado');
+  mostrar('bloco-venc',tipo==='parcelado'||tipo==='fiado');
+  mostrar('bloco-fiado-aviso',tipo==='fiado');
+  vendaClienteMudou();
+  calcTroco();
+}
+function vendaClienteMudou(){
+  var sel=document.getElementById('v-cliente');
+  var aviso=document.getElementById('v-fiado-aviso');
+  var fiadoSemCliente=val('v-pag')==='fiado'&&!(sel&&sel.value);
+  if(sel)sel.classList.toggle('campo-alerta',fiadoSemCliente);
+  if(aviso)aviso.style.display=fiadoSemCliente?'':'none';
+}
+function vendaRecebidoRapido(valor){
+  var el=document.getElementById('v-recebido');if(!el)return;
+  el.value=(valor==='exato'?Math.max(0,vendaTotalAtual()).toFixed(2).replace('.',','):valor);
+  calcTroco();
+}
 function formVenda(deOrcamento){
   if(!S.products.length){alert('Cadastre um produto no Estoque antes de vender.');ir('estoque');return;}
   var q=deOrcamento?S.quotes.filter(function(x){return x.id===deOrcamento;})[0]:null;
-  itensTemp=q?q.items.map(function(i){return Object.assign({},i);}):[{productId:'',name:'',qty:1,price:0,cost:0,unit:'un'}];
+  itensTemp=q?q.items.map(function(i){return Object.assign({},i);}):[];
+  vendaResultados=[];
+  var icones={dinheiro:'💵',pix:'📲',debito:'💳',credito:'💳',parcelado:'🗓️',fiado:'📒'};
   abrirModal('<h3>'+(q?'Virar orçamento em venda':'Nova venda')+'</h3>'
-    +campo('Data','v-data','date',hoje())
-    +campoSel('Cliente','v-cliente','<option value="">— sem cliente —</option>'+opcoes(S.customers,q?q.customerId:''))
-    +blocoItens('venda')
-    +'<div class="linha2"><div>'+campo('Desconto (R$)','v-desconto','number',q?q.discount:0,'step="any" min="0" oninput="calcTroco()"')+'</div>'
-    +'<div>'+campo('Frete/entrega (R$)','v-frete','number',q?q.freight:0,'step="any" min="0" oninput="calcTroco()"')+'</div></div>'
-    +campoSel('Forma de pagamento','v-pag',PAGAMENTOS.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join(''))
-    +'<div class="linha2"><div>'+campo('Parcelas (se parcelado)','v-parcelas','number',1,'min="1" max="36"')+'</div>'
-    +'<div>'+campo('Vencimento (fiado/parcelado)','v-venc','date',addDias(hoje(),30))+'</div></div>'
-    +'<div class="linha2"><div>'+campo('Taxa da maquininha (%)','v-taxa','number',0,'step="any" min="0"')+'</div>'
-    +'<div>'+campo('Valor recebido (dinheiro)','v-recebido','number','','step="any" min="0" oninput="calcTroco()"')+'</div></div>'
-    +'<p id="v-troco"></p>'
+    +'<div class="linha2"><div>'+campo('Data','v-data','date',hoje())+'</div>'
+    +'<div><label>Cliente</label><select id="v-cliente" onchange="vendaClienteMudou()"><option value="">— sem cliente —</option>'+opcoes(S.customers,q?q.customerId:'')+'</select></div></div>'
+    +'<div class="venda-secao"><h4>1 · Produtos</h4>'
+    +'<input id="v-busca" class="venda-busca" type="search" placeholder="🔎 Buscar produto pelo nome…" autocomplete="off" oninput="vendaBuscar(this.value)" onkeydown="vendaBuscaTecla(event)">'
+    +'<div id="v-resultados" class="venda-resultados"></div></div>'
+    +'<div class="venda-secao"><h4>2 · Carrinho</h4>'
+    +'<div id="itens-box">'+linhasCarrinho()+'</div>'
+    +'<p style="margin:10px 0 0"><b>Subtotal dos itens: <span id="itens-total">'+brl(totalItens(itensTemp))+'</span></b></p>'
+    +'<div class="linha2"><div>'+campo('Desconto (R$)','v-desconto','text',q?String(q.discount).replace('.',','):'0','inputmode="decimal" oninput="vendaDescontoRs()"')+'</div>'
+    +'<div>'+campo('Desconto (%)','v-desconto-pct','number','','step="any" min="0" max="100" placeholder="0" oninput="vendaDescontoPct()"')+'</div></div>'
+    +campo('Frete/entrega (R$)','v-frete','text',q?String(q.freight).replace('.',','):'0','inputmode="decimal" oninput="calcTroco()"')
+    +'</div>'
+    +'<div class="venda-secao"><h4>3 · Pagamento</h4>'
+    +'<input type="hidden" id="v-pag" value="dinheiro">'
+    +'<div class="pag-grade">'+PAGAMENTOS.map(function(p){return '<button type="button" class="pag-btn" data-pag="'+p[0]+'" onclick="vendaPag(\''+p[0]+'\')"><span>'+icones[p[0]]+'</span>'+p[1]+'</button>';}).join('')+'</div>'
+    +'<div id="bloco-dinheiro">'+campo('Valor recebido (dinheiro)','v-recebido','text','','inputmode="decimal" placeholder="0,00" oninput="calcTroco()"')
+    +'<div class="rapidos"><button type="button" class="btn sec peq" onclick="vendaRecebidoRapido(\'exato\')">Exato</button>'
+    +'<button type="button" class="btn sec peq" onclick="vendaRecebidoRapido(50)">R$ 50</button>'
+    +'<button type="button" class="btn sec peq" onclick="vendaRecebidoRapido(100)">R$ 100</button>'
+    +'<button type="button" class="btn sec peq" onclick="vendaRecebidoRapido(200)">R$ 200</button></div></div>'
+    +'<div id="bloco-taxa" style="display:none">'+campo('Taxa da maquininha (%)','v-taxa','text','0','inputmode="decimal"')+'</div>'
+    +'<div id="bloco-parcelas" style="display:none">'+campo('Parcelas','v-parcelas','number',1,'min="1" max="36"')+'</div>'
+    +'<div id="bloco-venc" style="display:none">'+campo('Vencimento (fiado/parcelado)','v-venc','date',addDias(hoje(),30))+'</div>'
+    +'<div id="bloco-fiado-aviso" style="display:none"><div class="aviso-preco" id="v-fiado-aviso" style="display:none">⚠️ Fiado sem cliente: escolha o cliente lá em cima pra saber quem deve.</div></div>'
     +campoSel('Conta que recebe','v-conta',opcoes(S.accounts,'caixa'))
     +campo('Obra / endereço de entrega','v-obra','text',q?q.obra:'')
+    +'</div>'
     +'<input type="hidden" id="v-orc" value="'+(q?q.id:'')+'">'
-    +'<div class="acoes"><button class="btn bloco" onclick="salvarVenda()">Salvar venda</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
-  calcTroco();
+    +'<div class="venda-total"><small>Total da venda</small><b id="v-total-grande">'+brl(0)+'</b><div class="troco" id="v-troco"></div></div>'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarVenda()">✅ Salvar venda</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+  vendaPag('dinheiro');
+  vendaDescontoRs();
+  var busca=document.getElementById('v-busca');if(busca)busca.focus();
 }
 function calcTroco(){
-  var el=document.getElementById('v-troco');if(!el)return;
-  var total=totalItens(itensTemp)-num(val('v-desconto'))+num(val('v-frete'));
-  var rec=num(val('v-recebido'));
-  el.innerHTML='<b>Total da venda: '+brl(total)+'</b>'+(rec>0?' · Troco: <b>'+brl(Math.max(0,rec-total))+'</b>':'');
+  var totalEl=document.getElementById('v-total-grande');
+  var trocoEl=document.getElementById('v-troco');
+  if(!totalEl&&!trocoEl)return;
+  var total=vendaTotalAtual();
+  if(totalEl)totalEl.textContent=brl(total);
+  if(trocoEl){
+    var rec=num(val('v-recebido'));
+    trocoEl.textContent=(val('v-pag')==='dinheiro'&&rec>0)?('Troco: '+brl(Math.max(0,rec-total))+(rec<total?' (faltam '+brl(total-rec)+')':'')):'';
+  }
 }
 function salvarVenda(){
   var itens=itensValidos();
