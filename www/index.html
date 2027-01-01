@@ -566,7 +566,7 @@ var CATEGORIAS=['Cimento e argamassa','Areia e pedra','Tijolo e bloco','Ferro e 
 var CONTA_CATEGORIAS=['Mercadoria','Aluguel','Luz','Água','Internet','Funcionários','Impostos e taxas','Empréstimo','Cartão','Fiado','Outros'];
 var UNIDADES=['un','saco','kg','m','m²','m³','barra','rolo','lata','caixa','pacote','milheiro'];
 var PAGAMENTOS=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['credito','Crédito'],['parcelado','Parcelado'],['fiado','Fiado']];
-function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0,backupLembreteDias:7,ultimoBackup:'',backupAdiadoAte:''},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[],returns:[],productCategories:[],expenseCategories:[],recurringBills:[]};}
+function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0,backupLembreteDias:7,ultimoBackup:'',backupAdiadoAte:'',precMargemPct:40,precModo:'margem',precArredondar:'centavos'},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[],returns:[],productCategories:[],expenseCategories:[],recurringBills:[]};}
 var S;
 try{S=JSON.parse(localStorage.getItem(CHAVE))||estadoInicial();}catch(e){S=estadoInicial();}
 if(!S.settings)S=estadoInicial();
@@ -640,19 +640,49 @@ function seloBill(b){var st=statusBill(b);var cls=st==='paga'?'verde':(st==='ven
 function opcoes(lista,valor,campo){return lista.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===valor?' selected':'')+'>'+esc(x[campo||'name'])+'</option>';}).join('');}
 function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
 function cabecalho(icone,titulo,sub){return '<div class="pagina-cabecalho"><div class="pagina-icone">'+icone+'</div><div><h2>'+titulo+'</h2><p>'+sub+'</p></div></div>';}
-function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
+/* Rolagem: render() recria a tela (innerHTML) e o navegador pode
+   derrubar a posição; salvar produto ainda chamava ir('estoque'),
+   que rolava pro topo. Regra: render preserva o scrollY atual e
+   restaura sem animação; só trocar de aba (ir pra outra view)
+   volta ao topo. Abrir modal guarda a posição pra voltar ao
+   mesmo lugar da lista ao fechar/salvar. */
+var _scrollToken=0,_modalScrollY=null;
+function _rolarPara(y){
+  try{window.scrollTo({top:y,left:0,behavior:'instant'});}
+  catch(e){window.scrollTo(0,y);}
+}
+function restaurarScroll(y){
+  var t=++_scrollToken;
+  var aplicar=function(){if(t===_scrollToken)_rolarPara(y);};
+  aplicar();
+  if(window.requestAnimationFrame)requestAnimationFrame(aplicar);
+}
+function ir(v){
+  var mesmaView=(v===view);
+  view=v;filtro='';render();
+  if(!mesmaView){_scrollToken++;_modalScrollY=null;_rolarPara(0);}
+}
 var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
-function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes','saidas','abc','parados','dre'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
+function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes','saidas','abc','parados','dre','precificacao'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
 function render(){
+  var y=window.scrollY||window.pageYOffset||0;
   document.getElementById('nome-loja').textContent=S.settings.storeName||'MR Construção';
   document.getElementById('logo-topo').src=S.settings.logo||'logo.png';
   renderNav();
   var el=document.getElementById('app');
-  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes,saidas:telaSaidas,abc:telaAbc,parados:telaParados,dre:telaDre};
+  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes,saidas:telaSaidas,abc:telaAbc,parados:telaParados,dre:telaDre,precificacao:telaPrecificacao};
   el.innerHTML=(telas[view]||telaInicio)();
+  if(y>0)restaurarScroll(y);
 }
-function fecharModal(){pararCameraScanner();document.getElementById('modal').innerHTML='';}
-function abrirModal(html){document.getElementById('modal').innerHTML='<div class="modal-fundo" onclick="if(event.target===this)fecharModal()"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="modal-fechar" aria-label="Fechar" onclick="fecharModal()">✕</button>'+html+'</div></div>';}
+function fecharModal(){
+  pararCameraScanner();
+  document.getElementById('modal').innerHTML='';
+  if(_modalScrollY!=null){var y=_modalScrollY;_modalScrollY=null;restaurarScroll(y);}
+}
+function abrirModal(html){
+  if(_modalScrollY==null)_modalScrollY=window.scrollY||window.pageYOffset||0;
+  document.getElementById('modal').innerHTML='<div class="modal-fundo" onclick="if(event.target===this)fecharModal()"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="modal-fechar" aria-label="Fechar" onclick="fecharModal()">✕</button>'+html+'</div></div>';
+}
 function campo(rot,id,tipo,valor,extra){return '<label>'+rot+'</label><input id="'+id+'" type="'+(tipo||'text')+'" value="'+esc(valor==null?'':valor)+'" '+(extra||'')+'>';}
 function campoSel(rot,id,opcs){return '<label>'+rot+'</label><select id="'+id+'">'+opcs+'</select>';}
 /* ---------- Categorias criadas pelo usuário ----------
@@ -1003,7 +1033,7 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['saidas','💸','Saída de dinheiro','Gasto rápido que já sai do saldo'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['dre','🧾','DRE do mês','Receita, custos, despesas e lucro líquido'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['abc','🏆','Curva ABC','Os produtos campeões de venda'],['parados','🔥','Material parado','Promoção pra girar o estoque'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['saidas','💸','Saída de dinheiro','Gasto rápido que já sai do saldo'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['dre','🧾','DRE do mês','Receita, custos, despesas e lucro líquido'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['abc','🏆','Curva ABC','Os produtos campeões de venda'],['parados','🔥','Material parado','Promoção pra girar o estoque'],['precificacao','💲','Precificação por margem','Preço de venda a partir do custo'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
   return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
@@ -1506,7 +1536,7 @@ function telaEstoque(){
     +'<button type="button" class="est-chip sem-chip'+(estAlerta==='sem'?' ativo':'')+'" onclick="estFiltroAlerta(\'sem\')">🔴 Sem estoque<span class="n">'+nSem+'</span></button>'
     +'</div>'
     +'<p class="est-regra">Alerta: <b>sem estoque</b> = 0 ou menos · <b>baixo</b> = até o estoque mínimo do produto, ou até 5 quando não há mínimo definido.</p>'
-    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="ir(\'catalogo\')">📲 Catálogo de preços</button><button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado</button><button class="btn sec" onclick="ir(\'abc\')">🏆 Curva ABC</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button>'+(todos.length?'<button class="btn perigo" onclick="confirmarApagarTodosProdutos()">🗑️ Apagar todos os produtos</button>':'')+'<input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
+    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="ir(\'catalogo\')">📲 Catálogo de preços</button><button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado</button><button class="btn sec" onclick="ir(\'abc\')">🏆 Curva ABC</button><button class="btn sec" onclick="ir(\'precificacao\')">💲 Precificação por margem</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button>'+(todos.length?'<button class="btn perigo" onclick="confirmarApagarTodosProdutos()">🗑️ Apagar todos os produtos</button>':'')+'<input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
     +'<div class="est-barra"><span class="est-contador">'+lista.length+' de '+todos.length+' produtos'+(mostrando.length<lista.length?' · mostrando '+mostrando.length:'')+'</span>'
     +'<label class="est-ordem" style="margin:0">Ordenar <select onchange="estOrdemMudou(this.value)">'
     +'<option value="nome"'+(estOrdem==='nome'?' selected':'')+'>Nome A–Z</option>'
@@ -1550,6 +1580,7 @@ function formProduto(id,codigoPreenchido){
     +'<div>'+campoSel('Unidade','p-un',UNIDADES.map(function(u){return '<option'+(u===p.unit?' selected':'')+'>'+u+'</option>';}).join(''))+'</div></div>'
     +'<div class="linha2"><div>'+campo('Preço de custo (R$)','p-custo','number',p.cost,'step="any" min="0"')+'</div>'
     +'<div>'+campo('Preço de venda (R$)','p-preco','number',p.price,'step="any" min="0"')+'</div></div>'
+    +'<div class="acoes" style="margin-top:8px"><button type="button" class="btn sec peq" onclick="precSugerirNoForm()">💲 Sugerir preço pela margem</button><small class="campo-ajuda" id="p-margem-ajuda" style="margin:0"></small></div>'
     +'<div class="linha2"><div>'+campo('Quantidade em estoque','p-estoque','number',p.stock,'step="any"')+'</div>'
     +'<div>'+campo('Estoque mínimo (alerta)','p-min','number',p.minStock,'step="any" min="0"')+'</div></div>'
     +(promoAtiva(p)?'<div class="par-promo">🔥 <b>Em promoção:</b> de '+brl(p.price)+' por <b>'+brl(p.promoPrice)+'</b>'+(p.promoUntil?' até '+fmtData(p.promoUntil):'')+'. O preço de venda acima continua sendo o preço normal.<div class="acoes"><button type="button" class="btn sec peq" onclick="parEncerrar(\''+p.id+'\',true)">Encerrar promoção</button></div></div>':'')
@@ -2026,6 +2057,9 @@ function salvarPagamento(id){
    entregas e pedidos de compra
    ============================================================ */
 function garantirColecoes(estado){
+  if(!estado.settings)estado.settings=estadoInicial().settings;
+  var _precDef={precMargemPct:40,precModo:'margem',precArredondar:'centavos'};
+  Object.keys(_precDef).forEach(function(k){if(estado.settings[k]==null)estado.settings[k]=_precDef[k];});
   ['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns','productCategories','expenseCategories','recurringBills'].forEach(function(col){
     if(!Array.isArray(estado[col]))estado[col]=[];
   });
@@ -3792,6 +3826,205 @@ function telaParados(){
     }).join('')+'</div>';
   if(mostrando.length<r.itens.length)
     html+='<button type="button" class="btn sec bloco est-mais" onclick="parMostrarMais()">Mostrar mais '+(r.itens.length-mostrando.length)+' produtos</button>';
+  return html;
+}
+
+/* ---------- Precificação por margem ----------
+   Margem sobre o preço: preço = custo/(1−margem) — de cada R$ 100 vendidos,
+   a margem é o lucro. Markup sobre o custo: preço = custo×(1+markup) — o
+   lucro é o % em cima do custo (margem final menor que o markup).
+   A margem padrão fica em settings (sync/backup). Produto sem custo fica
+   fora da sugestão (não inventa custo). Aplicar muda só o preço normal:
+   promoção ativa nunca é apagada. */
+var precBusca='',precCategoria='',precFiltro='todos',precSelecionados={},precLimite=100;
+function precConfig(){
+  var st=S.settings||{};
+  var pct=Number(st.precMargemPct);
+  if(!(pct>=0))pct=40;
+  return{pct:pct,modo:st.precModo==='markup'?'markup':'margem',
+    arred:['centavos','90','99'].indexOf(st.precArredondar)>=0?st.precArredondar:'centavos'};
+}
+function precArredondarPreco(v,arred){
+  if(!(v>0))return 0;
+  if(arred==='90'||arred==='99'){
+    var cents=arred==='90'?0.90:0.99;
+    var base=Math.ceil(v-cents-1e-9)+cents;
+    return Math.round(Math.max(cents,base)*100)/100;
+  }
+  return Math.round(v*100)/100;
+}
+function precSugerido(custo,pct,modo,arred){
+  custo=Number(custo||0);pct=Number(pct);
+  if(!(custo>0)||!(pct>=0))return null;
+  var bruto;
+  if(modo==='markup')bruto=custo*(1+pct/100);
+  else{
+    if(pct>=100)return null;
+    bruto=custo/(1-pct/100);
+  }
+  return precArredondarPreco(bruto,arred||'centavos');
+}
+function precMargemAtual(p){
+  var preco=Number(p&&p.price||0),custo=Number(p&&p.cost||0);
+  if(!(preco>0)||!(custo>0))return null;
+  return (preco-custo)/preco*100;
+}
+function precFmtPct(v){return v==null?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';}
+function precAbaixoDesejada(p,cfg){
+  if(!(Number(p.cost||0)>0)||!(Number(p.price||0)>0))return false;
+  var sug=precSugerido(p.cost,cfg.pct,cfg.modo,cfg.arred);
+  return sug!=null&&sug>Number(p.price)+0.004;
+}
+function precConfigMudou(){
+  var pct=num(val('prec-pct')),modo=val('prec-modo'),arred=val('prec-arred');
+  if(modo!=='markup'&&pct>=100){alert('Margem sobre o preço precisa ser menor que 100%.\nEx.: 40% de margem = de cada R$ 100 vendidos, R$ 40 são lucro.');render();return;}
+  if(!(pct>=0)){alert('Informe um percentual válido.');render();return;}
+  S.settings.precMargemPct=pct;
+  S.settings.precModo=modo==='markup'?'markup':'margem';
+  S.settings.precArredondar=['centavos','90','99'].indexOf(arred)>=0?arred:'centavos';
+  precLimite=100;salvar();render();
+}
+function precBuscar(v){
+  precBusca=v;precLimite=100;render();
+  var e=document.getElementById('prec-busca');
+  if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(err){}}
+}
+function precCat(c){precCategoria=(precCategoria===c?'':c);precLimite=100;render();}
+function precFiltroMudou(f){precFiltro=f;precLimite=100;render();}
+function precToggle(id,marcado){if(marcado)precSelecionados[id]=1;else delete precSelecionados[id];render();}
+function precSelecionarVisiveis(){
+  precListaFiltrada().forEach(function(p){if(Number(p.cost||0)>0)precSelecionados[p.id]=1;});
+  render();
+}
+function precLimparSelecao(){precSelecionados={};render();}
+function precMostrarMais(){precLimite+=100;render();}
+function precListaFiltrada(){
+  var cfg=precConfig();
+  var termos=normalizarBusca(precBusca).trim().split(/\s+/).filter(Boolean);
+  return S.products.filter(function(p){
+    if(precCategoria&&String(p.category||'').trim()!==precCategoria&&!(precCategoria==='Sem categoria'&&!String(p.category||'').trim()))return false;
+    if(precFiltro==='sem-preco'&&Number(p.price||0)>0)return false;
+    if(precFiltro==='abaixo'&&!precAbaixoDesejada(p,cfg))return false;
+    if(termos.length){
+      var alvo=normalizarBusca(p.name+' '+(p.category||'')+' '+(p.sku||''));
+      for(var i=0;i<termos.length;i++)if(alvo.indexOf(termos[i])<0)return false;
+    }
+    return true;
+  }).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'pt-BR');});
+}
+function precAvisoPromo(p,sug){
+  if(promoAtiva(p)&&sug<Number(p.promoPrice))
+    return '\n⚠️ Atenção: o preço novo ('+brl(sug)+') fica ABAIXO da promoção ativa ('+brl(p.promoPrice)+'). A promoção não será apagada.';
+  return '';
+}
+function precAplicarUm(id){
+  var p=prod(id),cfg=precConfig();if(!p)return;
+  var sug=precSugerido(p.cost,cfg.pct,cfg.modo,cfg.arred);
+  if(sug==null){alert('Este produto está sem custo — preencha o custo no Estoque pra sugerir preço.');return;}
+  if(!confirm('Aplicar preço sugerido em "'+p.name+'"?\nPreço atual: '+(Number(p.price)>0?brl(p.price):'sem preço')+' → Novo preço: '+brl(sug)+precAvisoPromo(p,sug)))return;
+  p.price=sug;delete precSelecionados[id];salvar();render();
+}
+function precAplicarLote(){
+  var cfg=precConfig(),mudam=[],semCusto=0,iguais=0,abaixoPromo=0;
+  Object.keys(precSelecionados).forEach(function(id){
+    var p=prod(id);if(!p)return;
+    var sug=precSugerido(p.cost,cfg.pct,cfg.modo,cfg.arred);
+    if(sug==null){semCusto++;return;}
+    if(Math.abs(sug-Number(p.price||0))<=0.004){iguais++;return;}
+    if(promoAtiva(p)&&sug<Number(p.promoPrice))abaixoPromo++;
+    mudam.push({p:p,sug:sug});
+  });
+  if(!mudam.length){alert('Nenhum produto selecionado vai mudar de preço.'+(semCusto?'\n'+semCusto+' selecionado(s) sem custo ficaram fora.':'')+(iguais?'\n'+iguais+' já está(ão) no preço sugerido.':''));return;}
+  var msg='Aplicar o preço sugerido em '+mudam.length+' produto(s)?\n'
+    +'('+(cfg.modo==='markup'?'markup':'margem')+' de '+precFmtPct(cfg.pct)+', arredondando '+(cfg.arred==='centavos'?'nos centavos':'pra ,'+cfg.arred)+')'
+    +(semCusto?'\n'+semCusto+' selecionado(s) sem custo ficam fora.':'')
+    +(iguais?'\n'+iguais+' já no preço sugerido não mudam.':'')
+    +(abaixoPromo?'\n⚠️ '+abaixoPromo+' produto(s) ficarão com preço normal abaixo da promoção ativa. As promoções NÃO serão apagadas.':'');
+  if(!confirm(msg))return;
+  mudam.forEach(function(x){x.p.price=x.sug;delete precSelecionados[x.p.id];});
+  salvar();render();
+  alert('Pronto! Preço atualizado em '+mudam.length+' produto(s).');
+}
+function precSugerirNoForm(){
+  var cfg=precConfig(),custo=num(val('p-custo'));
+  if(!(custo>0)){alert('Preencha o preço de custo primeiro — sem custo não dá pra sugerir preço.');return;}
+  var sug=precSugerido(custo,cfg.pct,cfg.modo,cfg.arred);
+  if(sug==null){alert('Confira a margem padrão na aba Precificação por margem (margem sobre o preço precisa ser menor que 100%).');return;}
+  var campoPreco=document.getElementById('p-preco');
+  if(campoPreco)campoPreco.value=sug.toFixed(2);
+  var ajuda=document.getElementById('p-margem-ajuda');
+  if(ajuda)ajuda.textContent='Sugerido: '+brl(sug)+' ('+(cfg.modo==='markup'?'markup':'margem')+' de '+precFmtPct(cfg.pct)+' sobre '+(cfg.modo==='markup'?'o custo':'o preço')+'). Você pode ajustar antes de salvar.';
+}
+function telaPrecificacao(){
+  var cfg=precConfig();
+  var todos=S.products.slice();
+  var semCusto=todos.filter(function(p){return !(Number(p.cost||0)>0);});
+  var semPreco=todos.filter(function(p){return !(Number(p.price||0)>0);});
+  var abaixo=todos.filter(function(p){return precAbaixoDesejada(p,cfg);});
+  var catMap={};
+  todos.forEach(function(p){var c=String(p.category||'').trim()||'Sem categoria';catMap[c]=(catMap[c]||0)+1;});
+  var categorias=Object.keys(catMap).sort(function(a,b){return catMap[b]-catMap[a]||a.localeCompare(b,'pt-BR');});
+  var lista=precListaFiltrada(),mostrando=lista.slice(0,precLimite);
+  var nSel=Object.keys(precSelecionados).filter(function(id){return !!prod(id);}).length;
+  var exMargem=precSugerido(100,cfg.pct,'margem','centavos');
+  var exMarkup=precSugerido(100,cfg.pct,'markup','centavos');
+  var html=''+cabecalho('💲','Precificação por margem','Preço de venda calculado a partir do custo')
+    +'<div class="card">'
+    +'<p style="margin-top:0"><b>Margem sobre o preço</b> (padrão): de cada R$ 100 vendidos, o % é lucro. Preço = custo ÷ (1 − margem).<br>'
+    +'<b>Markup sobre o custo</b>: o % é somado em cima do custo. Preço = custo × (1 + markup) — a margem final fica menor que o markup.</p>'
+    +'<p class="est-regra">Exemplo com custo de R$ 100 e '+precFmtPct(cfg.pct)+': margem → <b>'+(exMargem==null?'—':brl(exMargem))+'</b> (lucro '+(exMargem==null?'—':brl(exMargem-100))+') · markup → <b>'+brl(exMarkup)+'</b> (lucro '+brl(exMarkup-100)+', margem de '+precFmtPct((exMarkup-100)/exMarkup*100)+').</p>'
+    +'<div class="linha2"><div><label>Modo de cálculo</label><select id="prec-modo" onchange="precConfigMudou()">'
+    +'<option value="margem"'+(cfg.modo==='margem'?' selected':'')+'>Margem sobre o preço</option>'
+    +'<option value="markup"'+(cfg.modo==='markup'?' selected':'')+'>Markup sobre o custo</option></select></div>'
+    +'<div><label>'+(cfg.modo==='markup'?'Markup desejado (%)':'Margem desejada (%)')+'</label>'
+    +'<input id="prec-pct" type="text" inputmode="decimal" value="'+String(cfg.pct).replace('.',',')+'" onchange="precConfigMudou()"></div></div>'
+    +'<label>Arredondar preço sugerido</label><select id="prec-arred" onchange="precConfigMudou()">'
+    +'<option value="centavos"'+(cfg.arred==='centavos'?' selected':'')+'>Nos centavos (ex.: R$ 14,01)</option>'
+    +'<option value="90"'+(cfg.arred==='90'?' selected':'')+'>Pra ,90 (ex.: R$ 14,90)</option>'
+    +'<option value="99"'+(cfg.arred==='99'?' selected':'')+'>Pra ,99 (ex.: R$ 14,99)</option></select>'
+    +'<small class="campo-ajuda">Modo, percentual e arredondamento ficam salvos como padrão (também no botão “Sugerir preço pela margem” do cadastro do produto).</small>'
+    +'</div>'
+    +'<div class="est-busca-linha" style="margin-top:12px"><input id="prec-busca" class="est-busca" placeholder="🔎 Buscar por nome, categoria ou código…" value="'+esc(precBusca)+'" oninput="precBuscar(this.value)"></div>'
+    +'<div class="est-chips"><button type="button" class="est-chip'+(!precCategoria?' ativo':'')+'" onclick="precCat(\'\')">Todas<span class="n">'+todos.length+'</span></button>'
+    +categorias.map(function(c){return '<button type="button" class="est-chip'+(precCategoria===c?' ativo':'')+'" data-cat="'+esc(c)+'" onclick="precCat(this.dataset.cat)">'+esc(c)+'<span class="n">'+catMap[c]+'</span></button>';}).join('')+'</div>'
+    +'<div class="met-chips">'
+    +'<button type="button" class="met-chip'+(precFiltro==='todos'?' ativo':'')+'" onclick="precFiltroMudou(\'todos\')">Todos ('+todos.length+')</button>'
+    +'<button type="button" class="met-chip'+(precFiltro==='sem-preco'?' ativo':'')+'" onclick="precFiltroMudou(\'sem-preco\')">Só sem preço ('+semPreco.length+')</button>'
+    +'<button type="button" class="met-chip'+(precFiltro==='abaixo'?' ativo':'')+'" onclick="precFiltroMudou(\'abaixo\')">Só margem abaixo da desejada ('+abaixo.length+')</button></div>';
+  if(semCusto.length)
+    html+='<p class="est-regra">⚠️ <b>'+semCusto.length+' produto(s) sem custo</b> ficam fora da sugestão — preencha o custo no Estoque pra precificar. Nenhum custo é inventado.</p>';
+  html+='<div class="acoes"><button type="button" class="btn sec" onclick="precSelecionarVisiveis()">☑️ Selecionar os da lista</button>'
+    +'<button type="button" class="btn sec" onclick="precLimparSelecao()">Limpar seleção</button>'
+    +'<button type="button" class="btn" onclick="precAplicarLote()">💲 Aplicar nos selecionados ('+nSel+')</button></div>'
+    +'<p class="est-regra">'+lista.length+' produto(s) na lista'+(mostrando.length<lista.length?' · mostrando '+mostrando.length:'')+'. Aplicar muda só o preço normal — promoção ativa não é apagada.</p>';
+  if(!todos.length)return html+vazio('Nenhum produto cadastrado. Cadastre ou importe a planilha no Estoque.');
+  if(!lista.length)return html+vazio('Nenhum produto neste filtro.');
+  html+='<div class="lista">'+mostrando.map(function(p){
+    var custo=Number(p.cost||0),preco=Number(p.price||0);
+    var sug=precSugerido(custo,cfg.pct,cfg.modo,cfg.arred);
+    var margem=precMargemAtual(p);
+    var selos='';
+    if(!(preco>0))selos+='<span class="selo cinza">sem preço</span>';
+    if(precAbaixoDesejada(p,cfg))selos+='<span class="selo vermelho">margem abaixo</span>';
+    if(promoAtiva(p))selos+=seloPromo(p);
+    return '<div class="est-item">'
+      +'<input type="checkbox" style="width:24px;height:24px;flex:0 0 auto" '+(precSelecionados[p.id]?'checked ':'')+(sug==null?'disabled ':'')
+      +'onchange="precToggle(\''+p.id+'\',this.checked)" aria-label="Selecionar '+esc(p.name)+'">'
+      +'<div class="info"><div class="nome">'+esc(p.name)+'</div>'
+      +'<div class="meta">'+esc(p.category||'Sem categoria')+(p.sku?' · Cód. '+esc(p.sku):'')+' · estoque '+Number(p.stock||0)+' '+esc(p.unit||'un')+'</div>'
+      +(sug==null
+        ?'<div class="precos">Preço atual <b>'+(preco>0?brl(preco):'— sem preço')+'</b> · <b class="neg">sem custo — fora da sugestão</b></div>'
+        :'<div class="precos">Custo <b>'+brl(custo)+'</b> · Preço atual <b>'+(preco>0?brl(preco):'— sem preço')+'</b>'
+          +' · Margem atual <b>'+precFmtPct(margem)+'</b> → Sugerido <b>'+brl(sug)+'</b>'
+          +(promoAtiva(p)?'<br>Promoção ativa: <b class="preco-por">'+brl(p.promoPrice)+'</b>'+(sug<Number(p.promoPrice)?' <b class="neg">⚠️ sugerido abaixo da promoção</b>':''):'')
+          +'</div>')
+      +(selos?'<div class="est-selos">'+selos+'</div>':'')
+      +'</div>'
+      +(sug!=null?'<div class="est-acoes"><button class="btn sec peq" onclick="precAplicarUm(\''+p.id+'\')">Aplicar</button></div>':'')
+      +'</div>';
+  }).join('')+'</div>';
+  if(mostrando.length<lista.length)
+    html+='<button type="button" class="btn sec bloco est-mais" onclick="precMostrarMais()">Mostrar mais '+(lista.length-mostrando.length)+' produtos</button>';
   return html;
 }
 
