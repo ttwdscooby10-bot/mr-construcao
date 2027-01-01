@@ -419,6 +419,22 @@ button.est-card.ativo{border:2px solid var(--carvao);background:#fff3cf;box-shad
   #sync-status{font-size:10.5px;padding:7px 9px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Catálogo de preços e devoluções ---------- */
+.cat-item{display:flex;align-items:center;gap:11px;background:#fff;border:2px solid var(--borda);border-left:9px solid var(--amarelo2);border-radius:var(--raio);padding:11px 13px;box-shadow:var(--sombra)}
+.cat-item input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;accent-color:var(--laranja2);cursor:pointer}
+.cat-item .info{flex:1;min-width:0}
+.cat-item .nome{font-weight:900;line-height:1.3}
+.cat-item .meta{color:var(--cinza);font-size:13px;font-weight:650}
+.cat-preco{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat-previa{white-space:pre-wrap;word-break:break-word;background:#14161a;color:#f5f2e8;border:2px solid var(--carvao);border-top:9px solid transparent;border-image:var(--sinal) 9;border-radius:var(--raio);padding:15px 16px;font-size:14.5px;line-height:1.55;max-height:420px;overflow:auto}
+.dev-item-row{display:grid;grid-template-columns:1fr 92px;gap:8px 12px;align-items:center;background:#fff;border:2px solid var(--borda);border-left:9px solid var(--laranja);border-radius:var(--raio);padding:11px 13px;margin-bottom:9px}
+.dev-item-row .nome{font-weight:900;line-height:1.3}
+.dev-item-row small{color:var(--cinza);font-weight:650}
+.dev-item-row input[type=number]{width:100%}
+.dev-danificado{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--vermelho);cursor:pointer}
+.dev-danificado input{width:19px;height:19px;accent-color:var(--vermelho)}
+.credito-box{background:var(--verde-bg);border:1.5px solid var(--verde);border-left:9px solid var(--verde);border-radius:7px;padding:12px 14px;margin:10px 0;line-height:1.55}
 </style>
 </head>
 <body>
@@ -442,7 +458,7 @@ var CHAVE='mrconstrucao_financas_v1';
 var CATEGORIAS=['Cimento e argamassa','Areia e pedra','Tijolo e bloco','Ferro e aço','Madeira','Ferramentas','Elétrica','Hidráulica','Tintas','Pisos e revestimentos','Telhas e cobertura','Outros'];
 var UNIDADES=['un','saco','kg','m','m²','m³','barra','rolo','lata','caixa','pacote','milheiro'];
 var PAGAMENTOS=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['credito','Crédito'],['parcelado','Parcelado'],['fiado','Fiado']];
-function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[]};}
+function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[],returns:[]};}
 var S;
 try{S=JSON.parse(localStorage.getItem(CHAVE))||estadoInicial();}catch(e){S=estadoInicial();}
 if(!S.settings)S=estadoInicial();
@@ -476,13 +492,13 @@ function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
 function cabecalho(icone,titulo,sub){return '<div class="pagina-cabecalho"><div class="pagina-icone">'+icone+'</div><div><h2>'+titulo+'</h2><p>'+sub+'</p></div></div>';}
 function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
 var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
-function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
+function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
 function render(){
   document.getElementById('nome-loja').textContent=S.settings.storeName||'MR Construção';
   document.getElementById('logo-topo').src=S.settings.logo||'logo.png';
   renderNav();
   var el=document.getElementById('app');
-  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo};
+  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes};
   el.innerHTML=(telas[view]||telaInicio)();
 }
 function fecharModal(){pararCameraScanner();document.getElementById('modal').innerHTML='';}
@@ -493,7 +509,7 @@ function val(id){var e=document.getElementById(id);return e?e.value:'';}
 function confirmar(msg,fn){if(confirm(msg))fn();}
 
 /* ---------- Painel ---------- */
-function somaVendas(desde){return vendasAtivas().filter(function(v){return v.date>=desde;}).reduce(function(s,v){return s+totalVenda(v);},0);}
+function somaVendas(desde){return vendasAtivas().filter(function(v){return v.date>=desde;}).reduce(function(s,v){return s+totalVenda(v);},0)-devolucoesAtivas().filter(function(d){return d.date>=desde;}).reduce(function(s,d){return s+Number(d.amount||0);},0);}
 function telaInicio(){
   var h=hoje(),semana=addDias(h,-6),mes=h.slice(0,8)+'01';
   var vendasMes=vendasAtivas().filter(function(v){return v.date>=mes;});
@@ -529,7 +545,7 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
   return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
@@ -568,6 +584,8 @@ function itemVenda(v){
   var c=cliente(v.customerId);
   return '<div class="item"><div class="info"><b>'+brl(totalVenda(v))+' · '+esc(nomePag(v.payment))+'</b><small>'+fmtData(v.date)+(c?' · '+esc(c.name):'')+(v.obra?' · Obra: '+esc(v.obra):'')+'<br>'+v.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div>'
     +(v.status!=='ativa'?'<span class="selo cinza">'+v.status+'</span>':'')
+    +(Number(v.creditUsed)>0?'<span class="selo verde">crédito '+brl(v.creditUsed)+'</span>':'')
+    +(v.status==='ativa'?'<button class="btn sec peq" onclick="formDevolucaoVenda(\''+v.id+'\')">↩️ Devolver</button>':'')
     +'<button class="btn sec peq" onclick="reciboVenda(\''+v.id+'\')">🖨️ Recibo</button>'
     +'<button class="btn sec peq" onclick="detalheVenda(\''+v.id+'\')">Ver</button></div>';
 }
@@ -575,7 +593,7 @@ function telaVendas(){
   var lista=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
   if(filtro)lista=lista.filter(function(v){var c=cliente(v.customerId);return JSON.stringify(v).toLowerCase().indexOf(filtro.toLowerCase())>=0||(c&&c.name.toLowerCase().indexOf(filtro.toLowerCase())>=0);});
   return ''+cabecalho('🧾','Vendas','Registre vendas e acompanhe o histórico da loja')+'<input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
-    +'<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button></div>'
+    +'<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="ir(\'devolucoes\')">↩️ Trocas e devoluções</button></div>'
     +(lista.length?'<div class="lista">'+lista.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda registrada ainda.'));
 }
 /* ---------- Venda rápida: busca, carrinho e pagamento ---------- */
@@ -649,6 +667,24 @@ function vendaItemPreco(i,valor){
   calcTroco();
 }
 function vendaTotalAtual(){return totalItens(itensTemp)-num(val('v-desconto'))+num(val('v-frete'));}
+function vendaCreditoSaldo(){var c=cliente(val('v-cliente'));return c?Math.max(0,Number(c.creditBalance||0)):0;}
+function vendaCreditoUsado(){return Math.min(vendaCreditoSaldo(),Math.max(0,num(val('v-credito'))),Math.max(0,vendaTotalAtual()));}
+function vendaRestanteAtual(){return Math.max(0,vendaTotalAtual()-vendaCreditoUsado());}
+function vendaCreditoHtml(){
+  var saldo=vendaCreditoSaldo();
+  if(!(saldo>0))return '';
+  var c=cliente(val('v-cliente'));
+  return '<div class="credito-box">🎟️ <b>'+esc(c?c.name:'Cliente')+' tem '+brl(saldo)+' de crédito</b> de devolução.<br>'
+    +'<label>Usar crédito nesta venda (R$)</label>'
+    +'<div class="scan-manual" style="align-items:flex-end;margin-bottom:0"><div style="flex:1"><input id="v-credito" type="text" inputmode="decimal" placeholder="0,00" value="'+esc(val('v-credito'))+'" oninput="calcTroco()"></div>'
+    +'<button type="button" class="btn sec" onclick="vendaCreditoTudo()">Usar tudo</button></div>'
+    +'<small>O crédito abate do valor a pagar; o faturamento continua sendo o total da venda.</small></div>';
+}
+function vendaCreditoTudo(){
+  var el=document.getElementById('v-credito');if(!el)return;
+  el.value=Math.min(vendaCreditoSaldo(),Math.max(0,vendaTotalAtual())).toFixed(2).replace('.',',');
+  calcTroco();
+}
 function vendaDescontoPct(){
   var pct=parseFloat(String(val('v-desconto-pct')).replace(',','.'))||0;
   var el=document.getElementById('v-desconto');
@@ -675,6 +711,8 @@ function vendaPag(tipo){
   calcTroco();
 }
 function vendaClienteMudou(){
+  var blocoCredito=document.getElementById('bloco-credito');
+  if(blocoCredito)blocoCredito.innerHTML=vendaCreditoHtml();
   var sel=document.getElementById('v-cliente');
   var aviso=document.getElementById('v-fiado-aviso');
   var fiadoSemCliente=val('v-pag')==='fiado'&&!(sel&&sel.value);
@@ -687,7 +725,7 @@ function vendaLimiteInfo(){
   if(val('v-pag')!=='fiado')return null;
   var c=cliente(val('v-cliente'));if(!c)return null;
   var limite=Number(c.creditLimit||0);if(!(limite>0))return null;
-  var devendo=dividaCliente(c.id),total=Math.max(0,vendaTotalAtual());
+  var devendo=dividaCliente(c.id),total=vendaRestanteAtual();
   return{cliente:c,limite:limite,devendo:devendo,total:total,depois:devendo+total,estoura:devendo+total>limite+0.004};
 }
 function vendaLimiteAviso(){
@@ -703,7 +741,7 @@ function vendaLimiteAviso(){
 }
 function vendaRecebidoRapido(valor){
   var el=document.getElementById('v-recebido');if(!el)return;
-  el.value=(valor==='exato'?Math.max(0,vendaTotalAtual()).toFixed(2).replace('.',','):valor);
+  el.value=(valor==='exato'?vendaRestanteAtual().toFixed(2).replace('.',','):valor);
   calcTroco();
 }
 function formVenda(deOrcamento){
@@ -738,6 +776,7 @@ function formVenda(deOrcamento){
     +'<div id="bloco-parcelas" style="display:none">'+campo('Parcelas','v-parcelas','number',1,'min="1" max="36"')+'</div>'
     +'<div id="bloco-venc" style="display:none">'+campo('Vencimento (fiado/parcelado)','v-venc','date',addDias(hoje(),30))+'</div>'
     +'<div id="bloco-fiado-aviso" style="display:none"><div class="aviso-preco" id="v-fiado-aviso" style="display:none">⚠️ Fiado sem cliente: escolha o cliente lá em cima pra saber quem deve.</div><div id="v-limite-aviso" style="display:none"></div><p style="color:var(--cinza);font-size:13px;font-weight:650;margin:8px 0 0">O limite de fiado vale só para o fiado — venda parcelada não entra nessa conta.</p></div>'
+    +'<div id="bloco-credito"></div>'
     +campoSel('Conta que recebe','v-conta',opcoes(S.accounts,'caixa'))
     +campo('Obra / endereço de entrega','v-obra','text',q?q.obra:'')
     +'</div>'
@@ -752,11 +791,13 @@ function calcTroco(){
   var totalEl=document.getElementById('v-total-grande');
   var trocoEl=document.getElementById('v-troco');
   if(!totalEl&&!trocoEl)return;
-  var total=vendaTotalAtual();
+  var total=vendaTotalAtual(),credito=vendaCreditoUsado(),restante=Math.max(0,total-credito);
   if(totalEl)totalEl.textContent=brl(total);
   if(trocoEl){
-    var rec=num(val('v-recebido'));
-    trocoEl.textContent=(val('v-pag')==='dinheiro'&&rec>0)?('Troco: '+brl(Math.max(0,rec-total))+(rec<total?' (faltam '+brl(total-rec)+')':'')):'';
+    var rec=num(val('v-recebido')),partes=[];
+    if(credito>0)partes.push('🎟️ Crédito usado: '+brl(credito)+' · A pagar: '+brl(restante));
+    if(val('v-pag')==='dinheiro'&&rec>0)partes.push('Troco: '+brl(Math.max(0,rec-restante))+(rec<restante?' (faltam '+brl(restante-rec)+')':''));
+    trocoEl.textContent=partes.join(' · ');
   }
   vendaLimiteAviso();
 }
@@ -767,14 +808,22 @@ function salvarVenda(){
   var limInfo=vendaLimiteInfo();
   if(limInfo&&limInfo.estoura&&!confirm('⚠️ '+limInfo.cliente.name+' vai passar do limite de fiado!\nLimite: '+brl(limInfo.limite)+'\nJá devendo: '+brl(limInfo.devendo)+'\nEsta venda: '+brl(limInfo.total)+'\nTotal depois: '+brl(limInfo.depois)+' ('+brl(limInfo.depois-limInfo.limite)+' acima do limite)\n\nSalvar mesmo assim?'))return;
   var v={id:uid(),date:val('v-data')||hoje(),customerId:val('v-cliente'),items:itens,discount:num(val('v-desconto')),freight:num(val('v-frete')),payment:val('v-pag'),installments:Math.max(1,parseInt(val('v-parcelas'))||1),dueDate:val('v-venc'),feePct:num(val('v-taxa')),received:num(val('v-recebido')),accountId:val('v-conta'),obra:val('v-obra'),status:'ativa',quoteId:val('v-orc')};
-  var total=totalVenda(v),liquido=total*(1-v.feePct/100);
+  var total=totalVenda(v);
+  /* Crédito de devolução é forma de pagamento: faturamento é o total,
+     mas conta/saldo só recebem o restante. Nunca usa mais que o saldo. */
+  var cliCredito=v.customerId?cliente(v.customerId):null;
+  v.creditUsed=cliCredito?Math.min(Math.max(0,Number(cliCredito.creditBalance||0)),Math.max(0,num(val('v-credito'))),Math.max(0,total)):0;
+  var restante=Math.max(0,total-v.creditUsed),liquido=restante*(1-v.feePct/100);
+  if(v.creditUsed>0&&cliCredito)cliCredito.creditBalance=Math.max(0,Number(cliCredito.creditBalance||0)-v.creditUsed);
   itens.forEach(function(i){var p=prod(i.productId);if(p){p.stock=Number(p.stock||0)-i.qty;S.stockMoves.push({id:uid(),date:v.date,productId:p.id,qty:-i.qty,reason:'venda'});}});
   if(v.payment==='dinheiro'||v.payment==='pix'||v.payment==='debito'){
     var a=conta(v.accountId);if(a)a.balance=Number(a.balance||0)+liquido;v.settled=liquido;
+  }else if(restante<=0.004){
+    v.settled=0; /* pago só com crédito: nenhuma conta a receber */
   }else if(v.payment==='credito'){
     S.bills.push({id:uid(),type:'receber',description:'Cartão de crédito — venda '+fmtData(v.date),category:'Maquininha',amount:liquido,paid:0,dueDate:addDias(v.date,30),customerId:v.customerId,saleId:v.id,payments:[]});
   }else{
-    var n=v.payment==='parcelado'?v.installments:1,parte=total/n;
+    var n=v.payment==='parcelado'?v.installments:1,parte=restante/n;
     for(var i2=0;i2<n;i2++)S.bills.push({id:uid(),type:'receber',description:(v.payment==='fiado'?'Fiado':'Parcela '+(i2+1)+'/'+n)+' — venda '+fmtData(v.date),category:v.payment==='fiado'?'Fiado':'Venda parcelada',amount:parte,paid:0,dueDate:addMeses(v.dueDate||addDias(v.date,30),i2),customerId:v.customerId,saleId:v.id,payments:[]});
   }
   S.sales.push(v);
@@ -787,9 +836,9 @@ function detalheVenda(id){
   abrirModal('<h3>Venda de '+fmtData(v.date)+'</h3>'
     +'<p>'+(c?'<b>'+esc(c.name)+'</b><br>':'')+esc(nomePag(v.payment))+(v.obra?'<br>Obra/entrega: '+esc(v.obra):'')+'</p>'
     +v.items.map(function(i){return '<p>'+i.qty+' '+esc(i.unit||'un')+' × '+esc(i.name)+' — '+brl(i.qty*i.price)+'</p>';}).join('')
-    +'<p>Desconto: '+brl(v.discount)+'<br>Frete: '+brl(v.freight)+'<br><b>Total: '+brl(totalVenda(v))+'</b>'+(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-totalVenda(v))):'')+'</p>'
+    +'<p>Desconto: '+brl(v.discount)+'<br>Frete: '+brl(v.freight)+'<br><b>Total: '+brl(totalVenda(v))+'</b>'+(Number(v.creditUsed)>0?'<br>🎟️ Pago com crédito de devolução: '+brl(v.creditUsed)+' · a pagar: '+brl(Math.max(0,totalVenda(v)-Number(v.creditUsed))):'')+(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-Math.max(0,totalVenda(v)-Number(v.creditUsed||0)))):'')+'</p>'
     +'<div class="acoes"><button class="btn sec" onclick="reciboVenda(\''+v.id+'\')">🖨️ Recibo / PDF</button><button class="btn sec" onclick="criarEntregaVenda(\''+v.id+'\')">🚚 Criar entrega</button></div>'
-    +(v.status==='ativa'?'<div class="acoes"><button class="btn perigo" onclick="cancelarVenda(\''+v.id+'\',\'cancelada\')">Cancelar venda</button><button class="btn sec" onclick="cancelarVenda(\''+v.id+'\',\'devolvida\')">Devolução</button></div>':'<p><span class="selo cinza">'+v.status+'</span></p>')
+    +(v.status==='ativa'?'<div class="acoes"><button class="btn" onclick="formDevolucaoVenda(\''+v.id+'\')">↩️ Troca / devolução</button><button class="btn perigo" onclick="cancelarVenda(\''+v.id+'\',\'cancelada\')">Cancelar venda</button></div>':'<p><span class="selo cinza">'+v.status+'</span></p>')
     +'<button class="btn sec bloco" onclick="fecharModal()">Fechar</button>');
 }
 function cancelarVenda(id,status){
@@ -798,6 +847,7 @@ function cancelarVenda(id,status){
   v.status=status;
   v.items.forEach(function(i){var p=prod(i.productId);if(p){p.stock=Number(p.stock||0)+i.qty;S.stockMoves.push({id:uid(),date:hoje(),productId:p.id,qty:i.qty,reason:status});}});
   if(v.settled){var a=conta(v.accountId);if(a)a.balance=Number(a.balance||0)-v.settled;}
+  if(Number(v.creditUsed)>0){var cc=cliente(v.customerId);if(cc)cc.creditBalance=Number(cc.creditBalance||0)+Number(v.creditUsed);}
   S.bills.forEach(function(b){if(b.saleId===v.id&&saldoContaBill(b)>0)b.cancelled=true;});
   salvar();fecharModal();render();
 }
@@ -910,7 +960,7 @@ function telaEstoque(){
     +'<button type="button" class="est-chip sem-chip'+(estAlerta==='sem'?' ativo':'')+'" onclick="estFiltroAlerta(\'sem\')">🔴 Sem estoque<span class="n">'+nSem+'</span></button>'
     +'</div>'
     +'<p class="est-regra">Alerta: <b>sem estoque</b> = 0 ou menos · <b>baixo</b> = até o estoque mínimo do produto, ou até 5 quando não há mínimo definido.</p>'
-    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
+    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="ir(\'catalogo\')">📲 Catálogo de preços</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
     +'<div class="est-barra"><span class="est-contador">'+lista.length+' de '+todos.length+' produtos'+(mostrando.length<lista.length?' · mostrando '+mostrando.length:'')+'</span>'
     +'<label class="est-ordem" style="margin:0">Ordenar <select onchange="estOrdemMudou(this.value)">'
     +'<option value="nome"'+(estOrdem==='nome'?' selected':'')+'>Nome A–Z</option>'
@@ -1157,7 +1207,9 @@ function telaClientes(){
     +'<div class="acoes"><button class="btn" onclick="formCliente()">＋ Novo cliente</button><button class="btn sec" onclick="ir(\'cobrancas\')">💬 Cobranças de fiado</button></div>'
     +(S.customers.length?'<div class="lista">'+S.customers.map(function(c){var d=dividaCliente(c.id),l=limiteCliente(c);
       return '<div class="item"><div class="info"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'')+(c.obra?' · '+esc(c.obra):'')
-      +(l?'<br>Limite de fiado '+brl(l.limite)+' · '+(l.estourado?'🔴 <b>'+brl(-l.disponivel)+' acima do limite</b>':'pode pegar '+brl(l.disponivel)):'')+'</small></div>'
+      +(l?'<br>Limite de fiado '+brl(l.limite)+' · '+(l.estourado?'🔴 <b>'+brl(-l.disponivel)+' acima do limite</b>':'pode pegar '+brl(l.disponivel)):'')
+      +(Number(c.creditBalance)>0?'<br>🎟️ Crédito de devolução: <b>'+brl(c.creditBalance)+'</b>':'')+'</small></div>'
+      +(Number(c.creditBalance)>0?'<span class="selo verde">🎟️ crédito '+brl(c.creditBalance)+'</span>':'')
       +(l&&l.estourado?'<span class="selo vermelho">🔴 acima do limite</span>':(d>0?'<span class="selo vermelho">deve '+brl(d)+'</span>':'<span class="selo verde">em dia</span>'))
       +'<button class="btn sec peq" onclick="detalheCliente(\''+c.id+'\')">Ver</button></div>';}).join('')+'</div>'
       :vazio('Nenhum cliente cadastrado ainda.'));
@@ -1184,7 +1236,9 @@ function detalheCliente(id){
   var contas=S.bills.filter(function(b){return b.customerId===id&&!b.cancelled;}).sort(function(a,b){return a.dueDate.localeCompare(b.dueDate);});
   var vendas=S.sales.filter(function(v){return v.customerId===id;}).sort(function(a,b){return b.date.localeCompare(a.date);});
   abrirModal('<h3>'+esc(c.name)+'</h3><p>'+esc(c.phone||'')+(c.address?'<br>'+esc(c.address):'')+(c.obra?'<br>Obra: '+esc(c.obra):'')+'</p>'
-    +'<p><b>Saldo devedor: '+brl(dividaCliente(id))+'</b></p>'+limiteHtml(c)
+    +'<p><b>Saldo devedor: '+brl(dividaCliente(id))+'</b></p>'
+    +(Number(c.creditBalance)>0?'<div class="credito-box">🎟️ <b>Crédito de devolução: '+brl(c.creditBalance)+'</b><br><small>Abate automaticamente quando você escolher usar na próxima venda dele.</small></div>':'')
+    +limiteHtml(c)
     +'<div class="acoes"><button class="btn sec peq" onclick="formCliente(\''+id+'\')">Editar</button>'
     +(dividaCliente(id)>0?'<button class="btn peq" onclick="cobrarCliente(\''+id+'\')">Cobrar no WhatsApp</button>':'')+'</div>'
     +'<h3>Contas</h3>'+(contas.length?contas.map(function(b){return '<p>'+esc(b.description)+'<br><small>Vence '+fmtData(b.dueDate)+' · falta '+brl(saldoContaBill(b))+'</small> '+seloBill(b)+(saldoContaBill(b)>0?' <button class="btn peq" onclick="formPagamento(\''+b.id+'\')">Receber</button>':'')+'</p>';}).join(''):vazio('Sem contas.'))
@@ -1313,7 +1367,7 @@ function salvarPagamento(id){
    entregas e pedidos de compra
    ============================================================ */
 function garantirColecoes(estado){
-  ['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders'].forEach(function(col){
+  ['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns'].forEach(function(col){
     if(!Array.isArray(estado[col]))estado[col]=[];
   });
   return estado;
@@ -1446,7 +1500,8 @@ function reciboVenda(id){
   var info='Forma de pagamento: <b>'+esc(nomePag(v.payment))+'</b>'
     +(v.payment==='parcelado'?' em '+v.installments+'x':'')
     +(v.obra?'<br>Obra/entrega: '+esc(v.obra):'')
-    +(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-totalVenda(v))):'')
+    +(Number(v.creditUsed)>0?'<br>🎟️ Pago com crédito de devolução: '+brl(v.creditUsed)+' · a pagar: '+brl(Math.max(0,totalVenda(v)-Number(v.creditUsed))):'')
+    +(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-Math.max(0,totalVenda(v)-Number(v.creditUsed||0)))):'')
     +(v.status!=='ativa'?'<br><b>Venda '+esc(v.status)+'</b>':'');
   mostrarDocumento(documentoHtml('Recibo de venda',docNumero('V',v.id,v.date),v.date,'Cliente',c?c.name:'Consumidor',info,itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),''));
 }
@@ -2070,6 +2125,389 @@ function salvarCartao(){
   salvar();fecharModal();ir('bancos');
 }
 
+/* ---------- Catálogo de preços no WhatsApp ---------- */
+var catBusca='',catCategoria='',catSoEstoque=true,catSel={},catClienteId='',catLimite=100;
+function catProdutosComPreco(){return S.products.filter(function(p){return Number(p.price)>0;});}
+function catSemPreco(){return S.products.filter(function(p){return !(Number(p.price)>0);}).length;}
+function catFiltrados(){
+  var termos=normalizarBusca(catBusca).trim().split(/\s+/).filter(Boolean);
+  return catProdutosComPreco().filter(function(p){
+    if(catSoEstoque&&Number(p.stock||0)<=0)return false;
+    if(catCategoria&&String(p.category||'').trim()!==catCategoria&&!(catCategoria==='Sem categoria'&&!String(p.category||'').trim()))return false;
+    if(termos.length){
+      var alvo=normalizarBusca(p.name+' '+(p.category||'')+' '+(p.sku||''));
+      for(var i=0;i<termos.length;i++)if(alvo.indexOf(termos[i])<0)return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    return String(a.category||'').localeCompare(String(b.category||''),'pt-BR')||String(a.name).localeCompare(String(b.name),'pt-BR');
+  });
+}
+function catSelecionados(){
+  return catProdutosComPreco().filter(function(p){return catSel[p.id];})
+    .sort(function(a,b){return String(a.category||'').localeCompare(String(b.category||''),'pt-BR')||String(a.name).localeCompare(String(b.name),'pt-BR');});
+}
+function catAgrupados(lista){
+  var grupos=[],mapa={};
+  lista.forEach(function(p){
+    var c=String(p.category||'').trim()||'Sem categoria';
+    if(!mapa[c]){mapa[c]={categoria:c,itens:[]};grupos.push(mapa[c]);}
+    mapa[c].itens.push(p);
+  });
+  return grupos;
+}
+function catTexto(){
+  var sel=catSelecionados();
+  if(!sel.length)return '';
+  var linhas=['🧱 *'+(S.settings.storeName||'MR Construção')+'* — Catálogo de preços','📅 '+fmtData(hoje()),''];
+  catAgrupados(sel).forEach(function(g){
+    linhas.push('*'+g.categoria.toUpperCase()+'*');
+    g.itens.forEach(function(p){linhas.push('• '+p.name+' — '+brl(p.price)+'/'+(p.unit||'un'));});
+    linhas.push('');
+  });
+  linhas.push('Preços sujeitos a alteração e disponibilidade de estoque.');
+  linhas.push('Chama a gente por aqui pra fazer seu pedido! 🏗️');
+  return linhas.join('\n');
+}
+function catAvisoTamanho(){
+  var sel=catSelecionados(),txt=catTexto();
+  if(sel.length>60||txt.length>3500)
+    return '⚠️ Catálogo grande: '+sel.length+' produtos ('+txt.split('\n').length+' linhas). No WhatsApp pode ficar pesado de ler — considere filtrar por categoria e mandar em partes.';
+  return '';
+}
+function catAtualizarResumo(){
+  var sel=catSelecionados();
+  var contador=document.getElementById('cat-contador');
+  if(contador)contador.textContent=sel.length+' produto(s) selecionado(s) pro catálogo';
+  var previa=document.getElementById('cat-previa');
+  if(previa)previa.textContent=sel.length?catTexto():'Selecione os produtos acima e a prévia do catálogo aparece aqui.';
+  var aviso=document.getElementById('cat-aviso');
+  if(aviso){var a=catAvisoTamanho();aviso.style.display=a?'':'none';aviso.textContent=a;}
+}
+function catBuscar(v){
+  catBusca=v;catLimite=100;render();
+  var e=document.getElementById('cat-busca');
+  if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(err){}}
+}
+function catCat(c){catCategoria=(catCategoria===c?'':c);catLimite=100;render();}
+function catToggleEstoque(){catSoEstoque=!catSoEstoque;catLimite=100;render();}
+function catToggle(id,marcado){if(marcado)catSel[id]=1;else delete catSel[id];catAtualizarResumo();}
+function catSelecionarFiltrados(){catFiltrados().forEach(function(p){catSel[p.id]=1;});render();}
+function catLimparSelecao(){catSel={};render();}
+function catMostrarMais(){catLimite+=100;render();}
+function catClienteMudou(id){catClienteId=id;}
+function catEnviar(){
+  var sel=catSelecionados();
+  if(!sel.length){alert('Selecione pelo menos um produto pro catálogo.');return;}
+  var c=cliente(catClienteId);
+  if(!c){alert('Escolha o cliente que vai receber o catálogo.');return;}
+  if(!String(c.phone||'').replace(/\D/g,'')){
+    if(confirm(c.name+' não tem telefone/WhatsApp cadastrado. Quer editar o cliente agora para colocar o número?'))formCliente(c.id);
+    return;
+  }
+  whats(c.phone,catTexto());
+}
+function catCopiar(){
+  if(!catSelecionados().length){alert('Selecione pelo menos um produto pro catálogo.');return;}
+  copiarTexto(catTexto());
+}
+function catDocHtml(){
+  var sel=catSelecionados();
+  var corpo=catAgrupados(sel).map(function(g){
+    return '<h4 style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em">'+esc(g.categoria)+'</h4>'
+      +'<table class="doc-tabela"><thead><tr><th>Código</th><th>Produto</th><th class="num">Preço</th></tr></thead><tbody>'
+      +g.itens.map(function(p){
+        return '<tr><td>'+esc(p.sku||'—')+'</td><td>'+esc(p.name)+'</td><td class="num"><b>'+brl(p.price)+'</b>/'+esc(p.unit||'un')+'</td></tr>';
+      }).join('')+'</tbody></table>';
+  }).join('');
+  return '<div class="doc">'
+    +'<div class="doc-topo"><img src="'+esc(S.settings.logo||'logo.png')+'" alt="">'
+    +'<div><div class="doc-loja">'+esc(S.settings.storeName||'MR Construção')+'</div><div class="doc-sub">Material de construção</div></div>'
+    +'<div class="doc-titulo">Catálogo de preços<small>'+fmtData(hoje())+'<br>'+sel.length+' produto(s)</small></div></div>'
+    +corpo
+    +'<p class="doc-rodape">Preços sujeitos a alteração e disponibilidade de estoque. Chama a gente pra fazer seu pedido!</p>'
+    +'<p class="doc-rodape">Obrigado pela preferência! — '+esc(S.settings.storeName||'MR Construção')+'</p>'
+    +'</div>';
+}
+function catPdf(){
+  if(!catSelecionados().length){alert('Selecione pelo menos um produto pro catálogo.');return;}
+  mostrarDocumento(catDocHtml());
+}
+function telaCatalogo(){
+  var comPreco=catProdutosComPreco(),semPreco=catSemPreco();
+  var catMap={};
+  comPreco.forEach(function(p){
+    if(catSoEstoque&&Number(p.stock||0)<=0)return;
+    var c=String(p.category||'').trim()||'Sem categoria';
+    catMap[c]=(catMap[c]||0)+1;
+  });
+  var categorias=Object.keys(catMap).sort(function(a,b){return catMap[b]-catMap[a]||a.localeCompare(b,'pt-BR');});
+  var lista=catFiltrados(),mostrando=lista.slice(0,catLimite),sel=catSelecionados();
+  var aviso=catAvisoTamanho();
+  var html=''+cabecalho('📲','Catálogo de preços','Monte a lista de preços e mande no WhatsApp do cliente');
+  if(semPreco>0)
+    html+='<div class="alerta">⚠️ <b>'+semPreco+' produto(s) sem preço</b> ficaram fora do catálogo. Coloque o preço no Estoque pra eles entrarem.</div>';
+  html+='<div class="est-busca-linha"><input id="cat-busca" class="est-busca" placeholder="🔎 Buscar produto, categoria ou código…" value="'+esc(catBusca)+'" oninput="catBuscar(this.value)"></div>'
+    +'<div class="est-chips">'
+    +'<button type="button" class="est-chip'+(!catCategoria?' ativo':'')+'" onclick="catCat(\'\')">Todas<span class="n">'+Object.keys(catMap).reduce(function(s,c){return s+catMap[c];},0)+'</span></button>'
+    +categorias.map(function(c){return '<button type="button" class="est-chip'+(catCategoria===c?' ativo':'')+'" data-cat="'+esc(c)+'" onclick="catCat(this.dataset.cat)">'+esc(c)+'<span class="n">'+catMap[c]+'</span></button>';}).join('')
+    +'</div>'
+    +'<div class="est-chips" style="padding-top:2px">'
+    +'<button type="button" class="est-chip'+(catSoEstoque?' ativo':'')+'" onclick="catToggleEstoque()">📦 Só com estoque'+(catSoEstoque?' ✓':'')+'</button>'
+    +'<span class="est-chip" style="cursor:default">💲 Só com preço ✓ (sempre)</span>'
+    +'</div>'
+    +'<div class="acoes"><button class="btn sec" onclick="catSelecionarFiltrados()">☑️ Selecionar os '+lista.length+' do filtro</button>'
+    +'<button class="btn sec" onclick="catLimparSelecao()">Limpar seleção</button></div>'
+    +'<p class="est-regra"><b id="cat-contador">'+sel.length+' produto(s) selecionado(s) pro catálogo</b> · mostrando '+mostrando.length+' de '+lista.length+' no filtro</p>';
+  if(!comPreco.length)
+    html+=vazio('Nenhum produto com preço cadastrado ainda. Coloque preços no Estoque pra montar o catálogo.');
+  else if(!lista.length)
+    html+=vazio('Nenhum produto com preço nesse filtro. Tente outra categoria ou desligue o “só com estoque”.');
+  else{
+    html+='<div class="lista">'+mostrando.map(function(p){
+      return '<label class="cat-item"><input type="checkbox" '+(catSel[p.id]?'checked':'')+' onchange="catToggle(\''+p.id+'\',this.checked)">'
+        +'<span class="info"><span class="nome">'+esc(p.name)+'</span><br><span class="meta">'+esc(p.category||'Sem categoria')+(p.sku?' · Cód. '+esc(p.sku):'')+' · estoque '+Number(p.stock||0)+' '+esc(p.unit||'un')+'</span></span>'
+        +'<span class="cat-preco">'+brl(p.price)+'<small>/'+esc(p.unit||'un')+'</small></span></label>';
+    }).join('')+'</div>';
+    if(mostrando.length<lista.length)
+      html+='<button type="button" class="btn sec bloco est-mais" onclick="catMostrarMais()">Mostrar mais '+(lista.length-mostrando.length)+' produtos</button>';
+  }
+  html+='<h3>Prévia do catálogo</h3>'
+    +'<div class="alerta" id="cat-aviso" style="display:'+(aviso?'':'none')+'">'+esc(aviso)+'</div>'
+    +'<div class="cat-previa" id="cat-previa">'+esc(sel.length?catTexto():'Selecione os produtos acima e a prévia do catálogo aparece aqui.')+'</div>'
+    +'<label>Enviar pra qual cliente?</label><select id="cat-cliente" onchange="catClienteMudou(this.value)">'
+    +'<option value="">— escolha o cliente —</option>'
+    +S.customers.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===catClienteId?' selected':'')+'>'+esc(c.name)+(c.phone?' · '+esc(c.phone):' · sem WhatsApp')+'</option>';}).join('')
+    +'</select>'
+    +'<div class="acoes"><button class="btn" onclick="catEnviar()">💬 Enviar no WhatsApp</button>'
+    +'<button class="btn sec" onclick="catCopiar()">📋 Copiar texto</button>'
+    +'<button class="btn sec" onclick="catPdf()">🖨️ Imprimir / PDF</button></div>';
+  return html;
+}
+
+/* ---------- Troca e devolução ---------- */
+function devolucoesAtivas(){return (S.returns||[]).filter(function(d){return d.status==='ativa';});}
+function devNomeDestino(dest){
+  return dest==='credito'?'🎟️ Crédito pro cliente':(dest==='dinheiro'?'💵 Dinheiro de volta':'📒 Abateu do fiado');
+}
+function devJaDevolvido(vendaId,indice){
+  return devolucoesAtivas().filter(function(d){return d.saleId===vendaId;})
+    .reduce(function(s,d){
+      return s+(d.items||[]).filter(function(i){return i.saleItemIndex===indice;})
+        .reduce(function(x,i){return x+Number(i.qty||0);},0);
+    },0);
+}
+function devRestanteItem(v,indice){
+  var it=(v.items||[])[indice];if(!it)return 0;
+  return Math.max(0,Number(it.qty||0)-devJaDevolvido(v.id,indice));
+}
+var devVendaId='';
+function devCamposDestino(clienteId){
+  var c=clienteId?cliente(clienteId):null;
+  var divida=c?dividaCliente(c.id):0;
+  return '<label>O que fazer com o valor devolvido?</label>'
+    +'<select id="dev-dest" onchange="devDestMudou()">'
+    +'<option value="credito">🎟️ Virar crédito pro cliente usar depois</option>'
+    +'<option value="dinheiro">💵 Devolver em dinheiro (sai da conta)</option>'
+    +'<option value="abater">📒 Abater do fiado / contas em aberto'+(c?' (deve '+brl(divida)+')':'')+'</option>'
+    +'</select>'
+    +'<div id="dev-bloco-conta" style="display:none">'+campoSel('Conta de onde sai o dinheiro','dev-conta',opcoes(S.accounts,'caixa'))+'</div>'
+    +'<p style="color:var(--cinza);font-size:13px;font-weight:650">Se abater do fiado e sobrar valor depois de quitar as contas, o resto vira crédito do cliente.</p>';
+}
+function devDestMudou(){
+  var e=document.getElementById('dev-bloco-conta');
+  if(e)e.style.display=val('dev-dest')==='dinheiro'?'':'none';
+}
+function devTotalVendaForm(){
+  var v=S.sales.filter(function(x){return x.id===devVendaId;})[0];if(!v)return 0;
+  var total=0;
+  (v.items||[]).forEach(function(it,i){
+    var q=Math.max(0,parseFloat(String(val('dev-qty-'+i)).replace(',','.'))||0);
+    total+=Math.min(q,devRestanteItem(v,i))*Number(it.price||0);
+  });
+  return total;
+}
+function devAtualizarTotal(){
+  var e=document.getElementById('dev-total');
+  if(e)e.textContent=brl(devTotalVendaForm());
+}
+function formDevolucaoVenda(id){
+  var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
+  if(v.status!=='ativa'){alert('Essa venda está '+v.status+' e não aceita devolução.');return;}
+  devVendaId=id;
+  var c=cliente(v.customerId);
+  var linhas=(v.items||[]).map(function(it,i){
+    var restante=devRestanteItem(v,i);
+    return '<div class="dev-item-row"><div><div class="nome">'+esc(it.name)+'</div>'
+      +'<small>Vendido: '+Number(it.qty||0)+' '+esc(it.unit||'un')+' × '+brl(it.price)
+      +(restante<Number(it.qty||0)?' · já devolvido: '+(Number(it.qty||0)-restante):'')
+      +' · pode devolver até <b>'+restante+'</b></small>'
+      +'<label class="dev-danificado"><input type="checkbox" id="dev-dmg-'+i+'"> Danificado — não voltar pro estoque</label></div>'
+      +'<div><label style="margin-top:0">Qtd devolvida</label>'
+      +'<input type="number" id="dev-qty-'+i+'" step="any" min="0" max="'+restante+'" value="0" '+(restante<=0?'disabled':'')+' oninput="devAtualizarTotal()"></div></div>';
+  }).join('');
+  abrirModal('<h3>↩️ Troca / devolução</h3>'
+    +'<p>Venda de '+fmtData(v.date)+(c?' · <b>'+esc(c.name)+'</b>':' · sem cliente')+' · total '+brl(totalVenda(v))+'</p>'
+    +linhas
+    +'<p><b>Valor da devolução: <span id="dev-total">'+brl(0)+'</span></b></p>'
+    +campo('Motivo (opcional)','dev-motivo','text','','placeholder="Ex.: sobrou material, veio errado…"')
+    +devCamposDestino(v.customerId)
+    +'<input type="hidden" id="dev-cliente" value="'+esc(v.customerId||'')+'">'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarDevolucaoVenda()">✅ Registrar devolução</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarDevolucaoVenda(){
+  var v=S.sales.filter(function(x){return x.id===devVendaId;})[0];if(!v)return;
+  var itens=[];
+  (v.items||[]).forEach(function(it,i){
+    var q=Math.max(0,parseFloat(String(val('dev-qty-'+i)).replace(',','.'))||0);
+    var restante=devRestanteItem(v,i);
+    if(q>restante+0.0001)q=restante;
+    if(q>0)itens.push({productId:it.productId,name:it.name,qty:q,price:Number(it.price||0),cost:Number(it.cost||0),unit:it.unit||'un',saleItemIndex:i,damaged:!!(document.getElementById('dev-dmg-'+i)&&document.getElementById('dev-dmg-'+i).checked)});
+  });
+  if(!itens.length){alert('Informe a quantidade devolvida de pelo menos um item.');return;}
+  registrarDevolucao({saleId:v.id,customerId:v.customerId||'',items:itens,reason:val('dev-motivo')});
+}
+function formDevolucaoAvulsa(){
+  if(!S.products.length){alert('Cadastre um produto no Estoque antes.');ir('estoque');return;}
+  devVendaId='';
+  abrirModal('<h3>↩️ Devolução avulsa</h3>'
+    +'<p style="color:var(--cinza);font-weight:650">Pra quando a venda não está no app. Um item por vez — repita se forem vários.</p>'
+    +campoSel('Cliente','dev-cliente','<option value="">— sem cliente —</option>'+opcoes(S.customers,''))
+    +'<label>Produto</label><select id="dev-produto" onchange="devAvulsaProdutoMudou()"><option value="">— produto —</option>'
+    +S.products.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+brl(p.price)+')</option>';}).join('')+'</select>'
+    +'<div class="linha2"><div>'+campo('Quantidade devolvida','dev-qty','number',1,'step="any" min="0"')+'</div>'
+    +'<div>'+campo('Valor unitário (R$)','dev-preco','text','','inputmode="decimal" placeholder="0,00"')+'</div></div>'
+    +'<label class="dev-danificado"><input type="checkbox" id="dev-dmg"> Danificado — não voltar pro estoque</label>'
+    +campo('Motivo (opcional)','dev-motivo','text','','placeholder="Ex.: sobrou material, veio errado…"')
+    +devCamposDestino('')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarDevolucaoAvulsa()">✅ Registrar devolução</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function devAvulsaProdutoMudou(){
+  var p=prod(val('dev-produto'));
+  var e=document.getElementById('dev-preco');
+  if(p&&e)e.value=Number(p.price||0).toFixed(2).replace('.',',');
+}
+function salvarDevolucaoAvulsa(){
+  var p=prod(val('dev-produto'));
+  if(!p){alert('Escolha o produto devolvido.');return;}
+  var q=Math.max(0,parseFloat(String(val('dev-qty')).replace(',','.'))||0);
+  if(!(q>0)){alert('Informe a quantidade devolvida.');return;}
+  var preco=Math.max(0,num(val('dev-preco')));
+  registrarDevolucao({saleId:'',customerId:val('dev-cliente'),
+    items:[{productId:p.id,name:p.name,qty:q,price:preco,cost:Number(p.cost||0),unit:p.unit||'un',saleItemIndex:-1,
+      damaged:!!(document.getElementById('dev-dmg')&&document.getElementById('dev-dmg').checked)}],
+    reason:val('dev-motivo')});
+}
+function registrarDevolucao(dados){
+  var dest=val('dev-dest')||'credito';
+  var amount=dados.items.reduce(function(s,i){return s+Number(i.qty||0)*Number(i.price||0);},0);
+  if(!(amount>0)){alert('O valor da devolução ficou zerado. Confira quantidades e preços.');return;}
+  var c=dados.customerId?cliente(dados.customerId):null;
+  if((dest==='credito'||dest==='abater')&&!c){
+    alert('Pra '+(dest==='credito'?'virar crédito':'abater do fiado')+' precisa ter cliente na venda/devolução. Escolha “dinheiro de volta” ou cadastre o cliente.');
+    return;
+  }
+  var contaSaida=null;
+  if(dest==='dinheiro'){
+    contaSaida=conta(val('dev-conta'));
+    if(!contaSaida){alert('Escolha a conta de onde sai o dinheiro.');return;}
+  }
+  var d={id:uid(),date:hoje(),saleId:dados.saleId||'',customerId:dados.customerId||'',
+    items:dados.items,amount:amount,reason:dados.reason||'',dest:dest,
+    accountId:contaSaida?contaSaida.id:'',applied:[],creditExtra:0,status:'ativa'};
+  /* Estoque: volta, exceto item danificado */
+  d.items.forEach(function(i){
+    if(i.damaged)return;
+    var p=prod(i.productId);
+    if(p){p.stock=Number(p.stock||0)+Number(i.qty||0);
+      S.stockMoves.push({id:uid(),date:d.date,productId:p.id,qty:Number(i.qty||0),reason:'devolucao'});}
+  });
+  if(dest==='credito'){
+    c.creditBalance=Number(c.creditBalance||0)+amount;
+  }else if(dest==='dinheiro'){
+    contaSaida.balance=Number(contaSaida.balance||0)-amount;
+  }else if(dest==='abater'){
+    var restante=amount;
+    cobContas().filter(function(b){return b.customerId===c.id;}).forEach(function(b){
+      if(restante<=0.004)return;
+      var aplica=Math.min(restante,saldoContaBill(b));
+      if(aplica<=0)return;
+      b.paid=Number(b.paid||0)+aplica;
+      b.payments=b.payments||[];
+      b.payments.push({date:d.date,amount:aplica,accountId:'',kind:'devolucao',returnId:d.id});
+      d.applied.push({billId:b.id,amount:aplica});
+      restante-=aplica;
+    });
+    if(restante>0.004){
+      d.creditExtra=restante;
+      c.creditBalance=Number(c.creditBalance||0)+restante;
+    }
+  }
+  S.returns.push(d);
+  salvar();fecharModal();
+  alert('Devolução registrada: '+brl(amount)+' · '+devNomeDestino(dest)
+    +(d.creditExtra>0?' (sobrou '+brl(d.creditExtra)+' que virou crédito)':'')+'.');
+  ir('devolucoes');
+}
+function cancelarDevolucao(id){
+  var d=(S.returns||[]).filter(function(x){return x.id===id;})[0];
+  if(!d||d.status!=='ativa')return;
+  var c=d.customerId?cliente(d.customerId):null;
+  var aviso='Cancelar esta devolução de '+brl(d.amount)+'? Estoque, crédito/dinheiro e abatimento voltam ao que eram.';
+  if(d.dest==='credito'&&c&&Number(c.creditBalance||0)<Number(d.amount||0)-0.004)
+    aviso+='\n\n⚠️ Parte do crédito já foi usada: o saldo do cliente vai ficar negativo em '+brl(Number(d.amount||0)-Number(c.creditBalance||0))+'.';
+  if(!confirm(aviso))return;
+  d.items.forEach(function(i){
+    if(i.damaged)return;
+    var p=prod(i.productId);
+    if(p){p.stock=Number(p.stock||0)-Number(i.qty||0);
+      S.stockMoves.push({id:uid(),date:hoje(),productId:p.id,qty:-Number(i.qty||0),reason:'cancelamento-devolucao'});}
+  });
+  if(d.dest==='credito'&&c)c.creditBalance=Number(c.creditBalance||0)-Number(d.amount||0);
+  if(d.dest==='dinheiro'){var a=conta(d.accountId);if(a)a.balance=Number(a.balance||0)+Number(d.amount||0);}
+  if(d.dest==='abater'){
+    (d.applied||[]).forEach(function(ap){
+      var b=S.bills.filter(function(x){return x.id===ap.billId;})[0];if(!b)return;
+      b.paid=Math.max(0,Number(b.paid||0)-Number(ap.amount||0));
+      b.payments=(b.payments||[]).filter(function(pg){return pg.returnId!==d.id;});
+    });
+    if(c&&Number(d.creditExtra)>0)c.creditBalance=Number(c.creditBalance||0)-Number(d.creditExtra);
+  }
+  d.status='cancelada';d.cancelledAt=hoje();
+  salvar();render();
+}
+function telaDevolucoes(){
+  var lista=(S.returns||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  var mes=hoje().slice(0,8)+'01';
+  var totalMes=devolucoesAtivas().filter(function(d){return d.date>=mes;}).reduce(function(s,d){return s+Number(d.amount||0);},0);
+  var creditoTotal=S.customers.reduce(function(s,c){return s+Math.max(0,Number(c.creditBalance||0));},0);
+  var html=''+cabecalho('↩️','Trocas e devoluções','Devolução com crédito, dinheiro de volta ou abatimento do fiado')
+    +'<div class="grid">'
+    +'<div class="card"><span class="icone">↩️</span><div class="rot">Devoluções do mês</div><div class="val">'+brl(totalMes)+'</div><small>descontadas do faturamento líquido</small></div>'
+    +'<div class="card"><span class="icone">🎟️</span><div class="rot">Crédito de clientes</div><div class="val pos">'+brl(creditoTotal)+'</div><small>saldo pra usar nas próximas vendas</small></div>'
+    +'</div>'
+    +'<div class="acoes"><button class="btn" onclick="formDevolucaoAvulsa()">＋ Devolução avulsa</button>'
+    +'<button class="btn sec" onclick="ir(\'vendas\')">Devolver de uma venda</button></div>';
+  if(!lista.length)
+    return html+vazio('Nenhuma devolução ainda. Abra uma venda e toque em “↩️ Devolver”, ou registre uma avulsa aqui.');
+  html+='<div class="lista">'+lista.map(function(d){
+    var c=d.customerId?cliente(d.customerId):null;
+    return '<div class="item"><div class="info"><b>'+brl(d.amount)+' · '+devNomeDestino(d.dest)+'</b>'
+      +'<small>'+fmtData(d.date)+(c?' · '+esc(c.name):'')+(d.saleId?' · de uma venda':' · avulsa')
+      +'<br>'+d.items.map(function(i){return Number(i.qty||0)+' '+esc(i.unit||'un')+' '+esc(i.name)+(i.damaged?' (danificado)':'');}).join(', ')
+      +(d.reason?'<br>Motivo: '+esc(d.reason):'')
+      +(Number(d.creditExtra)>0?'<br>Sobrou '+brl(d.creditExtra)+' que virou crédito':'')
+      +'</small></div>'
+      +(d.status==='ativa'
+        ?'<span class="selo verde">ativa</span><button class="btn perigo peq" onclick="cancelarDevolucao(\''+d.id+'\')">Cancelar</button>'
+        :'<span class="selo cinza">cancelada</span>')
+      +'</div>';
+  }).join('')+'</div>';
+  return html;
+}
+
 /* ---------- Relatórios ---------- */
 function baixar(nome,conteudo,tipo){
   var a=document.createElement('a');
@@ -2110,12 +2548,12 @@ function metDentro(iso,de,ate){return !!iso&&iso>=de&&iso<=ate;}
 function metVendasCanceladas(){var m={};S.sales.forEach(function(v){if(v.status!=='ativa')m[v.id]=1;});return m;}
 function metCalcular(de,ate){
   var vendas=vendasAtivas().filter(function(v){return metDentro(v.date,de,ate);});
-  var r={vendas:vendas,nVendas:vendas.length,faturamento:0,receitaItens:0,desconto:0,frete:0,itensQtd:0,
+  var r={vendas:vendas,nVendas:vendas.length,faturamento:0,faturamentoBruto:0,devolucoes:0,nDevolucoes:0,reembolsos:0,receitaItens:0,desconto:0,frete:0,itensQtd:0,
     receitaConhecida:0,custoConhecido:0,itensSemCusto:0,recebido:0,despesasPagas:0,
     porPagamento:{},topProdutos:{},porCategoria:{},despPorCategoria:{}};
   vendas.forEach(function(v){
     var tot=totalVenda(v);
-    r.faturamento+=tot;r.receitaItens+=totalItens(v.items);
+    r.faturamentoBruto+=tot;r.receitaItens+=totalItens(v.items);
     r.desconto+=Number(v.discount||0);r.frete+=Number(v.freight||0);
     var pg=r.porPagamento[v.payment]||(r.porPagamento[v.payment]={fat:0,n:0});
     pg.fat+=tot;pg.n++;
@@ -2145,6 +2583,7 @@ function metCalcular(de,ate){
     if(b.cancelled)return;
     if(b.saleId&&canceladas[b.saleId])return;
     (b.payments||[]).forEach(function(pg){
+      if(pg.kind==='devolucao')return; /* abatimento de fiado não é dinheiro recebido */
       if(!metDentro(pg.date,de,ate))return;
       if(b.type==='receber')r.recebido+=Number(pg.amount||0);
       else{
@@ -2154,13 +2593,35 @@ function metCalcular(de,ate){
       }
     });
   });
+  /* Devoluções do período: faturamento líquido = bruto − devoluções.
+     Lucro/top/categoria também descontam os itens devolvidos; reembolso
+     em dinheiro sai do resultado de caixa (crédito e abatimento não são
+     dinheiro, então não mexem no caixa). */
+  devolucoesAtivas().filter(function(d){return metDentro(d.date,de,ate);}).forEach(function(d){
+    r.devolucoes+=Number(d.amount||0);r.nDevolucoes++;
+    if(d.dest==='dinheiro')r.reembolsos+=Number(d.amount||0);
+    (d.items||[]).forEach(function(it){
+      var q=Number(it.qty||0),valor=q*Number(it.price||0);
+      r.receitaItens-=valor;r.itensQtd-=q;
+      var p=prod(it.productId);
+      var custoUnit=Number(it.cost||0)>0?Number(it.cost):(p&&Number(p.cost||0)>0?Number(p.cost):null);
+      if(custoUnit==null)r.itensSemCusto=Math.max(0,r.itensSemCusto-q);
+      else{r.receitaConhecida-=valor;r.custoConhecido-=q*custoUnit;}
+      var chave=it.productId||('nome:'+it.name);
+      var tp=r.topProdutos[chave];
+      if(tp){tp.qty-=q;tp.fat-=valor;}
+      var cat=(p&&p.category)?p.category:'Outros';
+      if(r.porCategoria[cat]!=null)r.porCategoria[cat]-=valor;
+    });
+  });
+  r.faturamento=r.faturamentoBruto-r.devolucoes;
   r.ticket=r.nVendas?r.faturamento/r.nVendas:0;
   r.itensPorVenda=r.nVendas?r.itensQtd/r.nVendas:0;
   var descProp=r.receitaItens>0?r.desconto*r.receitaConhecida/r.receitaItens:0;
   r.baseLucro=r.receitaConhecida-descProp;
   r.lucro=r.baseLucro-r.custoConhecido;
   r.margem=r.baseLucro>0?r.lucro/r.baseLucro*100:null;
-  r.resultadoCaixa=r.recebido-r.despesasPagas;
+  r.resultadoCaixa=r.recebido-r.despesasPagas-r.reembolsos;
   return r;
 }
 function metAReceber(){
@@ -2187,8 +2648,9 @@ function metCurto(v){v=Number(v||0);if(Math.abs(v)>=1000)return 'R$ '+(v/1000).t
 function metGraficoDados(iv){
   var h=hoje(),buckets=[],i,d;
   var mesesRot=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-  function somaDia(iso){return vendasAtivas().filter(function(v){return v.date===iso;}).reduce(function(s,v){return s+totalVenda(v);},0);}
-  function somaMes(chave,de,ate){return vendasAtivas().filter(function(v){return v.date&&v.date.slice(0,7)===chave&&v.date>=de&&v.date<=ate;}).reduce(function(s,v){return s+totalVenda(v);},0);}
+  function somaDev(de2,ate2){return devolucoesAtivas().filter(function(d){return d.date>=de2&&d.date<=ate2;}).reduce(function(s,d){return s+Number(d.amount||0);},0);}
+  function somaDia(iso){return vendasAtivas().filter(function(v){return v.date===iso;}).reduce(function(s,v){return s+totalVenda(v);},0)-somaDev(iso,iso);}
+  function somaMes(chave,de,ate){return vendasAtivas().filter(function(v){return v.date&&v.date.slice(0,7)===chave&&v.date>=de&&v.date<=ate;}).reduce(function(s,v){return s+totalVenda(v);},0)-devolucoesAtivas().filter(function(d){return d.date&&d.date.slice(0,7)===chave&&d.date>=de&&d.date<=ate;}).reduce(function(s,d){return s+Number(d.amount||0);},0);}
   if(metPeriodo==='hoje'||metPeriodo==='7dias'){
     for(i=13;i>=0;i--){d=metAddDias(h,-i);var p=metPartes(d);buckets.push({rot:p.d+'/'+p.m,titulo:fmtData(d),valor:somaDia(d),atual:d===h});}
     return{titulo:'Faturamento por dia — últimos 14 dias',buckets:buckets};
@@ -2226,7 +2688,7 @@ function metGraficoDados(iv){
     return{titulo:'Faturamento por mês',buckets:buckets};
   }
   for(var y=pd.y;y<=pa.y;y++){
-    var somaAno=vendasAtivas().filter(function(v){return v.date&&+v.date.slice(0,4)===y&&v.date>=iv.de&&v.date<=iv.ate;}).reduce(function(s,v){return s+totalVenda(v);},0);
+    var somaAno=vendasAtivas().filter(function(v){return v.date&&+v.date.slice(0,4)===y&&v.date>=iv.de&&v.date<=iv.ate;}).reduce(function(s,v){return s+totalVenda(v);},0)-devolucoesAtivas().filter(function(d){return d.date&&+d.date.slice(0,4)===y&&d.date>=iv.de&&d.date<=iv.ate;}).reduce(function(s,d){return s+Number(d.amount||0);},0);
     buckets.push({rot:String(y),titulo:String(y),valor:somaAno,atual:y===metPartes(h).y});
   }
   return{titulo:'Faturamento por ano',buckets:buckets};
@@ -2265,13 +2727,13 @@ function telaRelatorios(){
     html+='<div class="vazio met-vazio">🧾 Nenhuma venda neste período ainda.<br>Registre a primeira venda e as métricas aparecem aqui.'
       +'<div class="acoes" style="justify-content:center"><button class="btn" onclick="formVenda()">＋ Nova venda</button></div></div>';
   html+='<div class="grid">'
-    +'<div class="card destaque"><span class="icone">📈</span><div class="rot">Faturamento</div><div class="val">'+brl(r.faturamento)+' '+metComparativo(r.faturamento,ant?ant.faturamento:null)+'</div><small>'+r.nVendas+' venda(s) no período</small></div>'
+    +'<div class="card destaque"><span class="icone">📈</span><div class="rot">Faturamento líquido</div><div class="val">'+brl(r.faturamento)+' '+metComparativo(r.faturamento,ant?ant.faturamento:null)+'</div><small>'+r.nVendas+' venda(s) no período'+(r.devolucoes>0?' · bruto '+brl(r.faturamentoBruto)+' − devoluções '+brl(r.devolucoes):'')+'</small></div>'
     +'<div class="card"><span class="icone">🧾</span><div class="rot">Ticket médio</div><div class="val">'+brl(r.ticket)+' '+metComparativo(r.ticket,ant?ant.ticket:null)+'</div><small>valor médio por venda</small></div>'
     +'<div class="card"><span class="icone">💰</span><div class="rot">Lucro bruto estimado</div><div class="val '+(r.lucro<0?'neg':'pos')+'">'+brl(r.lucro)+' '+metComparativo(r.lucro,ant?ant.lucro:null)+'</div><small>'+(r.margem==null?'sem itens com custo pra calcular':'margem de '+r.margem.toFixed(0)+'% sobre os itens')+'</small></div>'
     +'<div class="card"><span class="icone">📦</span><div class="rot">Itens vendidos</div><div class="val">'+r.itensQtd.toLocaleString('pt-BR')+'</div><small>'+r.itensPorVenda.toLocaleString('pt-BR',{maximumFractionDigits:1})+' item(ns) por venda</small></div>'
     +'<div class="card"><span class="icone">✅</span><div class="rot">Recebido no período</div><div class="val pos">'+brl(r.recebido)+' '+metComparativo(r.recebido,ant?ant.recebido:null)+'</div><small>vendas à vista + recebimentos de contas</small></div>'
     +'<div class="card"><span class="icone">💸</span><div class="rot">Despesas pagas</div><div class="val neg">'+brl(r.despesasPagas)+'</div><small>contas pagas no período</small></div>'
-    +'<div class="card"><span class="icone">🏦</span><div class="rot">Resultado de caixa</div><div class="val '+(r.resultadoCaixa<0?'neg':'pos')+'">'+brl(r.resultadoCaixa)+'</div><small>recebido − despesas pagas (não é o lucro)</small></div>'
+    +'<div class="card"><span class="icone">🏦</span><div class="rot">Resultado de caixa</div><div class="val '+(r.resultadoCaixa<0?'neg':'pos')+'">'+brl(r.resultadoCaixa)+'</div><small>recebido − despesas pagas − reembolsos (não é o lucro)</small></div>'
     +'<div class="card"><span class="icone">📒</span><div class="rot">A receber em aberto</div><div class="val">'+brl(receber.aberto)+'</div><small>'+receber.n+' conta(s) a receber'
     +(receber.vencido>0?' · <span class="neg"><b>'+brl(receber.vencido)+' vencido</b> ('+receber.nVenc+')</span>':' · nada vencido')+'</small></div>'
     +'</div>';
@@ -2279,6 +2741,8 @@ function telaRelatorios(){
     +'<div class="linha-det"><span>Receita dos itens</span><b>'+brl(r.receitaItens)+'</b></div>'
     +'<div class="linha-det"><span>Descontos dados</span><b class="neg">− '+brl(r.desconto)+'</b></div>'
     +'<div class="linha-det"><span>Frete cobrado</span><b class="pos">+ '+brl(r.frete)+'</b></div>'
+    +(r.devolucoes>0?'<div class="linha-det"><span>↩️ Devoluções ('+r.nDevolucoes+')</span><b class="neg">− '+brl(r.devolucoes)+'</b></div>':'')
+    +(r.reembolsos>0?'<div class="linha-det"><span>💵 Reembolsos em dinheiro</span><b class="neg">− '+brl(r.reembolsos)+'</b></div>':'')
     +'<div class="linha-det"><span>Custo da mercadoria vendida</span><b>'+brl(r.custoConhecido)+'</b></div>'
     +(r.itensSemCusto>0?'<div class="linha-det"><span>⚠️ Itens sem custo cadastrado<br><small>ficaram fora do cálculo do lucro — cadastre o custo no Estoque</small></span><b>'+r.itensSemCusto.toLocaleString('pt-BR')+'</b></div>':'')
     +'</div>';
@@ -2297,10 +2761,12 @@ function telaRelatorios(){
   }).sort(function(a,b){return b.valor-a.valor;});
   html+='<h3>Formas de pagamento</h3>'+(linhasPag.length?metBarrasHtml(linhasPag):vazio('Nenhuma venda neste período.'));
   var top=Object.keys(r.topProdutos).map(function(k){return r.topProdutos[k];})
+    .filter(function(x){return x.fat>0.004;})
     .sort(function(a,b){return b.fat-a.fat;}).slice(0,8)
     .map(function(x){return{rotulo:x.nome,valor:x.fat,detalhe:'· '+x.qty.toLocaleString('pt-BR')+' '+x.unit};});
   html+='<h3>Top produtos do período</h3>'+(top.length?metBarrasHtml(top):vazio('Nenhum produto vendido neste período.'));
   var cats=Object.keys(r.porCategoria).map(function(c){return{rotulo:c,valor:r.porCategoria[c]};})
+    .filter(function(x){return x.valor>0.004;})
     .sort(function(a,b){return b.valor-a.valor;}).slice(0,8);
   html+='<h3>Faturamento por categoria</h3>'+(cats.length?metBarrasHtml(cats):vazio('Nenhuma venda neste período.'));
   var despCats=Object.keys(r.despPorCategoria).map(function(c){return{rotulo:c,valor:r.despPorCategoria[c]};})
@@ -2326,7 +2792,8 @@ function telaRelatorios(){
     +'<button class="btn sec" onclick="exportarCSV(\'contas\')">Contas (CSV)</button>'
     +'<button class="btn sec" onclick="exportarCSV(\'estoque\')">Estoque (CSV)</button></div>';
   html+='<p class="met-nota"><b>Como calculamos:</b> faturamento é o total das vendas ativas do período (itens − desconto + frete); vendas canceladas ficam fora. '
-    +'Lucro bruto estimado é a receita dos itens (sem frete, já tirando o desconto) menos o custo da mercadoria, usando o custo guardado na venda ou o do cadastro atual. '
+     +'O faturamento mostrado é o líquido: bruto menos as devoluções do período (linha separada no detalhe). '
+    +'Lucro bruto estimado é a receita dos itens (sem frete, já tirando o desconto e os itens devolvidos) menos o custo da mercadoria, usando o custo guardado na venda ou o do cadastro atual. '
     +'Recebido soma as vendas à vista (dinheiro, Pix e débito, líquido da taxa da maquininha) com os recebimentos lançados nas contas a receber — crédito, parcelado e fiado só entram quando o dinheiro cai. '
     +'Resultado de caixa é recebido menos despesas pagas; é diferente do lucro.</p>';
   return html;
@@ -2514,7 +2981,7 @@ function tentarPin(){
      simultaneamente podem fazer um item "ressuscitar". O uso
      esperado é sequencial: PC no balcão, celular na rua.
    ============================================================ */
-var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders'];
+var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns'];
 var CHAVE_SYNC_META='mrconstrucao_sync_meta_v1';
 var sb=null, syncUser=null, syncCanal=null, syncTimer=null, syncRetryTimer=null;
 var syncOcupado=false, pullDepois=false, syncBypass=false, syncStatusDetalhe='';
