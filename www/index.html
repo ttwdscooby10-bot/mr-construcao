@@ -98,14 +98,26 @@ p{line-height:1.5}
 .acoes{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .acoes .btn{flex:0 1 auto}
 /* ---------- Listas ---------- */
-.lista{display:flex;flex-direction:column;gap:10px}
-.item{background:#fff;border:1.5px solid var(--borda-forte);border-radius:var(--raio);padding:14px 15px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;box-shadow:var(--sombra);transition:border-color .15s,box-shadow .15s,transform .15s}
+.lista{display:flex;flex-direction:column;gap:12px}
+.item{background:#fff;border:1.5px solid var(--borda-forte);border-radius:var(--raio);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;box-shadow:var(--sombra);transition:border-color .15s,box-shadow .15s,transform .15s}
 .item:hover{border-color:var(--carvao);box-shadow:var(--sombra-alta)}
 .item img{width:56px;height:56px;object-fit:cover;border-radius:7px;border:1.5px solid var(--borda-forte)}
 .item .info{flex:1 1 240px;min-width:min(240px,100%)}
 .item>.btn,.item>.selo{flex:0 0 auto}
 .item .info>b{display:block;font-size:16px;line-height:1.3;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
 .item small{display:block;color:var(--cinza);font-size:13.5px;line-height:1.45;margin-top:2px;overflow-wrap:break-word}
+/* Cartão de venda: bloco largo, texto nunca disputa linha com botões */
+.lista-vendas{display:flex;flex-direction:column;gap:14px}
+.venda-card{display:block;background:#fff;border:1.5px solid var(--borda-forte);border-left:11px solid var(--amarelo2);border-radius:var(--raio);padding:18px 20px;box-shadow:var(--sombra)}
+.venda-card:hover{border-color:var(--carvao);border-left-color:var(--amarelo2);box-shadow:var(--sombra-alta)}
+.venda-topo{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.venda-valor{font-size:25px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.venda-selos{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.venda-meta{margin-top:7px;color:var(--cinza);font-size:14px;font-weight:650;line-height:1.5}
+.venda-itens{margin-top:9px;font-size:15px;line-height:1.55;overflow-wrap:break-word}
+.venda-acoes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px;padding-top:15px;border-top:1.5px dashed var(--borda-forte)}
+.venda-acoes .btn{width:100%}
+@media(max-width:640px){.venda-card{padding:16px}.venda-valor{font-size:22px}.venda-acoes{grid-template-columns:1fr 1fr}}
 .selo{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:#ffec9e;color:#6b4e00;border:1.5px solid #d9a400;white-space:nowrap}
 .selo.verde{background:var(--verde-bg);color:#0f5c2e;border-color:var(--verde)}
 .selo.vermelho{background:var(--vermelho-bg);color:#991b1b;border-color:var(--vermelho)}
@@ -846,7 +858,7 @@ function telaInicio(){
   if(vencendo.length)html+='<div class="alerta">📅 '+vencendo.length+' conta(s) vencendo nos próximos 7 dias.</div>';
   if(baixo.length)html+='<div class="alerta">📦 <b>Estoque baixo:</b> '+baixo.slice(0,5).map(function(p){return esc(p.name)+' ('+p.stock+' '+esc(p.unit)+')';}).join(', ')+(baixo.length>5?' e mais '+(baixo.length-5):'')+'</div>';
   var ultimas=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,5);
-  html+='<h3>Últimas vendas</h3>'+(ultimas.length?'<div class="lista">'+ultimas.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda ainda. Toque em “Nova venda” para começar.'));
+  html+='<h3>Últimas vendas</h3>'+(ultimas.length?'<div class="lista-vendas">'+ultimas.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda ainda. Toque em “Nova venda” para começar.'));
   return html;
 }
 function telaMais(){
@@ -887,13 +899,20 @@ function itensValidos(){return itensTemp.filter(function(i){return i.productId&&
 /* ---------- Vendas ---------- */
 function itemVenda(v){
   var c=cliente(v.customerId);
-  return '<div class="item"><div class="info"><b>'+brl(totalVenda(v))+' · '+esc(nomePag(v.payment))+'</b><small>'+fmtData(v.date)+(c?' · '+esc(c.name):'')+(v.obra?' · Obra: '+esc(v.obra):'')+'<br>'+v.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div>'
-    +(v.status!=='ativa'?'<span class="selo cinza">'+v.status+'</span>':'')
+  var nItens=v.items.reduce(function(s,i){return s+Number(i.qty||0);},0);
+  return '<div class="venda-card">'
+    +'<div class="venda-topo"><span class="venda-valor">'+brl(totalVenda(v))+'</span><span class="venda-selos"><span class="selo">'+esc(nomePag(v.payment))+'</span>'
+    +(v.status!=='ativa'?'<span class="selo cinza">'+esc(v.status)+'</span>':'')
     +(Number(v.creditUsed)>0?'<span class="selo verde">crédito '+brl(v.creditUsed)+'</span>':'')
+    +'</span></div>'
+    +'<div class="venda-meta">'+fmtData(v.date)+(c?' · '+esc(c.name):'')+(v.obra?' · Obra: '+esc(v.obra):'')+' · '+nItens+(nItens===1?' item':' itens')+'</div>'
+    +'<div class="venda-itens">'+v.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</div>'
+    +'<div class="venda-acoes">'
     +(v.status==='ativa'?'<button class="btn sec peq" onclick="formDevolucaoVenda(\''+v.id+'\')">↩️ Devolver</button>':'')
     +'<button class="btn sec peq" onclick="notaVenda(\''+v.id+'\')">🧾 Emitir nota</button>'
     +'<button class="btn sec peq" onclick="reciboVenda(\''+v.id+'\')">🖨️ Recibo</button>'
-    +'<button class="btn sec peq" onclick="detalheVenda(\''+v.id+'\')">Ver</button></div>';
+    +'<button class="btn sec peq" onclick="detalheVenda(\''+v.id+'\')">Ver</button>'
+    +'</div></div>';
 }
 /* Card do caixa do dia no topo de Vendas: mesmo registro da aba Caixa
    (sessaoHoje/esperadoCaixa), abrir/fechar aqui reflete lá e vice-versa. */
@@ -979,7 +998,7 @@ function telaVendas(){
   if(filtro)lista=lista.filter(function(v){var c=cliente(v.customerId);return JSON.stringify(v).toLowerCase().indexOf(filtro.toLowerCase())>=0||(c&&c.name.toLowerCase().indexOf(filtro.toLowerCase())>=0);});
   return ''+cabecalho('🧾','Vendas','Registre vendas e acompanhe o histórico da loja')+cardCaixaVendas()+'<input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
     +'<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="ir(\'devolucoes\')">↩️ Trocas e devoluções</button></div>'
-    +(lista.length?'<div class="lista">'+lista.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda registrada ainda.'));
+    +(lista.length?'<div class="lista-vendas">'+lista.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda registrada ainda.'));
 }
 /* ---------- Venda rápida: busca, carrinho e pagamento ---------- */
 var vendaResultados=[];
