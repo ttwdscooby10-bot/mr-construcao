@@ -1,0 +1,42 @@
+name: Gerar APK MR Construção
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependências e criar projeto Android
+        run: |
+          npm install
+          npx cap add android
+
+      - name: Gerar ícones do app a partir da logo (assets/)
+        run: npx capacitor-assets generate --android
+
+      - name: Sincronizar o app com o projeto Android
+        run: npx cap sync android
+
+      - name: Gerar APK (debug)
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Enviar APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: mr-construcao-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
