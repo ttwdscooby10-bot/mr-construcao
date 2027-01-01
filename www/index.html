@@ -99,12 +99,13 @@ p{line-height:1.5}
 .acoes .btn{flex:0 1 auto}
 /* ---------- Listas ---------- */
 .lista{display:flex;flex-direction:column;gap:10px}
-.item{background:#fff;border:1.5px solid var(--borda-forte);border-radius:var(--raio);padding:14px 15px;display:flex;gap:12px;align-items:center;box-shadow:var(--sombra);transition:border-color .15s,box-shadow .15s,transform .15s}
+.item{background:#fff;border:1.5px solid var(--borda-forte);border-radius:var(--raio);padding:14px 15px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;box-shadow:var(--sombra);transition:border-color .15s,box-shadow .15s,transform .15s}
 .item:hover{border-color:var(--carvao);box-shadow:var(--sombra-alta)}
 .item img{width:56px;height:56px;object-fit:cover;border-radius:7px;border:1.5px solid var(--borda-forte)}
-.item .info{flex:1;min-width:0}
-.item .info>b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.item small{display:block;color:var(--cinza);font-size:13.5px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.item .info{flex:1 1 240px;min-width:min(240px,100%)}
+.item>.btn,.item>.selo{flex:0 0 auto}
+.item .info>b{display:block;font-size:16px;line-height:1.3;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.item small{display:block;color:var(--cinza);font-size:13.5px;line-height:1.45;margin-top:2px;overflow-wrap:break-word}
 .selo{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:#ffec9e;color:#6b4e00;border:1.5px solid #d9a400;white-space:nowrap}
 .selo.verde{background:var(--verde-bg);color:#0f5c2e;border-color:var(--verde)}
 .selo.vermelho{background:var(--vermelho-bg);color:#991b1b;border-color:var(--vermelho)}
@@ -478,7 +479,7 @@ button.est-card.ativo{border:2px solid var(--carvao);background:#fff3cf;box-shad
   .pagina-cabecalho h2{font-size:20px}.pagina-cabecalho p{font-size:13.5px}
   .est-resumo{grid-template-columns:repeat(2,1fr)}
   .est-item{align-items:flex-start}.est-acoes{flex-direction:row}.est-item .info{flex-basis:calc(100% - 132px)}
-  .item{flex-wrap:wrap}.item .info{flex-basis:calc(100% - 96px)}
+  .item .info{flex-basis:200px}
   .acoes .btn{flex:1 1 auto}
 }
 @media(max-width:480px){
