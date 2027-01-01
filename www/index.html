@@ -258,6 +258,69 @@ button.est-card.ativo{border-color:var(--laranja);background:#fff4dd;box-shadow:
 .met-resumo-painel b{font-size:17px}
 .met-resumo-painel small{display:block;color:var(--cinza);font-weight:700;margin-top:3px}
 .met-resumo-seta{font-weight:900;color:var(--laranja2);white-space:nowrap}
+/* ---------- Cobranças, reposição, entregas e pedidos ---------- */
+.cob-item{align-items:flex-start}
+.cob-linha{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#fffdf9;border:1px solid var(--borda);border-radius:13px;padding:10px 12px;margin-top:9px}
+.cob-linha .info{flex:1;min-width:170px}
+.rep-qtd{text-align:center;min-width:96px;background:#faf5ea;border:1px solid var(--borda);border-radius:15px;padding:8px}
+.rep-qtd label{margin:0 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--cinza)}
+.rep-qtd input{padding:10px 6px;text-align:center;font-size:18px;font-weight:900}
+.rep-qtd small{color:var(--cinza);font-weight:850}
+.ped-cab,.ped-item{display:grid;grid-template-columns:86px 1fr 148px 104px 104px 44px;gap:8px;align-items:center}
+.ped-cab{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--cinza);padding:2px 4px 7px}
+.ped-item{border:1.5px solid var(--borda);border-radius:15px;padding:11px;margin-bottom:9px;background:#fffdf9}
+.ped-cod{font-weight:900;overflow-wrap:anywhere}
+.ped-nome{font-weight:850;line-height:1.3;overflow-wrap:anywhere}
+.ped-nome small{display:block;color:var(--cinza);font-weight:650}
+.ped-qtd{display:grid;grid-template-columns:42px 56px 42px;gap:5px;align-items:center}
+.ped-qtd .qbtn{width:42px;height:44px;border-radius:12px;border:1.5px solid #f0d49a;background:#fff4dd;font-size:20px;font-weight:900;cursor:pointer;color:#7c4a03}
+.ped-qtd input,.ped-custo{padding:10px 6px;text-align:center;font-weight:850}
+.ped-sub{font-weight:900;text-align:right;white-space:nowrap}
+.ped-avulso{margin-top:13px;border:1.5px dashed var(--borda-forte);border-radius:15px;padding:12px 14px;background:#fffdf9}
+.ped-avulso summary{font-weight:850;cursor:pointer;color:var(--laranja2)}
+@media(max-width:640px){
+  .ped-cab{display:none}
+  .ped-item{grid-template-columns:1fr auto;grid-template-areas:"nome remover" "cod cod" "qtd sub" "custo sub"}
+  .ped-nome{grid-area:nome}.ped-cod{grid-area:cod;color:var(--cinza);font-size:13px}
+  .ped-cod::before{content:"Cód. "}
+  .ped-qtd{grid-area:qtd}.ped-custo{grid-area:custo}.ped-sub{grid-area:sub;align-self:center;font-size:17px}
+  .ped-item>.btn{grid-area:remover}
+}
+/* ---------- Scanner de código de barras ---------- */
+#scanner{position:fixed;inset:0;z-index:90;background:rgba(15,10,4,.82);display:none;align-items:center;justify-content:center;padding:16px}
+.scan-caixa{background:#fff;border-radius:22px;padding:20px;width:100%;max-width:480px;max-height:94vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.scan-caixa h3{margin-top:0}
+.scan-caixa h3::before{display:none}
+#scan-video{width:100%;height:230px;object-fit:cover;background:#171412;border-radius:16px;border:2px solid var(--laranja)}
+#scan-msg{color:var(--cinza);font-weight:700;line-height:1.45}
+.scan-manual{display:flex;gap:8px;margin-bottom:13px}
+.scan-manual input{flex:1}
+/* ---------- Documento imprimível (recibo/orçamento/pedido) ---------- */
+#print-area{display:none}
+.doc-preview{border:1px solid var(--borda);border-radius:16px;padding:6px;background:#fff;overflow-x:auto}
+.doc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#211a13;padding:22px;background:#fff;min-width:300px}
+.doc-topo{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--laranja);padding-bottom:14px}
+.doc-topo img{width:64px;height:64px;object-fit:cover;border-radius:14px;background:#fff;border:1px solid var(--borda)}
+.doc-loja{font-size:23px;font-weight:900;line-height:1.1}
+.doc-sub{color:#6f6455;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.doc-titulo{margin-left:auto;text-align:right;font-size:19px;font-weight:900;color:var(--laranja2);line-height:1.25}
+.doc-titulo small{display:block;color:#6f6455;font-size:13px;font-weight:700}
+.doc-para{margin:16px 0;line-height:1.55}
+.doc-tabela{width:100%;border-collapse:collapse;font-size:14.5px}
+.doc-tabela th{background:#171412;color:#fcd34d;text-align:left;padding:10px}
+.doc-tabela td{padding:9px 10px;border-bottom:1px solid #efe7d7;vertical-align:top}
+.doc-tabela .num{text-align:right;white-space:nowrap}
+.doc-totais{margin:16px 0 0 auto;max-width:320px}
+.doc-totais>div{display:flex;justify-content:space-between;gap:16px;padding:6px 2px;font-weight:700}
+.doc-totais .doc-total{border-top:2px solid #171412;margin-top:7px;padding-top:11px;font-size:19px;font-weight:900}
+.doc-rodape{color:#6f6455;font-size:13px;line-height:1.5;margin-top:18px}
+@media print{
+  @page{margin:14mm}
+  body{padding:0;background:#fff}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block!important}
+  #print-area .doc{padding:0}
+}
 /* ---------- Responsivo ---------- */
 @media(min-width:900px){
   main{padding:26px 24px 10px}
@@ -301,6 +364,8 @@ button.est-card.ativo{border-color:var(--laranja);background:#fff4dd;box-shadow:
 <main id="app"></main>
 <nav id="nav"></nav>
 <div id="modal"></div>
+<div id="scanner"></div>
+<div id="print-area"></div>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script>
@@ -309,10 +374,11 @@ var CHAVE='mrconstrucao_financas_v1';
 var CATEGORIAS=['Cimento e argamassa','Areia e pedra','Tijolo e bloco','Ferro e aço','Madeira','Ferramentas','Elétrica','Hidráulica','Tintas','Pisos e revestimentos','Telhas e cobertura','Outros'];
 var UNIDADES=['un','saco','kg','m','m²','m³','barra','rolo','lata','caixa','pacote','milheiro'];
 var PAGAMENTOS=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['credito','Crédito'],['parcelado','Parcelado'],['fiado','Fiado']];
-function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[]};}
+function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[]};}
 var S;
 try{S=JSON.parse(localStorage.getItem(CHAVE))||estadoInicial();}catch(e){S=estadoInicial();}
 if(!S.settings)S=estadoInicial();
+garantirColecoes(S);
 var view='inicio', filtro='', desbloqueado=!S.settings.pin;
 var aplicandoRemoto=false, geracaoLocal=0;
 function salvarLocal(){try{localStorage.setItem(CHAVE,JSON.stringify(S));}catch(e){alert('Não consegui salvar. O armazenamento do celular pode estar cheio (fotos grandes ocupam espaço).');}}
@@ -342,16 +408,16 @@ function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
 function cabecalho(icone,titulo,sub){return '<div class="pagina-cabecalho"><div class="pagina-icone">'+icone+'</div><div><h2>'+titulo+'</h2><p>'+sub+'</p></div></div>';}
 function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
 var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
-function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
+function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
 function render(){
   document.getElementById('nome-loja').textContent=S.settings.storeName||'MR Construção';
   document.getElementById('logo-topo').src=S.settings.logo||'logo.png';
   renderNav();
   var el=document.getElementById('app');
-  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig};
+  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos};
   el.innerHTML=(telas[view]||telaInicio)();
 }
-function fecharModal(){document.getElementById('modal').innerHTML='';}
+function fecharModal(){pararCameraScanner();document.getElementById('modal').innerHTML='';}
 function abrirModal(html){document.getElementById('modal').innerHTML='<div class="modal-fundo" onclick="if(event.target===this)fecharModal()"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="modal-fechar" aria-label="Fechar" onclick="fecharModal()">✕</button>'+html+'</div></div>';}
 function campo(rot,id,tipo,valor,extra){return '<label>'+rot+'</label><input id="'+id+'" type="'+(tipo||'text')+'" value="'+esc(valor==null?'':valor)+'" '+(extra||'')+'>';}
 function campoSel(rot,id,opcs){return '<label>'+rot+'</label><select id="'+id+'">'+opcs+'</select>';}
@@ -380,8 +446,12 @@ function telaInicio(){
   var metIv=metIntervalo('mes'),metR=metCalcular(metIv.de,metIv.ate),metAnt=metCalcular(metIv.antDe,metIv.antAte);
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'relatorios\')"><span>📊 <b>Faturamento do mês: '+brl(metR.faturamento)+'</b> '+metComparativo(metR.faturamento,metAnt.faturamento)+'<small>Ticket médio '+brl(metR.ticket)+' · '+metR.nVendas+' venda(s) no mês</small></span><span class="met-resumo-seta">Ver métricas ›</span></button>';
   if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card meta-card"><div class="rot">🎯 Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
-  html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button></div>';
+  html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button><button class="btn sec" onclick="ir(\'pedidos\')">Pedidos de compra</button></div>';
   if(vencidas.length)html+='<div class="alerta">⚠️ <b>'+vencidas.length+' conta(s) vencida(s)</b> somando '+brl(vencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'contas\');return false">Ver contas</a></div>';
+  var cobVencidas=cobContas().filter(function(b){return b.dueDate<h;});
+  if(cobVencidas.length)html+='<div class="alerta">💬 <b>Fiado vencido:</b> '+cobVencidas.length+' conta(s) de cliente somando '+brl(cobVencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'cobrancas\');return false">Cobrar no WhatsApp</a></div>';
+  var entHoje=S.deliveries.filter(function(e){return entregaPendente(e)&&e.date<=h;});
+  if(entHoje.length)html+='<div class="alerta">🚚 <b>'+entHoje.length+' entrega(s)</b> para hoje ou atrasada(s). <a href="#" onclick="ir(\'entregas\');return false">Ver entregas</a></div>';
   if(vencendo.length)html+='<div class="alerta">📅 '+vencendo.length+' conta(s) vencendo nos próximos 7 dias.</div>';
   if(baixo.length)html+='<div class="alerta">📦 <b>Estoque baixo:</b> '+baixo.slice(0,5).map(function(p){return esc(p.name)+' ('+p.stock+' '+esc(p.unit)+')';}).join(', ')+(baixo.length>5?' e mais '+(baixo.length-5):'')+'</div>';
   var ultimas=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,5);
@@ -389,7 +459,7 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['fornecedores','🚚','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
   return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
@@ -428,6 +498,7 @@ function itemVenda(v){
   var c=cliente(v.customerId);
   return '<div class="item"><div class="info"><b>'+brl(totalVenda(v))+' · '+esc(nomePag(v.payment))+'</b><small>'+fmtData(v.date)+(c?' · '+esc(c.name):'')+(v.obra?' · Obra: '+esc(v.obra):'')+'<br>'+v.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div>'
     +(v.status!=='ativa'?'<span class="selo cinza">'+v.status+'</span>':'')
+    +'<button class="btn sec peq" onclick="reciboVenda(\''+v.id+'\')">🖨️ Recibo</button>'
     +'<button class="btn sec peq" onclick="detalheVenda(\''+v.id+'\')">Ver</button></div>';
 }
 function telaVendas(){
@@ -463,14 +534,10 @@ function vendaBuscaTecla(ev){
 }
 function vendaAddResultado(i){
   var p=vendaResultados[i];if(!p)return;
-  var existente=null;
-  for(var k=0;k<itensTemp.length;k++)if(itensTemp[k].productId===p.id){existente=itensTemp[k];break;}
-  if(existente)existente.qty=Number(existente.qty||0)+1;
-  else itensTemp.push({productId:p.id,name:p.name,qty:1,price:Number(p.price||0),cost:Number(p.cost||0),unit:p.unit||'un'});
   var busca=document.getElementById('v-busca');if(busca){busca.value='';busca.focus();}
   vendaResultados=[];
   var box=document.getElementById('v-resultados');if(box)box.innerHTML='';
-  atualizarItens('venda');
+  vendaAddProduto(p);
 }
 function linhasCarrinho(){
   if(!itensTemp.length)return '<div class="vazio">Carrinho vazio. Busque um produto acima e toque em ＋ para adicionar.</div>';
@@ -560,6 +627,7 @@ function formVenda(deOrcamento){
     +'<div><label>Cliente</label><select id="v-cliente" onchange="vendaClienteMudou()"><option value="">— sem cliente —</option>'+opcoes(S.customers,q?q.customerId:'')+'</select></div></div>'
     +'<div class="venda-secao"><h4>1 · Produtos</h4>'
     +'<input id="v-busca" class="venda-busca" type="search" placeholder="🔎 Buscar produto pelo nome…" autocomplete="off" oninput="vendaBuscar(this.value)" onkeydown="vendaBuscaTecla(event)">'
+    +'<div class="acoes" style="margin-bottom:0"><button type="button" class="btn sec peq" onclick="abrirScanner(\'venda\')">📷 Bipar código de barras</button></div>'
     +'<div id="v-resultados" class="venda-resultados"></div></div>'
     +'<div class="venda-secao"><h4>2 · Carrinho</h4>'
     +'<div id="itens-box">'+linhasCarrinho()+'</div>'
@@ -627,6 +695,7 @@ function detalheVenda(id){
     +'<p>'+(c?'<b>'+esc(c.name)+'</b><br>':'')+esc(nomePag(v.payment))+(v.obra?'<br>Obra/entrega: '+esc(v.obra):'')+'</p>'
     +v.items.map(function(i){return '<p>'+i.qty+' '+esc(i.unit||'un')+' × '+esc(i.name)+' — '+brl(i.qty*i.price)+'</p>';}).join('')
     +'<p>Desconto: '+brl(v.discount)+'<br>Frete: '+brl(v.freight)+'<br><b>Total: '+brl(totalVenda(v))+'</b>'+(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-totalVenda(v))):'')+'</p>'
+    +'<div class="acoes"><button class="btn sec" onclick="reciboVenda(\''+v.id+'\')">🖨️ Recibo / PDF</button><button class="btn sec" onclick="criarEntregaVenda(\''+v.id+'\')">🚚 Criar entrega</button></div>'
     +(v.status==='ativa'?'<div class="acoes"><button class="btn perigo" onclick="cancelarVenda(\''+v.id+'\',\'cancelada\')">Cancelar venda</button><button class="btn sec" onclick="cancelarVenda(\''+v.id+'\',\'devolvida\')">Devolução</button></div>':'<p><span class="selo cinza">'+v.status+'</span></p>')
     +'<button class="btn sec bloco" onclick="fecharModal()">Fechar</button>');
 }
@@ -646,6 +715,7 @@ function telaOrcamentos(){
     +(lista.length?'<div class="lista">'+lista.map(function(q){var c=cliente(q.customerId);var tot=totalItens(q.items)-Number(q.discount||0)+Number(q.freight||0);
       return '<div class="item"><div class="info"><b>'+brl(tot)+(c?' · '+esc(c.name):'')+'</b><small>'+fmtData(q.date)+(q.validUntil?' · válido até '+fmtData(q.validUntil):'')+'<br>'+q.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div><span class="selo '+(q.status==='vendido'?'verde':'')+'">'+esc(q.status)+'</span>'
       +'<button class="btn sec peq" onclick="whatsOrcamento(\''+q.id+'\')">WhatsApp</button>'
+      +'<button class="btn sec peq" onclick="docOrcamento(\''+q.id+'\')">🖨️ PDF</button>'
       +(q.status!=='vendido'?'<button class="btn peq" onclick="formVenda(\''+q.id+'\')">Vender</button>':'')
       +'<button class="btn perigo peq" onclick="confirmar(\'Apagar orçamento?\',function(){S.quotes=S.quotes.filter(function(x){return x.id!==\''+q.id+'\';});salvar();render();})">✕</button></div>';}).join('')+'</div>'
       :vazio('Nenhum orçamento ainda.'));
@@ -747,7 +817,7 @@ function telaEstoque(){
     +'<button type="button" class="est-chip sem-chip'+(estAlerta==='sem'?' ativo':'')+'" onclick="estFiltroAlerta(\'sem\')">🔴 Sem estoque<span class="n">'+nSem+'</span></button>'
     +'</div>'
     +'<p class="est-regra">Alerta: <b>sem estoque</b> = 0 ou menos · <b>baixo</b> = até o estoque mínimo do produto, ou até 5 quando não há mínimo definido.</p>'
-    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
+    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
     +'<div class="est-barra"><span class="est-contador">'+lista.length+' de '+todos.length+' produtos'+(mostrando.length<lista.length?' · mostrando '+mostrando.length:'')+'</span>'
     +'<label class="est-ordem" style="margin:0">Ordenar <select onchange="estOrdemMudou(this.value)">'
     +'<option value="nome"'+(estOrdem==='nome'?' selected':'')+'>Nome A–Z</option>'
@@ -779,11 +849,12 @@ function telaEstoque(){
   return html;
 }
 var fotoTemp='';
-function formProduto(id){
-  var p=id?prod(id):{name:'',category:CATEGORIAS[0],unit:'un',cost:'',price:'',stock:'',minStock:'',photo:''};
+function formProduto(id,codigoPreenchido){
+  var p=id?prod(id):{name:'',category:CATEGORIAS[0],unit:'un',cost:'',price:'',stock:'',minStock:'',photo:'',sku:codigoPreenchido||''};
   fotoTemp=p.photo||'';
   abrirModal('<h3>'+(id?'Editar produto':'Novo produto')+'</h3>'
     +campo('Nome do produto','p-nome','text',p.name)
+    +'<div class="scan-manual" style="align-items:flex-end;margin-bottom:0"><div style="flex:1">'+campo('Código de barras / código','p-sku','text',p.sku||'','placeholder="Ex.: 7891234567890"')+'</div><button type="button" class="btn sec" onclick="abrirScanner(\'produto\')">📷 Bipar</button></div>'
     +'<div class="linha2"><div>'+campoSel('Categoria','p-cat',(CATEGORIAS.indexOf(p.category)>=0?CATEGORIAS:[p.category].concat(CATEGORIAS)).map(function(c){return '<option'+(c===p.category?' selected':'')+'>'+esc(c)+'</option>';}).join(''))+'</div>'
     +'<div>'+campoSel('Unidade','p-un',UNIDADES.map(function(u){return '<option'+(u===p.unit?' selected':'')+'>'+u+'</option>';}).join(''))+'</div></div>'
     +'<div class="linha2"><div>'+campo('Preço de custo (R$)','p-custo','number',p.cost,'step="any" min="0"')+'</div>'
@@ -806,7 +877,7 @@ function salvarProduto(){
   var nome=val('p-nome').trim();if(!nome){alert('Dê um nome ao produto.');return;}
   var id=val('p-id'),p=id?prod(id):{id:uid()};
   p.name=nome;p.category=val('p-cat');p.unit=val('p-un');p.cost=num(val('p-custo'));p.price=num(val('p-preco'));
-  p.stock=num(val('p-estoque'));p.minStock=num(val('p-min'));p.photo=fotoTemp;
+  p.stock=num(val('p-estoque'));p.minStock=num(val('p-min'));p.photo=fotoTemp;p.sku=val('p-sku').trim();
   if(!id)S.products.push(p);
   salvar();fecharModal();ir('estoque');
 }
@@ -969,7 +1040,7 @@ function dividaCliente(id){return S.bills.filter(function(b){return b.type==='re
 function telaClientes(){
   var totalFiado=S.customers.reduce(function(s,c){return s+dividaCliente(c.id);},0);
   return ''+cabecalho('👥','Clientes e fiado','Cadastro, dívidas e histórico de compras')+'<div class="resumo-linha"><span>💳 Total a receber de clientes</span><b>'+brl(totalFiado)+'</b></div>'
-    +'<div class="acoes"><button class="btn" onclick="formCliente()">＋ Novo cliente</button></div>'
+    +'<div class="acoes"><button class="btn" onclick="formCliente()">＋ Novo cliente</button><button class="btn sec" onclick="ir(\'cobrancas\')">💬 Cobranças de fiado</button></div>'
     +(S.customers.length?'<div class="lista">'+S.customers.map(function(c){var d=dividaCliente(c.id);
       return '<div class="item"><div class="info"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'')+(c.obra?' · '+esc(c.obra):'')+'</small></div>'
       +(d>0?'<span class="selo vermelho">deve '+brl(d)+'</span>':'<span class="selo verde">em dia</span>')
@@ -1006,11 +1077,9 @@ function detalheCliente(id){
 }
 function cobrarCliente(id){
   var c=cliente(id);if(!c)return;
-  var contas=S.bills.filter(function(b){return b.customerId===id&&!b.cancelled&&saldoContaBill(b)>0;});
-  var txt='Olá '+c.name+', tudo bem? Aqui é da '+(S.settings.storeName||'MR Construção')+'. Passando para lembrar do saldo em aberto de '+brl(dividaCliente(id))+':\n'
-    +contas.map(function(b){return '• '+b.description+' — '+brl(saldoContaBill(b))+' (venc. '+fmtData(b.dueDate)+')';}).join('\n')
-    +'\nQualquer dúvida é só chamar. Obrigado!';
-  whats(c.phone,txt);
+  var contas=cobContas().filter(function(b){return b.customerId===id;});
+  if(!contas.length){alert('Este cliente não tem conta em aberto.');return;}
+  cobEnviar(c,contas);
 }
 /* ---------- Fornecedores ---------- */
 function telaFornecedores(){
@@ -1039,7 +1108,7 @@ function salvarFornecedor(){
 /* ---------- Compras ---------- */
 function telaCompras(){
   var lista=S.purchases.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
-  return ''+cabecalho('🛒','Compras de mercadoria','Entradas de material e custos de compra')+'<div class="acoes"><button class="btn" onclick="formCompra()">＋ Nova compra</button></div>'
+  return ''+cabecalho('🛒','Compras de mercadoria','Entradas de material e custos de compra')+'<div class="acoes"><button class="btn" onclick="formCompra()">＋ Nova compra</button><button class="btn sec" onclick="ir(\'pedidos\')">🧾 Pedidos de compra</button></div>'
     +(lista.length?'<div class="lista">'+lista.map(function(cp){var f=fornecedor(cp.supplierId);
       return '<div class="item"><div class="info"><b>'+brl(totalItens(cp.items))+(f?' · '+esc(f.name):'')+'</b><small>'+fmtData(cp.date)+' · '+(cp.payment==='prazo'?'a prazo ('+cp.installments+'x)':'à vista')+'<br>'+cp.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div></div>';}).join('')+'</div>'
       :vazio('Nenhuma compra registrada. A compra entra no estoque automaticamente.'));
@@ -1122,6 +1191,659 @@ function salvarPagamento(id){
   var a=conta(val('pg-conta'));if(a)a.balance=Number(a.balance||0)+(b.type==='receber'?v:-v);
   salvar();fecharModal();render();
 }
+
+/* ============================================================
+   Cobranças, documentos, código de barras, reposição,
+   entregas e pedidos de compra
+   ============================================================ */
+function garantirColecoes(estado){
+  ['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders'].forEach(function(col){
+    if(!Array.isArray(estado[col]))estado[col]=[];
+  });
+  return estado;
+}
+function diffDias(de,ate){
+  if(!de||!ate)return 0;
+  var a=de.split('-'),b=ate.split('-');
+  return Math.round((new Date(+b[0],+b[1]-1,+b[2],12)-new Date(+a[0],+a[1]-1,+a[2],12))/864e5);
+}
+function copiarTexto(txt){
+  function mostrar(){abrirModal('<h3>Copiar texto</h3><textarea id="copia-txt" style="min-height:180px">'+esc(txt)+'</textarea><div class="acoes"><button class="btn sec bloco" onclick="fecharModal()">Fechar</button></div>');var e=document.getElementById('copia-txt');if(e){e.focus();e.select();}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){alert('Texto copiado! É só colar onde quiser.');},mostrar);}
+  else mostrar();
+}
+
+/* ---------- 1) Cobrança de fiado pelo WhatsApp ---------- */
+var cobFiltro='todos';
+function cobContas(){
+  var canceladas={};S.sales.forEach(function(v){if(v.status!=='ativa')canceladas[v.id]=1;});
+  return S.bills.filter(function(b){
+    return b.type==='receber'&&b.customerId&&!b.cancelled&&saldoContaBill(b)>0.004&&!(b.saleId&&canceladas[b.saleId]);
+  }).sort(function(a,b){return String(a.dueDate).localeCompare(String(b.dueDate));});
+}
+function cobFiltroMudou(f){cobFiltro=f;render();}
+function cobMensagem(c,contas){
+  var total=contas.reduce(function(s,b){return s+saldoContaBill(b);},0);
+  var h=hoje();
+  var linhas=contas.map(function(b){
+    var atraso=diffDias(b.dueDate,h);
+    return '• '+b.description+' — '+brl(saldoContaBill(b))+' (vencimento '+fmtData(b.dueDate)+(atraso>0?', '+atraso+' dia(s) de atraso':'')+')';
+  }).join('\n');
+  return 'Olá '+c.name+', tudo bem? Aqui é da '+(S.settings.storeName||'MR Construção')+'.\n'
+    +'Passando para lembrar do saldo em aberto de '+brl(total)+':\n'+linhas
+    +'\nSe já pagou, desconsidere esta mensagem. Qualquer dúvida é só chamar por aqui. Obrigado!';
+}
+function cobEnviar(c,contas){
+  if(!c)return;
+  if(!String(c.phone||'').replace(/\D/g,'')){
+    if(confirm(c.name+' não tem telefone/WhatsApp cadastrado. Quer editar o cliente agora para colocar o número?'))formCliente(c.id);
+    return;
+  }
+  whats(c.phone,cobMensagem(c,contas));
+  contas.forEach(function(b){b.chargedAt=hoje();});
+  salvar();
+  if(view==='cobrancas')render();
+}
+function cobrarConta(id){
+  var b=S.bills.filter(function(x){return x.id===id;})[0];if(!b)return;
+  cobEnviar(cliente(b.customerId),[b]);
+}
+function telaCobrancas(){
+  var h=hoje(),todas=cobContas();
+  var vencidas=todas.filter(function(b){return b.dueDate<h;});
+  var vencendo=todas.filter(function(b){return b.dueDate>=h&&b.dueDate<=addDias(h,7);});
+  var lista=cobFiltro==='vencidos'?vencidas:(cobFiltro==='vencendo'?vencendo:todas);
+  var total=lista.reduce(function(s,b){return s+saldoContaBill(b);},0);
+  function chip(f,rot,n){return '<button type="button" class="met-chip'+(cobFiltro===f?' ativo':'')+'" onclick="cobFiltroMudou(\''+f+'\')">'+rot+' ('+n+')</button>';}
+  var html=''+cabecalho('💬','Cobranças de fiado','Quem está devendo, vencimentos e cobrança pelo WhatsApp')
+    +'<div class="resumo-linha"><span>💳 Em aberto neste filtro</span><b>'+brl(total)+'</b></div>'
+    +'<div class="met-chips" style="margin-top:14px">'+chip('vencidos','🔴 Vencidos',vencidas.length)+chip('vencendo','📅 Vencendo em 7 dias',vencendo.length)+chip('todos','Todos',todas.length)+'</div>';
+  if(!lista.length)return html+vazio(cobFiltro==='vencidos'?'Nenhum fiado vencido. 🎉':(cobFiltro==='vencendo'?'Nada vencendo nos próximos 7 dias.':'Nenhuma conta de cliente em aberto. 🎉'));
+  // agrupa por cliente mantendo a ordem de vencimento
+  var grupos=[],porCliente={};
+  lista.forEach(function(b){
+    if(!porCliente[b.customerId]){porCliente[b.customerId]={customerId:b.customerId,contas:[]};grupos.push(porCliente[b.customerId]);}
+    porCliente[b.customerId].contas.push(b);
+  });
+  html+='<div class="lista">'+grupos.map(function(g){
+    var c=cliente(g.customerId);
+    var tot=g.contas.reduce(function(s,b){return s+saldoContaBill(b);},0);
+    var linhas=g.contas.map(function(b){
+      var atraso=diffDias(b.dueDate,h);
+      var selo=atraso>0?'<span class="selo vermelho">'+atraso+' dia(s) de atraso</span>':(atraso===0?'<span class="selo">vence hoje</span>':'<span class="selo cinza">vence em '+(-atraso)+' dia(s)</span>');
+      return '<div class="cob-linha"><div class="info"><b>'+brl(saldoContaBill(b))+'</b> · '+esc(b.description)+'<small>Vencimento '+fmtData(b.dueDate)+(b.chargedAt?' · cobrado em '+fmtData(b.chargedAt):'')+'</small></div>'+selo
+        +'<button class="btn sec peq" onclick="formPagamento(\''+b.id+'\')">Receber</button>'
+        +'<button class="btn peq" onclick="cobrarConta(\''+b.id+'\')">💬 Cobrar</button></div>';
+    }).join('');
+    return '<div class="item cob-item"><div class="info"><b>'+esc(c?c.name:'Cliente')+' — deve '+brl(tot)+'</b>'
+      +'<small>'+(c&&c.phone?esc(c.phone):'⚠️ sem telefone cadastrado')+'</small>'+linhas+'</div>'
+      +'<button class="btn peq" onclick="cobrarCliente(\''+g.customerId+'\')">💬 Cobrar tudo</button></div>';
+  }).join('')+'</div>';
+  return html;
+}
+
+/* ---------- 2) Recibo, orçamento e pedido em PDF (impressão) ---------- */
+function docNumero(prefixo,id,data){
+  return prefixo+'-'+String(data||hoje()).replace(/-/g,'')+'-'+String(id||'').slice(-6).toUpperCase();
+}
+function documentoHtml(titulo,numero,data,paraRotulo,paraNome,infoExtra,itens,desconto,frete,total,rodape){
+  var linhas=(itens||[]).map(function(i){
+    return '<tr><td>'+esc(i.sku||'—')+'</td><td>'+esc(i.name)+'</td><td class="num">'+Number(i.qty||0)+' '+esc(i.unit||'un')+'</td><td class="num">'+brl(i.price)+'</td><td class="num">'+brl(Number(i.qty||0)*Number(i.price||0))+'</td></tr>';
+  }).join('');
+  return '<div class="doc">'
+    +'<div class="doc-topo"><img src="'+esc(S.settings.logo||'logo.png')+'" alt="">'
+    +'<div><div class="doc-loja">'+esc(S.settings.storeName||'MR Construção')+'</div><div class="doc-sub">Material de construção</div></div>'
+    +'<div class="doc-titulo">'+esc(titulo)+'<small>Nº '+esc(numero)+'<br>'+fmtData(data)+'</small></div></div>'
+    +'<div class="doc-para"><b>'+esc(paraRotulo)+':</b> '+esc(paraNome||'—')+(infoExtra?'<br>'+infoExtra:'')+'</div>'
+    +'<table class="doc-tabela"><thead><tr><th>Código</th><th>Produto</th><th class="num">Qtd</th><th class="num">Unitário</th><th class="num">Subtotal</th></tr></thead><tbody>'+linhas+'</tbody></table>'
+    +'<div class="doc-totais">'
+    +'<div><span>Subtotal dos itens</span><b>'+brl(totalItens(itens))+'</b></div>'
+    +(Number(desconto)>0?'<div><span>Desconto</span><b>− '+brl(desconto)+'</b></div>':'')
+    +(Number(frete)>0?'<div><span>Frete/entrega</span><b>'+brl(frete)+'</b></div>':'')
+    +'<div class="doc-total"><span>TOTAL</span><b>'+brl(total)+'</b></div></div>'
+    +(rodape?'<p class="doc-rodape">'+rodape+'</p>':'')
+    +'<p class="doc-rodape">Obrigado pela preferência! — '+esc(S.settings.storeName||'MR Construção')+'</p>'
+    +'</div>';
+}
+function mostrarDocumento(htmlDoc){
+  var area=document.getElementById('print-area');
+  if(area)area.innerHTML=htmlDoc;
+  abrirModal('<h3>Documento</h3><div class="doc-preview">'+htmlDoc+'</div>'
+    +'<div class="acoes"><button class="btn bloco" onclick="imprimirDocumento()">🖨️ Imprimir / salvar em PDF</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Fechar</button></div>'
+    +'<p><small>No computador, escolha “Salvar como PDF” na tela de impressão. No celular, use a opção de imprimir/compartilhar do aparelho.</small></p>');
+}
+function imprimirDocumento(){
+  try{window.print();}catch(e){alert('Não consegui abrir a impressão neste aparelho. O documento está na tela — faça uma captura ou abra no computador para salvar em PDF.');}
+}
+function itensComCodigo(itens){
+  return (itens||[]).map(function(i){
+    var p=i.productId?prod(i.productId):null;
+    return {sku:i.sku||(p?p.sku:'')||'',name:i.name,qty:i.qty,unit:i.unit||'un',price:i.price};
+  });
+}
+function reciboVenda(id){
+  var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
+  var c=cliente(v.customerId);
+  var info='Forma de pagamento: <b>'+esc(nomePag(v.payment))+'</b>'
+    +(v.payment==='parcelado'?' em '+v.installments+'x':'')
+    +(v.obra?'<br>Obra/entrega: '+esc(v.obra):'')
+    +(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-totalVenda(v))):'')
+    +(v.status!=='ativa'?'<br><b>Venda '+esc(v.status)+'</b>':'');
+  mostrarDocumento(documentoHtml('Recibo de venda',docNumero('V',v.id,v.date),v.date,'Cliente',c?c.name:'Consumidor',info,itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),''));
+}
+function docOrcamento(id){
+  var q=S.quotes.filter(function(x){return x.id===id;})[0];if(!q)return;
+  var c=cliente(q.customerId);
+  var tot=totalItens(q.items)-Number(q.discount||0)+Number(q.freight||0);
+  var info=(q.obra?'Obra/entrega: '+esc(q.obra)+'<br>':'')+(q.validUntil?'Orçamento válido até <b>'+fmtData(q.validUntil)+'</b>':'');
+  mostrarDocumento(documentoHtml('Orçamento',docNumero('O',q.id,q.date),q.date,'Cliente',c?c.name:'—',info,itensComCodigo(q.items),q.discount,q.freight,tot,'Preços e disponibilidade sujeitos a confirmação no fechamento do pedido.'));
+}
+
+/* ---------- 3) Leitor de código de barras ---------- */
+var scanStream=null,scanTimer=null,scanDestino='venda',scanLendo=false;
+function produtoPorCodigo(codigo){
+  var cod=String(codigo||'').trim();if(!cod)return null;
+  var achado=S.products.filter(function(p){return String(p.sku||'').trim()===cod;})[0];
+  if(achado)return achado;
+  if(/^\d+$/.test(cod)){
+    var semZeros=cod.replace(/^0+/,'')||'0';
+    achado=S.products.filter(function(p){var s=String(p.sku||'').trim();return /^\d+$/.test(s)&&(s.replace(/^0+/,'')||'0')===semZeros;})[0];
+  }
+  return achado||null;
+}
+function vendaAddProduto(p){
+  var existente=null;
+  for(var k=0;k<itensTemp.length;k++)if(itensTemp[k].productId===p.id){existente=itensTemp[k];break;}
+  if(existente)existente.qty=Number(existente.qty||0)+1;
+  else itensTemp.push({productId:p.id,name:p.name,qty:1,price:Number(p.price||0),cost:Number(p.cost||0),unit:p.unit||'un'});
+  atualizarItens('venda');
+}
+function abrirScanner(destino){
+  scanDestino=destino||'venda';
+  var box=document.getElementById('scanner');if(!box)return;
+  box.style.display='flex';
+  box.innerHTML='<div class="scan-caixa"><h3>📷 Código de barras</h3>'
+    +'<video id="scan-video" playsinline muted></video>'
+    +'<p id="scan-msg">Aponte a câmera para o código de barras do produto…</p>'
+    +'<label>Ou digite / cole o código (leitor USB também funciona aqui)</label>'
+    +'<div class="scan-manual"><input id="scan-manual" placeholder="Código do produto" autocomplete="off" onkeydown="if(event.key===\'Enter\'){event.preventDefault();codigoManual();}">'
+    +'<button type="button" class="btn" onclick="codigoManual()">Buscar</button></div>'
+    +'<button type="button" class="btn sec bloco" onclick="fecharScanner()">Cancelar</button></div>';
+  var manual=document.getElementById('scan-manual');if(manual)manual.focus();
+  iniciarCameraScanner();
+}
+function iniciarCameraScanner(){
+  var msg=document.getElementById('scan-msg');
+  function semCamera(texto){if(msg)msg.textContent=texto;}
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    semCamera('Este aparelho/navegador não lê código pela câmera. Digite o código abaixo ou use um leitor USB.');
+    return;
+  }
+  var detector;
+  try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});}
+  catch(e){try{detector=new BarcodeDetector();}catch(e2){semCamera('Leitura pela câmera não disponível aqui. Digite o código abaixo.');return;}}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(stream){
+    scanStream=stream;
+    var video=document.getElementById('scan-video');
+    if(!video){pararCameraScanner();return;}
+    video.srcObject=stream;
+    var tocando=video.play();if(tocando&&tocando.catch)tocando.catch(function(){});
+    scanLendo=true;
+    (function ler(){
+      if(!scanLendo)return;
+      detector.detect(video).then(function(codigos){
+        if(!scanLendo)return;
+        if(codigos&&codigos.length&&codigos[0].rawValue){codigoLido(codigos[0].rawValue);return;}
+        scanTimer=setTimeout(ler,350);
+      }).catch(function(){if(scanLendo)scanTimer=setTimeout(ler,600);});
+    })();
+  }).catch(function(){
+    semCamera('Não consegui abrir a câmera (permissão negada ou sem câmera). Digite o código abaixo.');
+  });
+}
+function pararCameraScanner(){
+  scanLendo=false;
+  if(scanTimer){clearTimeout(scanTimer);scanTimer=null;}
+  if(scanStream){scanStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});scanStream=null;}
+  var video=document.getElementById('scan-video');
+  if(video)video.srcObject=null;
+}
+function fecharScanner(){
+  pararCameraScanner();
+  var box=document.getElementById('scanner');
+  if(box){box.style.display='none';box.innerHTML='';}
+}
+function codigoManual(){
+  var cod=val('scan-manual').trim();
+  if(!cod){alert('Digite o código do produto.');return;}
+  codigoLido(cod);
+}
+function codigoLido(codigo){
+  var cod=String(codigo||'').trim();if(!cod)return;
+  var destino=scanDestino;
+  fecharScanner();
+  if(destino==='produto'){
+    var campoSku=document.getElementById('p-sku');
+    if(campoSku){campoSku.value=cod;campoSku.focus();}
+    return;
+  }
+  var p=produtoPorCodigo(cod);
+  if(!p){
+    if(confirm('Nenhum produto com o código '+cod+'.\nQuer cadastrar esse produto agora, já com o código preenchido?'))formProduto(null,cod);
+    return;
+  }
+  if(destino==='pedido'){pedidoAddProduto(p);return;}
+  if(destino==='estoque'){alert('Produto encontrado: '+p.name+' (estoque '+p.stock+' '+p.unit+').');formProduto(p.id);return;}
+  vendaAddProduto(p);
+}
+
+/* ---------- 4) Lista de reposição ---------- */
+var repQtd={};
+function minEfetivo(p){var m=Number(p.minStock||0);return m>0?m:5;}
+function repSugerida(p){return Math.max(1,Math.ceil(2*minEfetivo(p)-Number(p.stock||0)));}
+function repItens(){
+  return S.products.filter(function(p){return estoqueStatus(p)!=='ok';})
+    .sort(function(a,b){return Number(a.stock||0)-Number(b.stock||0)||String(a.name).localeCompare(String(b.name),'pt-BR');});
+}
+function repQtdVal(p){return repQtd[p.id]!=null?Number(repQtd[p.id]):repSugerida(p);}
+function repQtdMudou(id,valor){repQtd[id]=Math.max(0,parseFloat(String(valor).replace(',','.'))||0);render();}
+function repSelecionados(){
+  return repItens().map(function(p){return {p:p,qty:repQtdVal(p)};}).filter(function(x){return x.qty>0;});
+}
+function repTexto(){
+  var sel=repSelecionados();
+  var total=sel.reduce(function(s,x){return s+x.qty*Number(x.p.cost||0);},0);
+  return 'Lista de reposição — '+(S.settings.storeName||'MR Construção')+' ('+fmtData(hoje())+'):\n'
+    +sel.map(function(x){return '• '+(x.p.sku?x.p.sku+' — ':'')+x.p.name+' — comprar '+x.qty+' '+x.p.unit;}).join('\n')
+    +'\nCusto estimado: '+brl(total);
+}
+function telaReposicao(){
+  var itens=repItens(),sel=repSelecionados();
+  var total=sel.reduce(function(s,x){return s+x.qty*Number(x.p.cost||0);},0);
+  var html=''+cabecalho('🔁','Lista de reposição','O que está acabando, com quantidade sugerida para comprar')
+    +'<p class="est-regra">Sugestão: repor até <b>2× o estoque mínimo</b> (mínimo do produto, ou 5 quando não há mínimo). Ajuste as quantidades — quantidade 0 tira o item da lista.</p>'
+    +'<div class="resumo-linha" style="margin-top:12px"><span>'+sel.length+' item(ns) para comprar</span><b>'+brl(total)+'</b></div>';
+  if(!itens.length)return html+'<div style="margin-top:14px">'+vazio('Nenhum produto abaixo do mínimo. Estoque saudável! 🎉')+'</div>';
+  html+='<div class="acoes"><button class="btn" onclick="gerarPedidoReposicao()">🧾 Gerar pedido de compra</button>'
+    +'<button class="btn sec" onclick="copiarTexto(repTexto())">📋 Copiar lista</button>'
+    +'<button class="btn sec" onclick="whats(\'\',repTexto())">💬 Enviar no WhatsApp</button></div>'
+    +'<div class="lista">'+itens.map(function(p){
+      var st=estoqueStatus(p),q=repQtdVal(p);
+      return '<div class="est-item '+(st==='ok'?'':st)+'"><div class="info"><div class="nome">'+esc(p.name)+'</div>'
+        +'<div class="meta">'+(p.sku?'Cód. '+esc(p.sku)+' · ':'')+esc(p.category||'Sem categoria')+' · estoque <b>'+p.stock+' '+esc(p.unit)+'</b> · mínimo '+minEfetivo(p)+' '+esc(p.unit)+'</div>'
+        +'<div class="precos">Custo <b>'+brl(p.cost)+'</b> · compra estimada <b>'+brl(q*Number(p.cost||0))+'</b></div>'
+        +'<div class="est-selos">'+(st==='sem'?'<span class="selo vermelho">🔴 Sem estoque</span>':'<span class="selo">⚠️ Estoque baixo</span>')+'</div></div>'
+        +'<div class="rep-qtd"><label>Comprar</label><input type="number" step="any" min="0" value="'+q+'" onchange="repQtdMudou(\''+p.id+'\',this.value)"><small>'+esc(p.unit)+'</small></div></div>';
+    }).join('')+'</div>';
+  return html;
+}
+function gerarPedidoReposicao(){
+  var sel=repSelecionados();
+  if(!sel.length){alert('Nenhum item com quantidade maior que zero.');return;}
+  pedidoTemp={id:'',supplierId:'',date:hoje(),notes:'Gerado da lista de reposição',
+    items:sel.map(function(x){return {productId:x.p.id,sku:x.p.sku||'',name:x.p.name,qty:x.qty,cost:Number(x.p.cost||0),unit:x.p.unit||'un'};})};
+  ir('pedidos');
+  formPedido();
+}
+
+/* ---------- 5) Controle de entregas ---------- */
+var entFiltro='pendentes';
+function entFiltroMudou(f){entFiltro=f;render();}
+function entregaPendente(e){return e.status==='separando'||e.status==='saiu';}
+function seloEntrega(e){
+  if(e.status==='entregue')return '<span class="selo verde">✅ Entregue</span>';
+  if(e.status==='saiu')return '<span class="selo">🚚 Saiu p/ entrega</span>';
+  return '<span class="selo cinza">📦 Separando</span>';
+}
+function telaEntregas(){
+  var h=hoje();
+  var todas=S.deliveries.slice().sort(function(a,b){
+    var pa=entregaPendente(a)?0:1,pb=entregaPendente(b)?0:1;
+    if(pa!==pb)return pa-pb;
+    return entregaPendente(a)?String(a.date).localeCompare(String(b.date)):String(b.date).localeCompare(String(a.date));
+  });
+  var pendentes=todas.filter(entregaPendente);
+  var deHoje=pendentes.filter(function(e){return e.date<=h;});
+  var lista=todas.filter(function(e){
+    if(entFiltro==='pendentes')return entregaPendente(e);
+    if(entFiltro==='hoje')return entregaPendente(e)&&e.date<=h;
+    if(entFiltro==='todas')return true;
+    return e.status===entFiltro;
+  });
+  function chip(f,rot,n){return '<button type="button" class="met-chip'+(entFiltro===f?' ativo':'')+'" onclick="entFiltroMudou(\''+f+'\')">'+rot+' ('+n+')</button>';}
+  var html=''+cabecalho('🚚','Entregas','Separação, saída e entrega na obra do cliente')
+    +'<div class="acoes"><button class="btn" onclick="formEntrega()">＋ Nova entrega</button></div>'
+    +'<div class="met-chips">'+chip('pendentes','Pendentes',pendentes.length)+chip('hoje','Hoje / atrasadas',deHoje.length)
+    +chip('separando','Separando',todas.filter(function(e){return e.status==='separando';}).length)
+    +chip('saiu','Saiu',todas.filter(function(e){return e.status==='saiu';}).length)
+    +chip('entregue','Entregues',todas.filter(function(e){return e.status==='entregue';}).length)
+    +chip('todas','Todas',todas.length)+'</div>';
+  if(!lista.length)return html+vazio(entFiltro==='pendentes'?'Nenhuma entrega pendente. 🎉':'Nenhuma entrega neste filtro.');
+  html+='<div class="lista">'+lista.map(function(e){
+    var c=cliente(e.customerId);
+    var atraso=entregaPendente(e)?diffDias(e.date,h):0;
+    var destaque=entregaPendente(e)&&(e.date===h?'<span class="selo">📅 hoje</span>':(atraso>0?'<span class="selo vermelho">⚠️ '+atraso+' dia(s) atrasada</span>':''));
+    return '<div class="item"><div class="info"><b>'+esc(c?c.name:'Sem cliente')+(e.address?' · '+esc(e.address):'')+'</b>'
+      +'<small>Prevista: '+fmtData(e.date)+(e.itemsText?'<br>'+esc(e.itemsText):'')+(e.notes?'<br>'+esc(e.notes):'')
+      +(e.status==='entregue'?'<br>Entregue em '+fmtData(String(e.deliveredAt||'').slice(0,10))+(e.receivedBy?' · recebido por '+esc(e.receivedBy):''):'')
+      +'</small><div class="est-selos">'+seloEntrega(e)+destaque+'</div></div>'
+      +(e.status==='separando'?'<button class="btn peq" onclick="entregaStatus(\''+e.id+'\',\'saiu\')">🚚 Saiu</button>':'')
+      +(e.status==='saiu'?'<button class="btn peq" onclick="formEntregaRecebida(\''+e.id+'\')">✅ Entregue</button>':'')
+      +'<button class="btn sec peq" onclick="formEntrega(\''+e.id+'\')">Editar</button>'
+      +'<button class="btn perigo peq" onclick="confirmar(\'Apagar esta entrega?\',function(){S.deliveries=S.deliveries.filter(function(x){return x.id!==\''+e.id+'\';});salvar();render();})">✕</button></div>';
+  }).join('')+'</div>';
+  return html;
+}
+function formEntrega(id,vendaId){
+  var e=id?S.deliveries.filter(function(x){return x.id===id;})[0]:null;
+  var v=vendaId?S.sales.filter(function(x){return x.id===vendaId;})[0]:null;
+  if(!e){
+    var c=v?cliente(v.customerId):null;
+    e={customerId:v?v.customerId:'',saleId:v?v.id:'',address:v?(v.obra||(c?c.address||c.obra:'')):'',
+      date:hoje(),itemsText:v?v.items.map(function(i){return i.qty+' '+i.unit+' '+i.name;}).join(', '):'',
+      status:'separando',notes:''};
+  }
+  var vendasRecentes=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,30);
+  abrirModal('<h3>'+(id?'Editar entrega':'Nova entrega')+'</h3>'
+    +campoSel('Cliente','e-cliente','<option value="">— sem cliente —</option>'+opcoes(S.customers,e.customerId))
+    +campoSel('Venda ligada (opcional)','e-venda','<option value="">— nenhuma —</option>'+vendasRecentes.map(function(x){
+      var cx=cliente(x.customerId);
+      return '<option value="'+x.id+'"'+(x.id===e.saleId?' selected':'')+'>'+fmtData(x.date)+' · '+brl(totalVenda(x))+(cx?' · '+esc(cx.name):'')+'</option>';
+    }).join(''))
+    +campo('Endereço / obra','e-endereco','text',e.address)
+    +'<div class="linha2"><div>'+campo('Data prevista','e-data','date',e.date||hoje())+'</div>'
+    +'<div>'+campoSel('Status','e-status',['separando','saiu','entregue'].map(function(s){
+      return '<option value="'+s+'"'+(s===e.status?' selected':'')+'>'+(s==='separando'?'Separando':(s==='saiu'?'Saiu p/ entrega':'Entregue'))+'</option>';
+    }).join(''))+'</div></div>'
+    +'<label>Itens / resumo da entrega</label><textarea id="e-itens">'+esc(e.itemsText||'')+'</textarea>'
+    +campo('Observação','e-obs','text',e.notes)
+    +'<input type="hidden" id="e-id" value="'+(id||'')+'">'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarEntrega()">Salvar entrega</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarEntrega(){
+  var id=val('e-id');
+  var e=id?S.deliveries.filter(function(x){return x.id===id;})[0]:{id:uid(),createdAt:hoje()};
+  if(!e)return;
+  e.customerId=val('e-cliente');e.saleId=val('e-venda');e.address=val('e-endereco').trim();
+  e.date=val('e-data')||hoje();e.itemsText=val('e-itens').trim();e.notes=val('e-obs').trim();
+  var novoStatus=val('e-status');
+  if(novoStatus==='entregue'&&e.status!=='entregue'&&!e.deliveredAt)e.deliveredAt=new Date().toISOString();
+  e.status=novoStatus;
+  if(!id)S.deliveries.push(e);
+  salvar();fecharModal();ir('entregas');
+}
+function entregaStatus(id,status){
+  var e=S.deliveries.filter(function(x){return x.id===id;})[0];if(!e)return;
+  e.status=status;
+  if(status==='saiu')e.leftAt=new Date().toISOString();
+  salvar();render();
+}
+function formEntregaRecebida(id){
+  var e=S.deliveries.filter(function(x){return x.id===id;})[0];if(!e)return;
+  var c=cliente(e.customerId);
+  abrirModal('<h3>Confirmar entrega</h3><p>'+esc(c?c.name:'Sem cliente')+(e.address?' · '+esc(e.address):'')+'</p>'
+    +campo('Quem recebeu','e-recebido-por','text','')
+    +'<div class="acoes"><button class="btn bloco" onclick="confirmarEntregaRecebida(\''+id+'\')">✅ Marcar como entregue</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function confirmarEntregaRecebida(id){
+  var e=S.deliveries.filter(function(x){return x.id===id;})[0];if(!e)return;
+  e.status='entregue';
+  e.deliveredAt=new Date().toISOString();
+  e.receivedBy=val('e-recebido-por').trim();
+  salvar();fecharModal();render();
+}
+function criarEntregaVenda(vendaId){fecharModal();formEntrega(null,vendaId);}
+
+/* ---------- 6) Pedidos de compra ---------- */
+var pedidoTemp=null,pedResultados=[];
+function totalPedido(ped){return (ped.items||[]).reduce(function(s,i){return s+Number(i.qty||0)*Number(i.cost||0);},0);}
+function seloPedido(ped){
+  var mapa={rascunho:['cinza','📝 Rascunho'],enviado:['','📨 Enviado'],recebido:['verde','✅ Recebido'],cancelado:['vermelho','✕ Cancelado']};
+  var m=mapa[ped.status]||mapa.rascunho;
+  return '<span class="selo '+m[0]+'">'+m[1]+'</span>';
+}
+function telaPedidos(){
+  var lista=S.purchaseOrders.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  var abertos=lista.filter(function(p){return p.status==='rascunho'||p.status==='enviado';});
+  var html=''+cabecalho('🧾','Pedidos de compra','Peça material ao fornecedor com código, quantidade e total')
+    +'<div class="resumo-linha"><span>'+abertos.length+' pedido(s) em aberto</span><b>'+brl(abertos.reduce(function(s,p){return s+totalPedido(p);},0))+'</b></div>'
+    +'<div class="acoes"><button class="btn" onclick="novoPedido()">＋ Novo pedido</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button></div>';
+  if(!lista.length)return html+vazio('Nenhum pedido ainda. Toque em “Novo pedido” e monte a lista com código, nome e quantidade.');
+  html+='<div class="lista">'+lista.map(function(ped){
+    var f=fornecedor(ped.supplierId);
+    var nItens=(ped.items||[]).reduce(function(s,i){return s+Number(i.qty||0);},0);
+    return '<div class="item"><div class="info"><b>'+brl(totalPedido(ped))+(f?' · '+esc(f.name):' · sem fornecedor')+'</b>'
+      +'<small>'+fmtData(ped.date)+' · '+ped.items.length+' produto(s), '+nItens+' unidade(s)<br>'
+      +ped.items.slice(0,4).map(function(i){return (i.sku?esc(i.sku)+' ':'')+esc(i.name)+' × '+i.qty;}).join(', ')
+      +(ped.items.length>4?' e mais '+(ped.items.length-4):'')+'</small>'
+      +'<div class="est-selos">'+seloPedido(ped)+'</div></div>'
+      +(ped.status==='rascunho'||ped.status==='enviado'?'<button class="btn sec peq" onclick="formPedido(\''+ped.id+'\')">Editar</button>':'')
+      +(ped.status==='rascunho'||ped.status==='enviado'?'<button class="btn peq" onclick="whatsPedido(\''+ped.id+'\')">💬 Enviar</button>':'')
+      +'<button class="btn sec peq" onclick="docPedido(\''+ped.id+'\')">🖨️ PDF</button>'
+      +(ped.status==='rascunho'||ped.status==='enviado'?'<button class="btn peq" onclick="formReceberPedido(\''+ped.id+'\')">📥 Receber</button>':'')
+      +(ped.status==='rascunho'||ped.status==='enviado'?'<button class="btn perigo peq" onclick="cancelarPedido(\''+ped.id+'\')">Cancelar</button>':'')
+      +(ped.status==='cancelado'?'<button class="btn perigo peq" onclick="confirmar(\'Apagar este pedido?\',function(){S.purchaseOrders=S.purchaseOrders.filter(function(x){return x.id!==\''+ped.id+'\';});salvar();render();})">✕</button>':'')
+      +'</div>';
+  }).join('')+'</div>';
+  return html;
+}
+function novoPedido(){
+  pedidoTemp={id:'',supplierId:'',date:hoje(),notes:'',items:[]};
+  formPedido();
+}
+function formPedido(id){
+  if(id){
+    var ped=S.purchaseOrders.filter(function(x){return x.id===id;})[0];if(!ped)return;
+    if(ped.status==='recebido'||ped.status==='cancelado'){alert('Este pedido já foi '+ped.status+' e não pode ser editado.');return;}
+    pedidoTemp={id:ped.id,supplierId:ped.supplierId||'',date:ped.date||hoje(),notes:ped.notes||'',
+      items:(ped.items||[]).map(function(i){return Object.assign({},i);})};
+  }
+  if(!pedidoTemp)pedidoTemp={id:'',supplierId:'',date:hoje(),notes:'',items:[]};
+  pedResultados=[];
+  abrirModal('<h3>'+(pedidoTemp.id?'Editar pedido de compra':'Novo pedido de compra')+'</h3>'
+    +'<div class="linha2"><div>'+campoSel('Fornecedor','pd-forn','<option value="">— sem fornecedor —</option>'+opcoes(S.suppliers,pedidoTemp.supplierId))+'</div>'
+    +'<div>'+campo('Data do pedido','pd-data','date',pedidoTemp.date||hoje())+'</div></div>'
+    +'<div class="venda-secao"><h4>Produtos do pedido</h4>'
+    +'<input id="pd-busca" class="venda-busca" type="search" placeholder="🔎 Buscar por código ou nome…" autocomplete="off" oninput="pedidoBuscar(this.value)" onkeydown="pedidoBuscaTecla(event)">'
+    +'<div class="acoes" style="margin-bottom:0"><button type="button" class="btn sec peq" onclick="abrirScanner(\'pedido\')">📷 Bipar código</button></div>'
+    +'<div id="pd-resultados" class="venda-resultados"></div>'
+    +'<div id="pd-itens" style="margin-top:12px">'+linhasPedido()+'</div>'
+    +'<details class="ped-avulso"><summary>＋ Item fora do cadastro (avulso)</summary>'
+    +'<div class="linha2"><div>'+campo('Código','pd-av-codigo')+'</div><div>'+campo('Nome do produto','pd-av-nome')+'</div></div>'
+    +'<div class="linha2"><div>'+campo('QTD','pd-av-qtd','number',1,'step="any" min="0"')+'</div>'
+    +'<div>'+campo('Custo unitário (R$)','pd-av-custo','number','','step="any" min="0"')+'</div></div>'
+    +'<button type="button" class="btn sec peq" onclick="pedidoAddAvulso()">Adicionar item avulso</button></details>'
+    +'</div>'
+    +campo('Observação','pd-obs','text',pedidoTemp.notes)
+    +'<div class="venda-total"><small>Total do pedido</small><b id="pd-total">'+brl(totalPedido(pedidoTemp))+'</b></div>'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarPedido(\'rascunho\')">📝 Salvar rascunho</button>'
+    +'<button class="btn bloco" onclick="salvarPedido(\'enviado\')">📨 Salvar como enviado</button>'
+    +'<button class="btn sec bloco" onclick="pedidoTemp=null;fecharModal()">Cancelar</button></div>');
+  var busca=document.getElementById('pd-busca');if(busca)busca.focus();
+}
+function pedidoBuscar(texto){
+  var box=document.getElementById('pd-resultados');if(!box)return;
+  var termo=normalizarBusca(texto).trim();
+  pedResultados=[];
+  if(!termo){box.innerHTML='';return;}
+  var palavras=termo.split(/\s+/);
+  pedResultados=S.products.filter(function(p){
+    var alvo=normalizarBusca(p.name+' '+(p.category||'')+' '+(p.sku||''));
+    return palavras.every(function(w){return alvo.indexOf(w)>=0;});
+  }).slice(0,12);
+  if(!pedResultados.length){box.innerHTML='<p style="color:var(--cinza);margin:8px 0">Nenhum produto encontrado para “'+esc(texto)+'”. Use o item avulso abaixo se ele ainda não está no cadastro.</p>';return;}
+  box.innerHTML=pedResultados.map(function(p,i){
+    return '<button type="button" class="venda-resultado" onclick="pedidoAddResultado('+i+')">'
+      +'<span class="info"><b>'+esc(p.name)+'</b><small>'+(p.sku?'Cód. '+esc(p.sku)+' · ':'')+'Estoque: '+Number(p.stock||0)+' '+esc(p.unit||'un')+'</small></span>'
+      +'<span class="preco">'+brl(p.cost)+'</span><span class="mais">＋</span></button>';
+  }).join('');
+}
+function pedidoBuscaTecla(ev){if(ev.key==='Enter'){ev.preventDefault();if(pedResultados.length)pedidoAddResultado(0);}}
+function pedidoAddResultado(i){var p=pedResultados[i];if(p)pedidoAddProduto(p);}
+function pedidoAddProduto(p){
+  if(!pedidoTemp)pedidoTemp={id:'',supplierId:'',date:hoje(),notes:'',items:[]};
+  var existente=null;
+  for(var k=0;k<pedidoTemp.items.length;k++)if(pedidoTemp.items[k].productId===p.id){existente=pedidoTemp.items[k];break;}
+  if(existente)existente.qty=Number(existente.qty||0)+1;
+  else pedidoTemp.items.push({productId:p.id,sku:p.sku||'',name:p.name,qty:1,cost:Number(p.cost||0),unit:p.unit||'un'});
+  var busca=document.getElementById('pd-busca');if(busca){busca.value='';busca.focus();}
+  pedResultados=[];
+  var box=document.getElementById('pd-resultados');if(box)box.innerHTML='';
+  atualizarPedido();
+}
+function pedidoAddAvulso(){
+  var nome=val('pd-av-nome').trim();
+  var qtd=parseFloat(String(val('pd-av-qtd')).replace(',','.'))||0;
+  if(!nome||qtd<=0){alert('Preencha nome e quantidade do item avulso.');return;}
+  pedidoTemp.items.push({productId:'',sku:val('pd-av-codigo').trim(),name:nome,qty:qtd,
+    cost:parseFloat(String(val('pd-av-custo')).replace(',','.'))||0,unit:'un'});
+  ['pd-av-codigo','pd-av-nome','pd-av-custo'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
+  atualizarPedido();
+}
+function linhasPedido(){
+  if(!pedidoTemp||!pedidoTemp.items.length)return '<div class="vazio">Nenhum item ainda. Busque pelo código ou nome e toque em ＋.</div>';
+  return '<div class="ped-cab"><span>Código</span><span>Produto</span><span>QTD</span><span>Custo un.</span><span>Subtotal</span><span></span></div>'
+    +pedidoTemp.items.map(function(it,i){
+      return '<div class="ped-item">'
+        +'<div class="ped-cod">'+esc(it.sku||'—')+'</div>'
+        +'<div class="ped-nome">'+esc(it.name)+'<small>'+esc(it.unit||'un')+(it.productId?'':' · avulso')+'</small></div>'
+        +'<div class="ped-qtd"><button type="button" class="qbtn" onclick="pedidoItemQtd('+i+',-1)">−</button>'
+        +'<input type="number" step="any" min="0" value="'+Number(it.qty||0)+'" onchange="pedidoItemQtdValor('+i+',this.value)" aria-label="Quantidade">'
+        +'<button type="button" class="qbtn" onclick="pedidoItemQtd('+i+',1)">＋</button></div>'
+        +'<input class="ped-custo" type="number" step="any" min="0" value="'+Number(it.cost||0)+'" onchange="pedidoItemCusto('+i+',this.value)" aria-label="Custo unitário">'
+        +'<div class="ped-sub">'+brl(Number(it.qty||0)*Number(it.cost||0))+'</div>'
+        +'<button type="button" class="btn perigo peq" onclick="pedidoItemRemover('+i+')">✕</button></div>';
+    }).join('');
+}
+function atualizarPedido(){
+  var box=document.getElementById('pd-itens');
+  if(box)box.innerHTML=linhasPedido();
+  var t=document.getElementById('pd-total');
+  if(t&&pedidoTemp)t.textContent=brl(totalPedido(pedidoTemp));
+}
+function pedidoItemQtd(i,delta){
+  var it=pedidoTemp.items[i];if(!it)return;
+  it.qty=Math.max(0,Number(it.qty||0)+delta);
+  if(it.qty===0)pedidoTemp.items.splice(i,1);
+  atualizarPedido();
+}
+function pedidoItemQtdValor(i,valor){
+  var it=pedidoTemp.items[i];if(!it)return;
+  it.qty=Math.max(0,parseFloat(String(valor).replace(',','.'))||0);
+  if(it.qty===0)pedidoTemp.items.splice(i,1);
+  atualizarPedido();
+}
+function pedidoItemCusto(i,valor){
+  var it=pedidoTemp.items[i];if(!it)return;
+  it.cost=Math.max(0,parseFloat(String(valor).replace(',','.'))||0);
+  atualizarPedido();
+}
+function pedidoItemRemover(i){pedidoTemp.items.splice(i,1);atualizarPedido();}
+function salvarPedido(status){
+  if(!pedidoTemp)return;
+  var itens=pedidoTemp.items.filter(function(i){return Number(i.qty)>0;});
+  if(!itens.length){alert('Adicione pelo menos um produto ao pedido.');return;}
+  var ped=pedidoTemp.id?S.purchaseOrders.filter(function(x){return x.id===pedidoTemp.id;})[0]:null;
+  if(ped&&(ped.status==='recebido'||ped.status==='cancelado')){alert('Este pedido já foi '+ped.status+' e não pode ser alterado.');return;}
+  if(!ped){ped={id:uid(),createdAt:hoje()};S.purchaseOrders.push(ped);}
+  ped.supplierId=val('pd-forn');ped.date=val('pd-data')||hoje();ped.notes=val('pd-obs').trim();
+  ped.items=itens.map(function(i){return {productId:i.productId||'',sku:i.sku||'',name:i.name,qty:Number(i.qty),cost:Number(i.cost||0),unit:i.unit||'un'};});
+  ped.status=status;
+  if(status==='enviado'&&!ped.sentAt)ped.sentAt=hoje();
+  pedidoTemp=null;
+  salvar();fecharModal();ir('pedidos');
+}
+function cancelarPedido(id){
+  var ped=S.purchaseOrders.filter(function(x){return x.id===id;})[0];if(!ped)return;
+  if(ped.status==='recebido'){alert('Pedido já recebido não pode ser cancelado.');return;}
+  if(!confirm('Cancelar este pedido de '+brl(totalPedido(ped))+'?'))return;
+  ped.status='cancelado';
+  salvar();render();
+}
+function pedidoTexto(ped){
+  var f=fornecedor(ped.supplierId);
+  return 'Olá'+(f?' '+f.name:'')+'! Pedido de compra da '+(S.settings.storeName||'MR Construção')+' ('+fmtData(ped.date)+'):\n'
+    +ped.items.map(function(i){
+      return '• '+(i.sku?'Cód. '+i.sku+' — ':'')+i.name+' — QTD '+i.qty+' '+i.unit+' × '+brl(i.cost)+' = '+brl(i.qty*i.cost);
+    }).join('\n')
+    +'\nTOTAL DO PEDIDO: '+brl(totalPedido(ped))
+    +(ped.notes?'\nObs.: '+ped.notes:'')
+    +'\nPode confirmar prazo e valor? Obrigado!';
+}
+function whatsPedido(id){
+  var ped=S.purchaseOrders.filter(function(x){return x.id===id;})[0];if(!ped)return;
+  var f=fornecedor(ped.supplierId);
+  if(!f||!String(f.phone||'').replace(/\D/g,'')){
+    if(confirm('Este pedido não tem fornecedor com WhatsApp cadastrado. Quer copiar o texto do pedido para enviar manualmente?'))copiarTexto(pedidoTexto(ped));
+    return;
+  }
+  whats(f.phone,pedidoTexto(ped));
+  if(ped.status==='rascunho')ped.status='enviado';
+  ped.sentAt=hoje();
+  salvar();render();
+}
+function docPedido(id){
+  var ped=S.purchaseOrders.filter(function(x){return x.id===id;})[0];if(!ped)return;
+  var f=fornecedor(ped.supplierId);
+  var itens=ped.items.map(function(i){return {sku:i.sku,name:i.name,qty:i.qty,unit:i.unit,price:i.cost};});
+  mostrarDocumento(documentoHtml('Pedido de compra',docNumero('P',ped.id,ped.date),ped.date,'Fornecedor',f?f.name:'—',
+    ped.notes?'Obs.: '+esc(ped.notes):'',itens,0,0,totalPedido(ped),'Favor confirmar prazo de entrega e valor total.'));
+}
+function formReceberPedido(id){
+  var ped=S.purchaseOrders.filter(function(x){return x.id===id;})[0];if(!ped)return;
+  if(ped.status==='recebido'){alert('Este pedido já foi recebido — o estoque já entrou.');return;}
+  if(ped.status==='cancelado'){alert('Pedido cancelado não pode ser recebido.');return;}
+  var f=fornecedor(ped.supplierId);
+  var avulsos=ped.items.filter(function(i){return !i.productId;}).length;
+  abrirModal('<h3>Receber pedido — '+brl(totalPedido(ped))+'</h3>'
+    +'<p>'+(f?esc(f.name)+' · ':'')+ped.items.length+' produto(s). Ao confirmar:<br>'
+    +'• o material <b>entra no estoque</b> e o custo dos produtos é atualizado;<br>'
+    +'• uma <b>compra</b> é registrada'+(avulsos?';<br>• '+avulsos+' item(ns) avulso(s) '+(avulsos===1?'é cadastrado':'são cadastrados')+' como produto novo (se a opção abaixo estiver marcada)':'')+'.</p>'
+    +(avulsos?'<label style="display:flex;gap:9px;align-items:center;font-size:15px"><input type="checkbox" id="rc-cadastrar" checked style="width:auto"> Cadastrar itens avulsos no estoque</label>':'')
+    +campoSel('Pagamento','rc-pag','<option value="prazo">A prazo (gera conta a pagar)</option><option value="vista">À vista (sai da conta)</option>')
+    +'<div class="linha2"><div>'+campo('Parcelas (se a prazo)','rc-parcelas','number',1,'min="1" max="36"')+'</div>'
+    +'<div>'+campo('1º vencimento','rc-venc','date',addDias(hoje(),30))+'</div></div>'
+    +campoSel('Conta que paga (à vista)','rc-conta',opcoes(S.accounts,'caixa'))
+    +'<div class="acoes"><button class="btn bloco" onclick="confirmarReceberPedido(\''+id+'\')">📥 Confirmar recebimento</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function confirmarReceberPedido(id){
+  var ped=S.purchaseOrders.filter(function(x){return x.id===id;})[0];if(!ped)return;
+  if(ped.status==='recebido'){alert('Este pedido já foi recebido — o estoque já entrou uma vez.');fecharModal();return;}
+  if(ped.status==='cancelado'){alert('Pedido cancelado não pode ser recebido.');fecharModal();return;}
+  var cadastrarEl=document.getElementById('rc-cadastrar');
+  var cadastrarAvulsos=!cadastrarEl||cadastrarEl.checked;
+  var itensCompra=[];
+  ped.items.forEach(function(i){
+    var p=i.productId?prod(i.productId):null;
+    if(!p&&cadastrarAvulsos){
+      p={id:uid(),name:i.name,category:'Outros',unit:i.unit||'un',cost:Number(i.cost||0),price:0,stock:0,minStock:0,photo:'',sku:i.sku||''};
+      S.products.push(p);
+      i.productId=p.id;
+    }
+    if(p){
+      p.stock=Number(p.stock||0)+Number(i.qty||0);
+      if(Number(i.cost)>0)p.cost=Number(i.cost);
+      if(i.sku&&!p.sku)p.sku=i.sku;
+      S.stockMoves.push({id:uid(),date:hoje(),productId:p.id,qty:Number(i.qty||0),reason:'pedido de compra'});
+    }
+    itensCompra.push({productId:p?p.id:'',name:i.name,qty:Number(i.qty||0),price:Number(i.cost||0),cost:Number(i.cost||0),unit:i.unit||'un'});
+  });
+  var total=totalPedido(ped),f=fornecedor(ped.supplierId);
+  var cp={id:uid(),date:hoje(),supplierId:ped.supplierId,items:itensCompra,
+    payment:val('rc-pag')||'prazo',installments:Math.max(1,parseInt(val('rc-parcelas'))||1),
+    dueDate:val('rc-venc')||addDias(hoje(),30),accountId:val('rc-conta'),orderId:ped.id};
+  if(cp.payment==='vista'){var a=conta(cp.accountId);if(a)a.balance=Number(a.balance||0)-total;}
+  else{var parte=total/cp.installments;for(var k=0;k<cp.installments;k++)S.bills.push({id:uid(),type:'pagar',description:'Pedido de compra'+(f?' '+f.name:'')+' — parcela '+(k+1)+'/'+cp.installments,category:'Mercadoria',amount:parte,paid:0,dueDate:addMeses(cp.dueDate,k),supplierId:ped.supplierId,purchaseId:cp.id,orderId:ped.id,payments:[]});}
+  S.purchases.push(cp);
+  ped.status='recebido';ped.receivedAt=hoje();ped.purchaseId=cp.id;
+  salvar();fecharModal();ir('pedidos');
+  alert('Pedido recebido! Estoque atualizado e compra registrada ('+brl(total)+').');
+}
+
+
 /* ---------- Caixa do dia ---------- */
 function sessaoHoje(){return S.cashSessions.filter(function(s){return s.date===hoje();})[0];}
 function esperadoCaixa(sessao){
@@ -1545,7 +2267,7 @@ function importarBackup(input){
   var r=new FileReader();
   r.onload=function(){try{var dados=JSON.parse(r.result);if(!dados.settings||!dados.products)throw new Error('formato');
     if(!confirm('Restaurar este backup? Os dados atuais serão substituídos.'))return;
-    S=dados;salvar();desbloqueado=!S.settings.pin;mostrarPin();render();alert('Backup restaurado.');
+    S=normalizarEstado(dados);salvar();desbloqueado=!S.settings.pin;mostrarPin();render();alert('Backup restaurado.');
   }catch(e){alert('Arquivo de backup inválido.');}};
   r.readAsText(f);
 }
@@ -1583,7 +2305,7 @@ function tentarPin(){
      simultaneamente podem fazer um item "ressuscitar". O uso
      esperado é sequencial: PC no balcão, celular na rua.
    ============================================================ */
-var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves'];
+var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders'];
 var CHAVE_SYNC_META='mrconstrucao_sync_meta_v1';
 var sb=null, syncUser=null, syncCanal=null, syncTimer=null, syncRetryTimer=null;
 var syncOcupado=false, pullDepois=false, syncBypass=false, syncStatusDetalhe='';
