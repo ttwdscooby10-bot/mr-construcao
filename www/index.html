@@ -492,13 +492,13 @@ function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
 function cabecalho(icone,titulo,sub){return '<div class="pagina-cabecalho"><div class="pagina-icone">'+icone+'</div><div><h2>'+titulo+'</h2><p>'+sub+'</p></div></div>';}
 function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
 var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
-function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
+function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes','saidas'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
 function render(){
   document.getElementById('nome-loja').textContent=S.settings.storeName||'MR Construção';
   document.getElementById('logo-topo').src=S.settings.logo||'logo.png';
   renderNav();
   var el=document.getElementById('app');
-  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes};
+  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes,saidas:telaSaidas};
   el.innerHTML=(telas[view]||telaInicio)();
 }
 function fecharModal(){pararCameraScanner();document.getElementById('modal').innerHTML='';}
@@ -514,7 +514,7 @@ function telaInicio(){
   var h=hoje(),semana=addDias(h,-6),mes=h.slice(0,8)+'01';
   var vendasMes=vendasAtivas().filter(function(v){return v.date>=mes;});
   var lucro=vendasMes.reduce(function(s,v){return s+totalItens(v.items)-custoItens(v.items)-Number(v.discount||0);},0);
-  var despesas=S.bills.filter(function(b){return b.type==='pagar'&&!b.cancelled;}).reduce(function(s,b){return s+(b.payments||[]).filter(function(p){return p.date>=mes;}).reduce(function(x,p){return x+Number(p.amount||0);},0);},0);
+  var despesas=S.bills.filter(function(b){return b.type==='pagar'&&!b.cancelled&&b.category!=='Retirada do dono';}).reduce(function(s,b){return s+(b.payments||[]).filter(function(p){return p.date>=mes;}).reduce(function(x,p){return x+Number(p.amount||0);},0);},0);
   var saldoBancos=S.accounts.reduce(function(s,a){return s+Number(a.balance||0);},0);
   var vencidas=S.bills.filter(function(b){return statusBill(b)==='vencida';});
   var vencendo=S.bills.filter(function(b){return statusBill(b)!=='paga'&&!b.cancelled&&b.dueDate>=h&&b.dueDate<=addDias(h,7);});
@@ -532,7 +532,7 @@ function telaInicio(){
   var fx30=fluxoCalcular(30);
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'fluxo\')"><span>🌊 <b>Saldo previsto em 30 dias: '+brl(fx30.saldoFinal)+'</b>'+(fx30.primeiroNegativo?' <span class="met-comp neg">⚠️ caixa fica negativo em '+fmtData(fx30.primeiroNegativo)+'</span>':'')+'<small>Entra '+brl(fx30.totalEntra)+' · sai '+brl(fx30.totalSai)+' nas contas já lançadas</small></span><span class="met-resumo-seta">Ver fluxo ›</span></button>';
   if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card meta-card"><div class="rot">🎯 Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
-  html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button><button class="btn sec" onclick="ir(\'pedidos\')">Pedidos de compra</button></div>';
+  html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button><button class="btn sec" onclick="ir(\'pedidos\')">Pedidos de compra</button><button class="btn sec" onclick="formSaida()">💸 Nova saída</button></div>';
   if(vencidas.length)html+='<div class="alerta">⚠️ <b>'+vencidas.length+' conta(s) vencida(s)</b> somando '+brl(vencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'contas\');return false">Ver contas</a></div>';
   var cobVencidas=cobContas().filter(function(b){return b.dueDate<h;});
   if(cobVencidas.length)html+='<div class="alerta">💬 <b>Fiado vencido:</b> '+cobVencidas.length+' conta(s) de cliente somando '+brl(cobVencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'cobrancas\');return false">Cobrar no WhatsApp</a></div>';
@@ -545,7 +545,7 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['saidas','💸','Saída de dinheiro','Gasto rápido que já sai do saldo'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
   return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
@@ -1312,9 +1312,9 @@ function telaContas(){
   function linha(b){
     var quem=b.customerId&&cliente(b.customerId)?cliente(b.customerId).name:(b.supplierId&&fornecedor(b.supplierId)?fornecedor(b.supplierId).name:'');
     return '<div class="item"><div class="info"><b>'+esc(b.description)+'</b><small>'+(b.type==='pagar'?'A pagar':'A receber')+' · vence '+fmtData(b.dueDate)+(quem?' · '+esc(quem):'')+(b.category?' · '+esc(b.category):'')+'<br>Falta '+brl(saldoContaBill(b))+' de '+brl(b.amount)+'</small></div>'
-      +seloBill(b)
+      +seloBill(b)+(b.origin==='saida'?'<span class="selo">💸 saída</span>':'')
       +(saldoContaBill(b)>0?'<button class="btn peq" onclick="formPagamento(\''+b.id+'\')">'+(b.type==='pagar'?'Pagar':'Receber')+'</button>':'')
-      +'<button class="btn perigo peq" onclick="confirmar(\'Apagar esta conta?\',function(){S.bills=S.bills.filter(function(x){return x.id!==\''+b.id+'\';});salvar();render();})">✕</button></div>';
+      +(b.origin==='saida'?'<button class="btn perigo peq" onclick="excluirSaida(\''+b.id+'\')" title="Excluir saída e estornar o saldo">✕</button>':'<button class="btn perigo peq" onclick="confirmar(\'Apagar esta conta?\',function(){S.bills=S.bills.filter(function(x){return x.id!==\''+b.id+'\';});salvar();render();})">✕</button>')+'</div>';
   }
   var totPagar=abertas.filter(function(b){return b.type==='pagar';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
   var totReceber=abertas.filter(function(b){return b.type==='receber';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
@@ -2017,6 +2017,152 @@ function confirmarReceberPedido(id){
 }
 
 
+
+/* ---------- Saída de dinheiro (lançamento rápido) ----------
+   Cada saída é gravada como conta a pagar JÁ PAGA (bill type 'pagar',
+   paid = amount, payment na data), com origin:'saida'. Assim Métricas,
+   Contas e fluxo enxergam uma vez só, e a aba lista só o que nasceu aqui
+   (pagamento de conta antiga não vira saída nova). O saldo da conta é
+   debitado na hora; editar/excluir estorna. */
+var SAIDA_CATEGORIAS=['Mercadoria','Aluguel','Energia/Água/Internet','Funcionário','Combustível/Entrega','Manutenção','Imposto/Taxa','Retirada do dono','Outros'];
+var SAIDA_FORMAS=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['transferencia','Transferência']];
+var saiBusca='',saiPeriodo='mes',saiCategoria='';
+function saidasLista(){return S.bills.filter(function(b){return b.origin==='saida'&&!b.cancelled;});}
+function saidaData(b){return (b.payments&&b.payments[0]&&b.payments[0].date)||b.dueDate||'';}
+function saidaContaId(b){return (b.payments&&b.payments[0]&&b.payments[0].accountId)||b.accountId||'caixa';}
+function saidaForma(b){return b.method||(b.payments&&b.payments[0]&&b.payments[0].method)||'dinheiro';}
+function saidaFormaNome(f){var x=SAIDA_FORMAS.filter(function(y){return y[0]===f;})[0];return x?x[1]:f;}
+function saiPeriodoMudou(p){saiPeriodo=p;render();}
+function saiCategoriaMudou(c){saiCategoria=(saiCategoria===c?'':c);render();}
+function saiBuscar(v){
+  saiBusca=v;render();
+  var e=document.getElementById('sai-busca');
+  if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(err){}}
+}
+function saiFiltradas(){
+  var h=hoje(),de=saiPeriodo==='hoje'?h:(saiPeriodo==='7dias'?addDias(h,-6):(saiPeriodo==='mes'?h.slice(0,8)+'01':'0000-01-01'));
+  var termos=normalizarBusca(saiBusca).trim().split(/\s+/).filter(Boolean);
+  return saidasLista().filter(function(b){
+    if(saidaData(b)<de)return false;
+    if(saiCategoria&&(b.category||'Outros')!==saiCategoria)return false;
+    if(termos.length){
+      var a=conta(saidaContaId(b));
+      var alvo=normalizarBusca(b.description+' '+(b.category||'')+' '+(b.notes||'')+' '+saidaFormaNome(saidaForma(b))+' '+(a?a.name:''));
+      for(var i=0;i<termos.length;i++)if(alvo.indexOf(termos[i])<0)return false;
+    }
+    return true;
+  }).sort(function(a,b){return saidaData(b).localeCompare(saidaData(a))||String(b.id).localeCompare(String(a.id));});
+}
+function telaSaidas(){
+  var h=hoje(),mes=h.slice(0,8)+'01';
+  var todas=saidasLista();
+  var saiuHoje=todas.filter(function(b){return saidaData(b)===h;}).reduce(function(s,b){return s+Number(b.amount||0);},0);
+  var doMes=todas.filter(function(b){return saidaData(b)>=mes;});
+  var saiuMes=doMes.reduce(function(s,b){return s+Number(b.amount||0);},0);
+  var retiradasMes=doMes.filter(function(b){return b.category==='Retirada do dono';}).reduce(function(s,b){return s+Number(b.amount||0);},0);
+  var porCat={};
+  doMes.forEach(function(b){if(b.category==='Retirada do dono')return;var c=b.category||'Outros';porCat[c]=(porCat[c]||0)+Number(b.amount||0);});
+  var catsMes=Object.keys(porCat).map(function(c){return{rotulo:c,valor:porCat[c]};}).sort(function(a,b){return b.valor-a.valor;});
+  var maior=catsMes[0];
+  var lista=saiFiltradas();
+  var totalLista=lista.reduce(function(s,b){return s+Number(b.amount||0);},0);
+  var periodos=[['hoje','Hoje'],['7dias','7 dias'],['mes','Este mês'],['tudo','Tudo']];
+  var html=''+cabecalho('💸','Saída de dinheiro','Gasto rápido: lançou, já saiu do saldo — sem criar conta a pagar')
+    +'<div class="grid">'
+    +'<div class="card destaque"><span class="icone">💸</span><div class="rot">Saiu hoje</div><div class="val">'+brl(saiuHoje)+'</div></div>'
+    +'<div class="card"><span class="icone">🗓️</span><div class="rot">Saiu no mês</div><div class="val neg">'+brl(saiuMes)+'</div>'
+    +(retiradasMes>0?'<small>inclui '+brl(retiradasMes)+' de retirada do dono</small>':'<small>todas as saídas lançadas aqui</small>')+'</div>'
+    +'<div class="card"><span class="icone">🏆</span><div class="rot">Maior categoria do mês</div><div class="val">'+(maior?esc(maior.rotulo):'—')+'</div>'
+    +'<small>'+(maior?brl(maior.valor)+' no mês (sem retirada do dono)':'nenhuma despesa lançada no mês')+'</small></div></div>'
+    +'<div class="acoes"><button class="btn" onclick="formSaida()">＋ Nova saída</button>'
+    +(lista.length?'<button class="btn sec" onclick="exportarSaidasCSV()">Exportar CSV</button>':'')+'</div>'
+    +'<input id="sai-busca" class="busca" placeholder="Buscar saída, categoria ou conta…" value="'+esc(saiBusca)+'" oninput="saiBuscar(this.value)">'
+    +'<div class="met-chips">'+periodos.map(function(p){return '<button type="button" class="met-chip'+(saiPeriodo===p[0]?' ativo':'')+'" onclick="saiPeriodoMudou(\''+p[0]+'\')">'+p[1]+'</button>';}).join('')+'</div>'
+    +'<div class="met-chips">'+SAIDA_CATEGORIAS.map(function(c){return '<button type="button" class="met-chip'+(saiCategoria===c?' ativo':'')+'" onclick="saiCategoriaMudou(\''+esc(c)+'\')">'+esc(c)+'</button>';}).join('')+'</div>';
+  if(catsMes.length)html+='<h3>Saídas do mês por categoria</h3>'+metBarrasHtml(catsMes);
+  html+='<h3>Saídas lançadas</h3>'
+    +(lista.length?'<p class="met-periodo-rot">'+lista.length+' saída(s) · total '+brl(totalLista)+'</p><div class="lista">'
+      +lista.map(function(b){
+        var a=conta(saidaContaId(b));
+        return '<div class="item"><div class="info"><b>'+esc(b.description)+'</b>'
+          +'<small>'+fmtData(saidaData(b))+' · '+esc(b.category||'Outros')+' · '+esc(saidaFormaNome(saidaForma(b)))+' · '+(a?esc(a.name):'conta removida')
+          +(b.notes?'<br>'+esc(b.notes):'')+'</small></div>'
+          +(b.category==='Retirada do dono'?'<span class="selo">👤 dono</span>':'')
+          +'<b class="neg">− '+brl(b.amount)+'</b>'
+          +'<button class="btn sec peq" onclick="formSaida(\''+b.id+'\')">Editar</button>'
+          +'<button class="btn perigo peq" onclick="excluirSaida(\''+b.id+'\')">✕</button></div>';
+      }).join('')+'</div>'
+      :vazio(todas.length?'Nenhuma saída neste filtro. Troque o período ou limpe a busca.':'Nenhuma saída lançada ainda. Toque em “Nova saída” pra registrar o primeiro gasto.'));
+  html+='<p class="met-nota"><b>Como funciona:</b> a saída já nasce paga — o valor sai do saldo da conta escolhida na hora e entra nas despesas pagas das Métricas uma vez só. '
+    +'Pagamento de conta a pagar antiga não aparece aqui. <b>Retirada do dono</b> sai do caixa, mas fica separada nas Métricas e não conta como despesa da loja. '
+    +'Saída em dinheiro do caixa físico desconta do “deve ter no caixa” no fechamento do dia.</p>';
+  return html;
+}
+function saidaValorRapido(v){
+  var el=document.getElementById('sd-valor');if(!el)return;
+  el.value=Number(v).toFixed(2).replace('.',',');el.focus();
+}
+function formSaida(id){
+  var b=id?S.bills.filter(function(x){return x.id===id&&x.origin==='saida';})[0]:null;
+  if(id&&!b)return;
+  var cat=b?(b.category||'Outros'):'Outros';
+  var cats=SAIDA_CATEGORIAS.indexOf(cat)>=0?SAIDA_CATEGORIAS:[cat].concat(SAIDA_CATEGORIAS);
+  abrirModal('<h3>'+(b?'Editar saída':'💸 Nova saída de dinheiro')+'</h3>'
+    +'<label>Valor (R$)</label><input id="sd-valor" type="text" inputmode="decimal" placeholder="0,00" value="'+(b?Number(b.amount||0).toFixed(2).replace('.',','):'')+'">'
+    +'<div class="acoes" style="margin-top:6px">'+[10,20,50,100,200].map(function(v){return '<button type="button" class="btn sec peq" onclick="saidaValorRapido('+v+')">'+brl(v)+'</button>';}).join('')+'</div>'
+    +campo('Descrição / motivo','sd-desc','text',b?b.description:'','placeholder="Ex.: Gasolina da entrega, conta de luz…"')
+    +campoSel('Categoria','sd-cat',cats.map(function(c){return '<option'+(c===cat?' selected':'')+'>'+esc(c)+'</option>';}).join(''))
+    +'<div class="linha2"><div>'+campo('Data','sd-data','date',b?saidaData(b):hoje(),'max="'+hoje()+'"')+'</div>'
+    +'<div>'+campoSel('Forma','sd-forma',SAIDA_FORMAS.map(function(f){return '<option value="'+f[0]+'"'+(b&&saidaForma(b)===f[0]?' selected':'')+'>'+f[1]+'</option>';}).join(''))+'</div></div>'
+    +campoSel('De onde saiu','sd-conta',opcoes(S.accounts,b?saidaContaId(b):'caixa'))
+    +campo('Observação (opcional)','sd-obs','text',b?(b.notes||''):'')
+    +'<input type="hidden" id="sd-id" value="'+(b?b.id:'')+'">'
+    +'<p class="met-nota">Ao salvar, o valor sai do saldo da conta na hora. Retirada do dono não conta como despesa da loja nas Métricas.</p>'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarSaida()">💸 Salvar saída</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+  var el=document.getElementById('sd-valor');if(el)el.focus();
+}
+function salvarSaida(){
+  var id=val('sd-id');
+  var b=id?S.bills.filter(function(x){return x.id===id&&x.origin==='saida';})[0]:null;
+  if(id&&!b)return;
+  var valor=num(val('sd-valor')),desc=val('sd-desc').trim(),data=val('sd-data')||hoje();
+  var contaId=val('sd-conta'),forma=val('sd-forma')||'dinheiro';
+  if(valor<=0){alert('Informe o valor da saída.');return;}
+  if(!desc){alert('Escreva a descrição / motivo da saída.');return;}
+  if(data>hoje()){alert('A saída já sai do saldo agora, então a data não pode ser no futuro. Pra gasto futuro, crie uma conta a pagar.');return;}
+  var nova=conta(contaId);
+  if(!nova){alert('Escolha de onde o dinheiro saiu.');return;}
+  var antiga=b?conta(saidaContaId(b)):null;
+  /* Saldo resultante da conta nova, já estornando a edição antiga. */
+  var saldoResultante=Number(nova.balance||0)+(b&&antiga&&antiga.id===nova.id?Number(b.amount||0):0)-valor;
+  if(saldoResultante<0&&!confirm('⚠️ A conta “'+nova.name+'” vai ficar negativa: '+brl(saldoResultante)+'.\nSalvar a saída mesmo assim?'))return;
+  if(b&&antiga)antiga.balance=Number(antiga.balance||0)+Number(b.amount||0);
+  nova.balance=Number(nova.balance||0)-valor;
+  if(!b){b={id:uid(),origin:'saida'};S.bills.push(b);}
+  b.type='pagar';b.description=desc;b.category=val('sd-cat')||'Outros';
+  b.amount=valor;b.paid=valor;b.dueDate=data;b.method=forma;b.accountId=contaId;
+  b.notes=val('sd-obs').trim();b.cancelled=false;
+  b.payments=[{date:data,amount:valor,accountId:contaId,method:forma,kind:'saida'}];
+  salvar();fecharModal();ir('saidas');
+}
+function excluirSaida(id){
+  var b=S.bills.filter(function(x){return x.id===id&&x.origin==='saida';})[0];if(!b)return;
+  var a=conta(saidaContaId(b));
+  if(!confirm('Excluir esta saída de '+brl(b.amount)+' ('+b.description+')?\nO valor volta pro saldo'+(a?' da conta “'+a.name+'”':'')+'.'))return;
+  if(a)a.balance=Number(a.balance||0)+Number(b.amount||0);
+  S.bills=S.bills.filter(function(x){return x.id!==id;});
+  salvar();render();
+}
+function exportarSaidasCSV(){
+  var linhas=[['Data','Descrição','Categoria','Forma','Conta','Valor','Observação']];
+  saiFiltradas().forEach(function(b){
+    var a=conta(saidaContaId(b));
+    linhas.push([fmtData(saidaData(b)),b.description,b.category||'Outros',saidaFormaNome(saidaForma(b)),a?a.name:'',Number(b.amount||0).toFixed(2).replace('.',','),b.notes||'']);
+  });
+  baixar('saidas-mr-construcao.csv',csv(linhas),'text/csv;charset=utf-8');
+}
+
 /* ---------- Caixa do dia ---------- */
 function sessaoHoje(){return S.cashSessions.filter(function(s){return s.date===hoje();})[0];}
 function esperadoCaixa(sessao){
@@ -2024,7 +2170,11 @@ function esperadoCaixa(sessao){
   var moves=S.cashMoves.filter(function(m){return m.sessionId===sessao.id;});
   var sangria=moves.filter(function(m){return m.type==='sangria';}).reduce(function(s,m){return s+Number(m.amount||0);},0);
   var reforco=moves.filter(function(m){return m.type==='reforco';}).reduce(function(s,m){return s+Number(m.amount||0);},0);
-  return {vendasDinheiro:vendasDinheiro,sangria:sangria,reforco:reforco,esperado:Number(sessao.opening||0)+vendasDinheiro-sangria+reforco};
+  /* Saídas lançadas na aba Saída de dinheiro, em dinheiro e do caixa físico,
+     já saíram da gaveta: descontam do esperado (sem duplicar com sangria,
+     que é outro registro). */
+  var saidasDinheiro=saidasLista().filter(function(b){return saidaData(b)===sessao.date&&saidaContaId(b)==='caixa'&&saidaForma(b)==='dinheiro';}).reduce(function(x,b){return x+Number(b.amount||0);},0);
+  return {vendasDinheiro:vendasDinheiro,sangria:sangria,reforco:reforco,saidasDinheiro:saidasDinheiro,esperado:Number(sessao.opening||0)+vendasDinheiro-sangria-saidasDinheiro+reforco};
 }
 function telaCaixa(){
   var s=sessaoHoje();
@@ -2039,9 +2189,10 @@ function telaCaixa(){
       +'<div class="card"><div class="rot">Vendas em dinheiro hoje</div><div class="val pos">'+brl(e.vendasDinheiro)+'</div></div>'
       +'<div class="card"><div class="rot">Sangrias</div><div class="val neg">'+brl(e.sangria)+'</div></div>'
       +'<div class="card"><div class="rot">Reforços</div><div class="val pos">'+brl(e.reforco)+'</div></div>'
+      +'<div class="card"><div class="rot">Saídas em dinheiro</div><div class="val neg">'+brl(e.saidasDinheiro||0)+'</div></div>'
       +'<div class="card"><div class="rot">💵 Deve ter no caixa</div><div class="val">'+brl(e.esperado)+'</div></div></div>';
     if(s.status==='aberto'){
-      html+='<div class="acoes"><button class="btn sec" onclick="formMovCaixa(\'sangria\')">Sangria (retirar)</button><button class="btn sec" onclick="formMovCaixa(\'reforco\')">Reforço (colocar)</button></div>'
+      html+='<div class="acoes"><button class="btn" onclick="formSaida()">💸 Nova saída</button><button class="btn sec" onclick="formMovCaixa(\'sangria\')">Sangria (retirar)</button><button class="btn sec" onclick="formMovCaixa(\'reforco\')">Reforço (colocar)</button></div>'
         +'<div class="card">'+campo('Valor contado no fechamento','cx-contado','number','','step="any" min="0"')
         +'<button class="btn bloco" onclick="fecharCaixa()">Fechar caixa</button></div>';
     }else{
@@ -2549,7 +2700,7 @@ function metVendasCanceladas(){var m={};S.sales.forEach(function(v){if(v.status!
 function metCalcular(de,ate){
   var vendas=vendasAtivas().filter(function(v){return metDentro(v.date,de,ate);});
   var r={vendas:vendas,nVendas:vendas.length,faturamento:0,faturamentoBruto:0,devolucoes:0,nDevolucoes:0,reembolsos:0,receitaItens:0,desconto:0,frete:0,itensQtd:0,
-    receitaConhecida:0,custoConhecido:0,itensSemCusto:0,recebido:0,despesasPagas:0,
+    receitaConhecida:0,custoConhecido:0,itensSemCusto:0,recebido:0,despesasPagas:0,retiradasDono:0,
     porPagamento:{},topProdutos:{},porCategoria:{},despPorCategoria:{}};
   vendas.forEach(function(v){
     var tot=totalVenda(v);
@@ -2586,7 +2737,11 @@ function metCalcular(de,ate){
       if(pg.kind==='devolucao')return; /* abatimento de fiado não é dinheiro recebido */
       if(!metDentro(pg.date,de,ate))return;
       if(b.type==='receber')r.recebido+=Number(pg.amount||0);
-      else{
+      else if(b.category==='Retirada do dono'){
+        /* Retirada do dono sai do caixa, mas não é despesa da loja:
+           fica separada e fora das despesas/categorias. */
+        r.retiradasDono+=Number(pg.amount||0);
+      }else{
         r.despesasPagas+=Number(pg.amount||0);
         var c=b.category||'Outros';
         r.despPorCategoria[c]=(r.despPorCategoria[c]||0)+Number(pg.amount||0);
@@ -2621,7 +2776,7 @@ function metCalcular(de,ate){
   r.baseLucro=r.receitaConhecida-descProp;
   r.lucro=r.baseLucro-r.custoConhecido;
   r.margem=r.baseLucro>0?r.lucro/r.baseLucro*100:null;
-  r.resultadoCaixa=r.recebido-r.despesasPagas-r.reembolsos;
+  r.resultadoCaixa=r.recebido-r.despesasPagas-r.reembolsos-r.retiradasDono;
   return r;
 }
 function metAReceber(){
@@ -2733,7 +2888,8 @@ function telaRelatorios(){
     +'<div class="card"><span class="icone">📦</span><div class="rot">Itens vendidos</div><div class="val">'+r.itensQtd.toLocaleString('pt-BR')+'</div><small>'+r.itensPorVenda.toLocaleString('pt-BR',{maximumFractionDigits:1})+' item(ns) por venda</small></div>'
     +'<div class="card"><span class="icone">✅</span><div class="rot">Recebido no período</div><div class="val pos">'+brl(r.recebido)+' '+metComparativo(r.recebido,ant?ant.recebido:null)+'</div><small>vendas à vista + recebimentos de contas</small></div>'
     +'<div class="card"><span class="icone">💸</span><div class="rot">Despesas pagas</div><div class="val neg">'+brl(r.despesasPagas)+'</div><small>contas pagas no período</small></div>'
-    +'<div class="card"><span class="icone">🏦</span><div class="rot">Resultado de caixa</div><div class="val '+(r.resultadoCaixa<0?'neg':'pos')+'">'+brl(r.resultadoCaixa)+'</div><small>recebido − despesas pagas − reembolsos (não é o lucro)</small></div>'
+    +(r.retiradasDono>0?'<div class="card"><span class="icone">👤</span><div class="rot">Retirada do dono</div><div class="val neg">'+brl(r.retiradasDono)+'</div><small>saiu do caixa, mas não é despesa da loja</small></div>':'')
+    +'<div class="card"><span class="icone">🏦</span><div class="rot">Resultado de caixa</div><div class="val '+(r.resultadoCaixa<0?'neg':'pos')+'">'+brl(r.resultadoCaixa)+'</div><small>recebido − despesas pagas − reembolsos − retirada do dono (não é o lucro)</small></div>'
     +'<div class="card"><span class="icone">📒</span><div class="rot">A receber em aberto</div><div class="val">'+brl(receber.aberto)+'</div><small>'+receber.n+' conta(s) a receber'
     +(receber.vencido>0?' · <span class="neg"><b>'+brl(receber.vencido)+' vencido</b> ('+receber.nVenc+')</span>':' · nada vencido')+'</small></div>'
     +'</div>';
@@ -2795,7 +2951,7 @@ function telaRelatorios(){
      +'O faturamento mostrado é o líquido: bruto menos as devoluções do período (linha separada no detalhe). '
     +'Lucro bruto estimado é a receita dos itens (sem frete, já tirando o desconto e os itens devolvidos) menos o custo da mercadoria, usando o custo guardado na venda ou o do cadastro atual. '
     +'Recebido soma as vendas à vista (dinheiro, Pix e débito, líquido da taxa da maquininha) com os recebimentos lançados nas contas a receber — crédito, parcelado e fiado só entram quando o dinheiro cai. '
-    +'Resultado de caixa é recebido menos despesas pagas; é diferente do lucro.</p>';
+    +'Resultado de caixa é recebido menos despesas pagas, reembolsos e retirada do dono; é diferente do lucro. Retirada do dono aparece separada e não entra nas despesas da loja.</p>';
   return html;
 }
 
