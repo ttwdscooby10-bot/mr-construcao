@@ -435,6 +435,25 @@ button.est-card.ativo{border:2px solid var(--carvao);background:#fff3cf;box-shad
 .doc-totais>div{display:flex;justify-content:space-between;gap:16px;padding:6px 2px;font-weight:750;font-variant-numeric:tabular-nums}
 .doc-totais .doc-total{border-top:3px solid var(--carvao);margin-top:7px;padding-top:11px;font-size:19px;font-weight:900}
 .doc-rodape{color:#5f666f;font-size:13px;line-height:1.5;margin-top:18px}
+/* ---------- Cupom térmico 80mm (nota/recibo): só preto no branco ---------- */
+.doc-formato{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.doc-formato .btn{flex:1 1 180px}
+.doc-formato .btn.ativo{background:var(--carvao);color:var(--amarelo);border-color:#000}
+.doc-dica{font-weight:750;color:var(--cinza);line-height:1.45}
+.cupom{width:72mm;max-width:100%;margin:0 auto;background:#fff;color:#000;padding:4mm 2mm 12mm;font-family:"Courier New",Courier,monospace;font-size:13.5px;line-height:1.4;box-sizing:border-box}
+.cupom img{display:block;width:18mm;height:18mm;object-fit:cover;margin:0 auto 2mm;filter:grayscale(1) contrast(1.25)}
+.cupom .cup-loja{text-align:center;font-size:19px;font-weight:900;text-transform:uppercase;line-height:1.15}
+.cupom .cup-sub{text-align:center;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.cupom .cup-titulo{text-align:center;font-size:16px;font-weight:900;text-transform:uppercase;margin-top:3mm}
+.cupom .cup-centro{text-align:center}
+.cupom .cup-sep{border-top:1.5px dashed #000;margin:3mm 0}
+.cupom .cup-item{margin:0 0 2.2mm;break-inside:avoid}
+.cupom .cup-item-nome{font-weight:700;overflow-wrap:anywhere}
+.cupom .cup-linha{display:flex;justify-content:space-between;gap:4mm}
+.cupom .cup-linha b{white-space:nowrap}
+.cupom .cup-total{font-size:19px;font-weight:900;border-top:2.5px solid #000;border-bottom:2.5px solid #000;padding:2mm 0;margin-top:2mm}
+.cupom .cup-rodape{text-align:center;font-size:12.5px;margin-top:3mm}
+.cupom .cup-corte{text-align:center;margin-top:8mm;font-size:12px}
 @media print{
   @page{margin:14mm}
   body{padding:0;background:#fff}
@@ -442,6 +461,7 @@ button.est-card.ativo{border:2px solid var(--carvao);background:#fff3cf;box-shad
   #print-area{display:block!important}
   #print-area .doc{padding:0}
   #print-area .doc::before{margin:0 0 16px}
+  #print-area .cupom{width:72mm;margin:0 auto;padding:2mm 0 12mm}
 }
 /* ---------- Responsivo ---------- */
 @media(min-width:900px){
@@ -1963,7 +1983,72 @@ function documentoHtml(titulo,numero,data,paraRotulo,paraNome,infoExtra,itens,de
     +'<p class="doc-rodape">Obrigado pela preferência! — '+esc(S.settings.storeName||'MR Construção')+'</p>'
     +'</div>';
 }
+function cupomHtml(titulo,numero,data,paraRotulo,paraNome,infoExtra,itens,desconto,frete,total,rodape){
+  var linhas=(itens||[]).map(function(i){
+    return '<div class="cup-item"><div class="cup-item-nome">'+(i.sku?esc(i.sku)+' - ':'')+esc(i.name)+'</div>'
+      +'<div class="cup-linha"><span>'+Number(i.qty||0)+' '+esc(i.unit||'un')+' x '+brl(i.price)+'</span><b>'+brl(Number(i.qty||0)*Number(i.price||0))+'</b></div></div>';
+  }).join('');
+  return '<div class="cupom">'
+    +'<img src="'+esc(S.settings.logo||'logo.png')+'" alt="">'
+    +'<div class="cup-loja">'+esc(S.settings.storeName||'MR Construção')+'</div>'
+    +'<div class="cup-sub">Material de construção</div>'
+    +'<div class="cup-titulo">'+esc(titulo)+'</div>'
+    +'<div class="cup-centro">Nº '+esc(numero)+'<br>'+fmtData(data)+'</div>'
+    +'<div class="cup-sep"></div>'
+    +'<div><b>'+esc(paraRotulo)+':</b> '+esc(paraNome||'—')+(infoExtra?'<br>'+infoExtra:'')+'</div>'
+    +'<div class="cup-sep"></div>'+linhas
+    +'<div class="cup-sep"></div>'
+    +'<div class="cup-linha"><span>Subtotal dos itens</span><b>'+brl(totalItens(itens))+'</b></div>'
+    +(Number(desconto)>0?'<div class="cup-linha"><span>Desconto</span><b>− '+brl(desconto)+'</b></div>':'')
+    +(Number(frete)>0?'<div class="cup-linha"><span>Frete/entrega</span><b>'+brl(frete)+'</b></div>':'')
+    +'<div class="cup-linha cup-total"><span>TOTAL</span><b>'+brl(total)+'</b></div>'
+    +(rodape?'<p class="cup-rodape">'+rodape+'</p>':'')
+    +'<p class="cup-rodape">Obrigado pela preferência!<br>'+esc(S.settings.storeName||'MR Construção')+'</p>'
+    +'<div class="cup-corte">- - - - - - ✂ - - - - - -</div>'
+    +'</div>';
+}
+/* Formato de impressão da nota/recibo: cupom 80mm (padrão) ou A4.
+   A preferência fica só neste aparelho (localStorage), sem sincronizar. */
+var docFormatoAtual='cupom',docHtmlA4='',docHtmlCupom='',docBotoesExtra='';
+function docFormatoSalvo(){
+  try{return localStorage.getItem('mr-formato-impressao')==='a4'?'a4':'cupom';}catch(e){return 'cupom';}
+}
+function aplicarPaginaDoc(formato){
+  var st=document.getElementById('doc-page-style');
+  if(!st){st=document.createElement('style');st.id='doc-page-style';document.head.appendChild(st);}
+  st.textContent=formato==='cupom'
+    ?'@media print{@page{size:80mm auto;margin:0}}'
+    :'@media print{@page{size:A4;margin:14mm}}';
+  if(document.body)document.body.classList.toggle('print-cupom',formato==='cupom');
+}
+function mostrarDocumentoFlex(htmlA4,htmlCupom,botoesExtra){
+  docHtmlA4=htmlA4;docHtmlCupom=htmlCupom;docBotoesExtra=botoesExtra||'';
+  docFormatoAtual=docFormatoSalvo();
+  renderDocumentoFlex();
+}
+function trocarFormatoDoc(formato){
+  docFormatoAtual=formato==='a4'?'a4':'cupom';
+  try{localStorage.setItem('mr-formato-impressao',docFormatoAtual);}catch(e){}
+  renderDocumentoFlex();
+}
+function renderDocumentoFlex(){
+  var htmlDoc=docFormatoAtual==='cupom'?docHtmlCupom:docHtmlA4;
+  var area=document.getElementById('print-area');
+  if(area)area.innerHTML=htmlDoc;
+  aplicarPaginaDoc(docFormatoAtual);
+  abrirModal('<h3>Documento</h3>'
+    +'<div class="doc-formato"><button class="btn sec'+(docFormatoAtual==='cupom'?' ativo':'')+'" onclick="trocarFormatoDoc(\'cupom\')">🧾 Cupom 80mm (térmica)</button>'
+    +'<button class="btn sec'+(docFormatoAtual==='a4'?' ativo':'')+'" onclick="trocarFormatoDoc(\'a4\')">📄 A4 / PDF</button></div>'
+    +'<div class="doc-preview">'+htmlDoc+'</div>'
+    +'<div class="acoes"><button class="btn bloco" onclick="imprimirDocumento()">🖨️ Imprimir / salvar em PDF</button>'
+    +docBotoesExtra
+    +'<button class="btn sec bloco" onclick="fecharModal()">Fechar</button></div>'
+    +(docFormatoAtual==='cupom'
+      ?'<p class="doc-dica"><small>Na janela de imprimir, escolha a impressora térmica e papel 80mm.</small></p>'
+      :'<p class="doc-dica"><small>No computador, escolha “Salvar como PDF” na tela de impressão.</small></p>'));
+}
 function mostrarDocumento(htmlDoc,botoesExtra){
+  aplicarPaginaDoc('a4');
   var area=document.getElementById('print-area');
   if(area)area.innerHTML=htmlDoc;
   abrirModal('<h3>Documento</h3><div class="doc-preview">'+htmlDoc+'</div>'
@@ -1990,7 +2075,9 @@ function reciboVenda(id){
     +(Number(v.creditUsed)>0?'<br>🎟️ Pago com crédito de devolução: '+brl(v.creditUsed)+' · a pagar: '+brl(Math.max(0,totalVenda(v)-Number(v.creditUsed))):'')
     +(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-Math.max(0,totalVenda(v)-Number(v.creditUsed||0)))):'')
     +(v.status!=='ativa'?'<br><b>Venda '+esc(v.status)+'</b>':'');
-  mostrarDocumento(documentoHtml('Recibo de venda',docNumero('V',v.id,v.date),v.date,'Cliente',c?c.name:'Consumidor',info,itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),''));
+  mostrarDocumentoFlex(
+    documentoHtml('Recibo de venda',docNumero('V',v.id,v.date),v.date,'Cliente',c?c.name:'Consumidor',info,itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),''),
+    cupomHtml('Recibo de venda',docNumero('V',v.id,v.date),v.date,'Cliente',c?c.name:'Consumidor',info,itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),'Documento de venda para conferência do cliente — <b>não é nota fiscal</b>.'));
 }
 /* Nota de venda: número sequencial próprio, gravado na venda na primeira
    emissão e estável nas reemissões. Documento de venda, não é NF-e. */
@@ -2017,7 +2104,10 @@ function notaVenda(id){
   var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
   var c=cliente(v.customerId),numero=numeroNotaVenda(v);
   var botoes=(c&&c.phone)?'<button class="btn sec bloco" onclick="whatsNotaVenda(\''+v.id+'\')">💬 Enviar nota no WhatsApp</button>':'';
-  mostrarDocumento(documentoHtml('Nota de venda',notaNumeroFmt(numero),v.date,'Cliente',c?c.name:'Consumidor',notaInfoPagamento(v),itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),'Documento de venda para conferência do cliente — <b>não é nota fiscal</b>.'),botoes);
+  mostrarDocumentoFlex(
+    documentoHtml('Nota de venda',notaNumeroFmt(numero),v.date,'Cliente',c?c.name:'Consumidor',notaInfoPagamento(v),itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),'Documento de venda para conferência do cliente — <b>não é nota fiscal</b>.'),
+    cupomHtml('Nota de venda',notaNumeroFmt(numero),v.date,'Cliente',c?c.name:'Consumidor',notaInfoPagamento(v),itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),'Documento de venda para conferência do cliente — <b>não é nota fiscal</b>.'),
+    botoes);
 }
 function whatsNotaVenda(id){
   var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
