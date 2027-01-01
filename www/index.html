@@ -530,9 +530,10 @@ button.est-card.ativo{border:2px solid var(--carvao);background:#fff3cf;box-shad
 'use strict';
 var CHAVE='mrconstrucao_financas_v1';
 var CATEGORIAS=['Cimento e argamassa','Areia e pedra','Tijolo e bloco','Ferro e aço','Madeira','Ferramentas','Elétrica','Hidráulica','Tintas','Pisos e revestimentos','Telhas e cobertura','Outros'];
+var CONTA_CATEGORIAS=['Mercadoria','Aluguel','Luz','Água','Internet','Funcionários','Impostos e taxas','Empréstimo','Cartão','Fiado','Outros'];
 var UNIDADES=['un','saco','kg','m','m²','m³','barra','rolo','lata','caixa','pacote','milheiro'];
 var PAGAMENTOS=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['credito','Crédito'],['parcelado','Parcelado'],['fiado','Fiado']];
-function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[],returns:[]};}
+function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[],returns:[],productCategories:[],expenseCategories:[]};}
 var S;
 try{S=JSON.parse(localStorage.getItem(CHAVE))||estadoInicial();}catch(e){S=estadoInicial();}
 if(!S.settings)S=estadoInicial();
@@ -621,6 +622,136 @@ function fecharModal(){pararCameraScanner();document.getElementById('modal').inn
 function abrirModal(html){document.getElementById('modal').innerHTML='<div class="modal-fundo" onclick="if(event.target===this)fecharModal()"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="modal-fechar" aria-label="Fechar" onclick="fecharModal()">✕</button>'+html+'</div></div>';}
 function campo(rot,id,tipo,valor,extra){return '<label>'+rot+'</label><input id="'+id+'" type="'+(tipo||'text')+'" value="'+esc(valor==null?'':valor)+'" '+(extra||'')+'>';}
 function campoSel(rot,id,opcs){return '<label>'+rot+'</label><select id="'+id+'">'+opcs+'</select>';}
+/* ---------- Categorias criadas pelo usuário ----------
+   Listas próprias no estado (productCategories / expenseCategories):
+   persistem mesmo sem uso, entram em sync/backup e não duplicam por
+   maiúscula/acento. Categoria nova de despesa é comum: Mercadoria e
+   Retirada do dono mantêm o comportamento próprio delas. */
+var CAT_NOVA_VALOR='__nova_categoria__';
+function chaveCategoria(nome){return normalizarBusca(nome).trim().replace(/\s+/g,' ');}
+function categoriasCriadas(tipo){
+  var lista=tipo==='produto'?S.productCategories:S.expenseCategories;
+  return Array.isArray(lista)?lista:[];
+}
+function listaCategorias(base,criadas,atual){
+  var out=[],vistas={};
+  function por(c){
+    c=String(c==null?'':c).trim().replace(/\s+/g,' ');
+    if(!c)return;
+    var k=chaveCategoria(c);
+    if(vistas[k])return;
+    vistas[k]=1;
+    var iOutros=-1;
+    for(var i=0;i<out.length;i++)if(chaveCategoria(out[i])==='outros')iOutros=i;
+    if(iOutros>=0&&k!=='outros')out.splice(iOutros,0,c);else out.push(c);
+  }
+  (base||[]).forEach(por);
+  (criadas||[]).forEach(por);
+  if(atual)por(atual);
+  return out;
+}
+function categoriasProduto(atual){
+  var dosProdutos=S.products.map(function(p){return p.category;});
+  return listaCategorias(CATEGORIAS,categoriasCriadas('produto').concat(dosProdutos),atual);
+}
+function categoriasDespesa(base,atual){
+  return listaCategorias(base,categoriasCriadas('despesa'),atual);
+}
+function categoriaEmUso(tipo,nome){
+  var k=chaveCategoria(nome);
+  if(tipo==='produto')return S.products.some(function(p){return chaveCategoria(p.category)===k;});
+  return S.bills.some(function(b){return chaveCategoria(b.category)===k;});
+}
+function campoCategoria(rot,id,cats,selecionada,tipo){
+  var criadas=categoriasCriadas(tipo);
+  var html='<label>'+rot+'</label><select id="'+id+'" onfocus="this.dataset.anterior=this.value" onchange="categoriaSelectMudou(\''+id+'\')">'
+    +cats.map(function(c){return '<option value="'+esc(c)+'"'+(c===selecionada?' selected':'')+'>'+esc(c)+'</option>';}).join('')
+    +'<option value="'+CAT_NOVA_VALOR+'">＋ Crie uma categoria</option></select>'
+    +'<div id="'+id+'-nova" style="display:none;margin-top:8px">'
+    +'<label>Nome da nova categoria</label>'
+    +'<input id="'+id+'-nova-nome" type="text" placeholder="Ex.: '+(tipo==='produto'?'Material elétrico':'Transporte')+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();criarCategoriaInline(\''+id+'\',\''+tipo+'\');}">'
+    +'<div class="acoes" style="margin-top:6px"><button type="button" class="btn peq" onclick="criarCategoriaInline(\''+id+'\',\''+tipo+'\')">Criar categoria</button>'
+    +'<button type="button" class="btn sec peq" onclick="cancelarCategoriaInline(\''+id+'\')">Cancelar</button></div></div>';
+  if(criadas.length){
+    html+='<div id="'+id+'-criadas" style="margin-top:6px"><small class="campo-ajuda">Categorias criadas por você (✕ apaga se não estiver em uso):</small><div class="met-chips" style="margin-top:4px">'
+      +criadas.map(function(c){
+        var uso=categoriaEmUso(tipo,c);
+        return '<span class="met-chip" data-cat-chip="'+esc(c)+'">'+esc(c)
+          +(uso?' <small>(em uso)</small>':' <button type="button" aria-label="Apagar categoria '+esc(c)+'" data-cat="'+esc(c)+'" onclick="excluirCategoriaInline(\''+id+'\',\''+tipo+'\',this.dataset.cat)" style="border:0;background:none;cursor:pointer;font:inherit;padding:0">✕</button>')
+          +'</span>';
+      }).join('')+'</div></div>';
+  }
+  return html;
+}
+function categoriaSelectMudou(id){
+  var sel=document.getElementById(id),box=document.getElementById(id+'-nova');
+  if(!sel||!box)return;
+  if(sel.value===CAT_NOVA_VALOR){
+    box.style.display='block';
+    var inp=document.getElementById(id+'-nova-nome');if(inp)inp.focus();
+  }else box.style.display='none';
+}
+function cancelarCategoriaInline(id){
+  var sel=document.getElementById(id),box=document.getElementById(id+'-nova'),inp=document.getElementById(id+'-nova-nome');
+  if(inp)inp.value='';
+  if(box)box.style.display='none';
+  if(sel){
+    var anterior=sel.dataset.anterior;
+    var existe=false;
+    for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===anterior)existe=true;
+    sel.value=existe?anterior:(sel.options[0]?sel.options[0].value:'');
+  }
+}
+function criarCategoriaInline(id,tipo){
+  var sel=document.getElementById(id),inp=document.getElementById(id+'-nova-nome'),box=document.getElementById(id+'-nova');
+  if(!sel||!inp)return;
+  var nome=inp.value.trim().replace(/\s+/g,' ');
+  if(!nome){alert('Digite o nome da nova categoria.');inp.focus();return;}
+  if(chaveCategoria(nome)===chaveCategoria(CAT_NOVA_VALOR)){alert('Escolha outro nome pra categoria.');return;}
+  /* Já existe (mesmo com outra caixa/acento)? Reaproveita a existente. */
+  var universo=tipo==='produto'
+    ?categoriasProduto()
+    :listaCategorias(CONTA_CATEGORIAS.concat(typeof SAIDA_CATEGORIAS!=='undefined'?SAIDA_CATEGORIAS:[]),categoriasCriadas('despesa'));
+  var existente=null;
+  universo.forEach(function(c){if(chaveCategoria(c)===chaveCategoria(nome))existente=c;});
+  var escolhida=existente||nome;
+  if(!existente){
+    if(tipo==='produto'){if(!Array.isArray(S.productCategories))S.productCategories=[];S.productCategories.push(nome);}
+    else{if(!Array.isArray(S.expenseCategories))S.expenseCategories=[];S.expenseCategories.push(nome);}
+    salvar();
+  }
+  var achou=false;
+  for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===escolhida)achou=true;
+  if(!achou){
+    var opt=document.createElement('option');opt.value=escolhida;opt.textContent=escolhida;
+    var novaOpt=null;
+    for(var j=0;j<sel.options.length;j++)if(sel.options[j].value===CAT_NOVA_VALOR)novaOpt=sel.options[j];
+    if(novaOpt)sel.insertBefore(opt,novaOpt);else sel.appendChild(opt);
+  }
+  sel.value=escolhida;sel.dataset.anterior=escolhida;
+  inp.value='';if(box)box.style.display='none';
+  if(existente)alert('Essa categoria já existe: “'+existente+'”. Já deixei ela selecionada.');
+}
+function excluirCategoriaInline(id,tipo,nome){
+  if(categoriaEmUso(tipo,nome)){alert('A categoria “'+nome+'” está em uso e não pode ser apagada.');return;}
+  if(!confirm('Apagar a categoria criada “'+nome+'”?'))return;
+  var k=chaveCategoria(nome);
+  if(tipo==='produto')S.productCategories=categoriasCriadas('produto').filter(function(c){return chaveCategoria(c)!==k;});
+  else S.expenseCategories=categoriasCriadas('despesa').filter(function(c){return chaveCategoria(c)!==k;});
+  salvar();
+  var sel=document.getElementById(id);
+  if(sel){
+    for(var i=sel.options.length-1;i>=0;i--)if(chaveCategoria(sel.options[i].value)===k)sel.remove(i);
+    if(sel.value===CAT_NOVA_VALOR||!sel.value)sel.value=sel.options[0]?sel.options[0].value:'';
+    var chips=document.querySelectorAll('#'+id+'-criadas [data-cat-chip]');
+    chips.forEach(function(ch){if(chaveCategoria(ch.dataset.catChip)===k)ch.remove();});
+  }
+}
+function categoriaPendente(id){
+  if(val(id)===CAT_NOVA_VALOR){alert('Você escolheu “Crie uma categoria”: digite o nome e toque em Criar categoria, ou escolha uma categoria da lista.');return true;}
+  return false;
+}
+
 /* Campo de dinheiro: texto com teclado decimal (type=number rejeita a
    vírgula em vários aparelhos e zerava o valor), placeholder e ajuda
    em pt-BR; ao sair do campo, formata como 1.500,00. */
@@ -1072,6 +1203,7 @@ function telaEstoque(){
     var c=String(p.category||'').trim()||'Sem categoria';
     catMap[c]=(catMap[c]||0)+1;
   });
+  categoriasCriadas('produto').forEach(function(c){if(!(c in catMap))catMap[c]=0;});
   var categorias=Object.keys(catMap).sort(function(a,b){return catMap[b]-catMap[a]||a.localeCompare(b,'pt-BR');});
   var termos=normalizarBusca(estBusca).trim().split(/\s+/).filter(Boolean);
   var lista=todos.filter(function(p){
@@ -1153,7 +1285,7 @@ function formProduto(id,codigoPreenchido){
   abrirModal('<h3>'+(id?'Editar produto':'Novo produto')+'</h3>'
     +campo('Nome do produto','p-nome','text',p.name)
     +'<div class="scan-manual" style="align-items:flex-end;margin-bottom:0"><div style="flex:1">'+campo('Código de barras / código','p-sku','text',p.sku||'','placeholder="Ex.: 7891234567890"')+'</div><button type="button" class="btn sec" onclick="abrirScanner(\'produto\')">📷 Bipar</button></div>'
-    +'<div class="linha2"><div>'+campoSel('Categoria','p-cat',(CATEGORIAS.indexOf(p.category)>=0?CATEGORIAS:[p.category].concat(CATEGORIAS)).map(function(c){return '<option'+(c===p.category?' selected':'')+'>'+esc(c)+'</option>';}).join(''))+'</div>'
+    +'<div class="linha2"><div>'+campoCategoria('Categoria','p-cat',categoriasProduto(p.category),p.category,'produto')+'</div>'
     +'<div>'+campoSel('Unidade','p-un',UNIDADES.map(function(u){return '<option'+(u===p.unit?' selected':'')+'>'+u+'</option>';}).join(''))+'</div></div>'
     +'<div class="linha2"><div>'+campo('Preço de custo (R$)','p-custo','number',p.cost,'step="any" min="0"')+'</div>'
     +'<div>'+campo('Preço de venda (R$)','p-preco','number',p.price,'step="any" min="0"')+'</div></div>'
@@ -1174,6 +1306,7 @@ function lerFoto(input,cb){
 }
 function salvarProduto(){
   var nome=val('p-nome').trim();if(!nome){alert('Dê um nome ao produto.');return;}
+  if(categoriaPendente('p-cat'))return;
   var id=val('p-id'),p=id?prod(id):{id:uid()};
   p.name=nome;p.category=val('p-cat');p.unit=val('p-un');p.cost=num(val('p-custo'));p.price=num(val('p-preco'));
   p.stock=num(val('p-estoque'));p.minStock=num(val('p-min'));p.photo=fotoTemp;p.sku=val('p-sku').trim();
@@ -1484,7 +1617,7 @@ function telaContas(){
 function formConta(tipo){
   abrirModal('<h3>Nova conta '+(tipo==='receber'?'a receber':'a pagar')+'</h3>'
     +campo('Descrição','ct-desc','text','', 'placeholder="Ex.: Aluguel, luz, fornecedor…"')
-    +campoSel('Categoria','ct-cat',['Mercadoria','Aluguel','Luz','Água','Internet','Funcionários','Impostos e taxas','Empréstimo','Cartão','Fiado','Outros'].map(function(c){return '<option>'+c+'</option>';}).join(''))
+    +campoCategoria('Categoria','ct-cat',categoriasDespesa(CONTA_CATEGORIAS),CONTA_CATEGORIAS[0],'despesa')
     +'<div class="linha2"><div>'+campo('Valor total (R$)','ct-valor','number','','step="any" min="0"')+'</div>'
     +'<div>'+campo('Parcelas','ct-parcelas','number',1,'min="1" max="60"')+'</div></div>'
     +campo('1º vencimento','ct-venc','date',hoje())
@@ -1495,6 +1628,7 @@ function formConta(tipo){
     +'<div class="acoes"><button class="btn bloco" onclick="salvarConta()">Salvar conta</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
 }
 function salvarConta(){
+  if(categoriaPendente('ct-cat'))return;
   var desc=val('ct-desc').trim(),valor=num(val('ct-valor'));
   if(!desc||valor<=0){alert('Preencha descrição e valor.');return;}
   var n=Math.max(1,parseInt(val('ct-parcelas'))||1),parte=valor/n;
@@ -1518,12 +1652,12 @@ function formEditarConta(id){
   }
   var paga=Number(b.paid||0),ligada=!!(b.saleId||b.purchaseId||b.orderId);
   var cats=['Mercadoria','Aluguel','Luz','Água','Internet','Energia/Água/Internet','Funcionários','Funcionário','Combustível/Entrega','Manutenção','Impostos e taxas','Imposto/Taxa','Empréstimo','Cartão','Fiado','Venda parcelada','Maquininha','Retirada do dono','Outros'];
-  if(b.category&&cats.indexOf(b.category)<0)cats.unshift(b.category);
+  cats=categoriasDespesa(cats,b.category);
   abrirModal('<h3>✏️ Editar conta '+(b.type==='pagar'?'a pagar':'a receber')+'</h3>'
     +(ligada?'<p class="met-nota">⚠️ Esta conta veio de uma <b>'+(b.saleId?'venda':'compra')+'</b>: o valor e o '+(b.saleId?'cliente':'fornecedor')+' são controlados pela origem e ficam travados aqui. Descrição, vencimento, categoria e observação podem mudar.</p>':'')
     +(paga>0.004?'<p class="met-nota">Já foi '+(b.type==='pagar'?'pago':'recebido')+' <b>'+brl(paga)+'</b> desta conta. O valor total não pode ficar menor que isso, e os pagamentos já lançados (e o saldo do caixa/banco) não são refeitos nesta edição.</p>':'')
     +campo('Descrição','ec-desc','text',b.description)
-    +campoSel('Categoria','ec-cat',cats.map(function(c){return '<option'+(c===b.category?' selected':'')+'>'+esc(c)+'</option>';}).join(''))
+    +campoCategoria('Categoria','ec-cat',cats,b.category,'despesa')
     +'<div class="linha2"><div><label>Valor total (R$)</label><input id="ec-valor" type="text" inputmode="decimal" value="'+Number(b.amount||0).toFixed(2).replace('.',',')+'"'+(ligada?' disabled':'')+'></div>'
     +'<div>'+campo('Vencimento','ec-venc','date',b.dueDate||hoje())+'</div></div>'
     +campoSel('Cliente','ec-cliente','<option value="">— nenhum —</option>'+opcoes(S.customers,b.customerId||''))
@@ -1536,6 +1670,7 @@ function formEditarConta(id){
 }
 function salvarEdicaoConta(id){
   var b=S.bills.filter(function(x){return x.id===id;})[0];if(!b||b.origin==='saida')return;
+  if(categoriaPendente('ec-cat'))return;
   var desc=val('ec-desc').trim();if(!desc){alert('Preencha a descrição da conta.');return;}
   var ligada=!!(b.saleId||b.purchaseId||b.orderId);
   var valor=ligada?Number(b.amount||0):num(val('ec-valor'));
@@ -1572,8 +1707,17 @@ function salvarPagamento(id){
    entregas e pedidos de compra
    ============================================================ */
 function garantirColecoes(estado){
-  ['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns'].forEach(function(col){
+  ['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns','productCategories','expenseCategories'].forEach(function(col){
     if(!Array.isArray(estado[col]))estado[col]=[];
+  });
+  ['productCategories','expenseCategories'].forEach(function(col){
+    var vistas={};
+    estado[col]=estado[col].filter(function(c){
+      if(typeof c!=='string')return false;
+      var nome=c.trim().replace(/\s+/g,' '),k=chaveCategoria(nome);
+      if(!nome||vistas[k])return false;
+      vistas[k]=1;return true;
+    }).map(function(c){return c.trim().replace(/\s+/g,' ');});
   });
   return estado;
 }
@@ -2283,7 +2427,7 @@ function telaSaidas(){
     +(lista.length?'<button class="btn sec" onclick="exportarSaidasCSV()">Exportar CSV</button>':'')+'</div>'
     +'<input id="sai-busca" class="busca" placeholder="Buscar saída, categoria ou conta…" value="'+esc(saiBusca)+'" oninput="saiBuscar(this.value)">'
     +'<div class="met-chips">'+periodos.map(function(p){return '<button type="button" class="met-chip'+(saiPeriodo===p[0]?' ativo':'')+'" onclick="saiPeriodoMudou(\''+p[0]+'\')">'+p[1]+'</button>';}).join('')+'</div>'
-    +'<div class="met-chips">'+SAIDA_CATEGORIAS.map(function(c){return '<button type="button" class="met-chip'+(saiCategoria===c?' ativo':'')+'" onclick="saiCategoriaMudou(\''+esc(c)+'\')">'+esc(c)+'</button>';}).join('')+'</div>';
+    +'<div class="met-chips">'+categoriasDespesa(SAIDA_CATEGORIAS).map(function(c){return '<button type="button" class="met-chip'+(saiCategoria===c?' ativo':'')+'" data-cat="'+esc(c)+'" onclick="saiCategoriaMudou(this.dataset.cat)">'+esc(c)+'</button>';}).join('')+'</div>';
   if(catsMes.length)html+='<h3>Saídas do mês por categoria</h3>'+metBarrasHtml(catsMes);
   html+='<h3>Saídas lançadas</h3>'
     +(lista.length?'<p class="met-periodo-rot">'+lista.length+' saída(s) · total '+brl(totalLista)+'</p><div class="lista">'
@@ -2311,12 +2455,12 @@ function formSaida(id){
   var b=id?S.bills.filter(function(x){return x.id===id&&x.origin==='saida';})[0]:null;
   if(id&&!b)return;
   var cat=b?(b.category||'Outros'):'Outros';
-  var cats=SAIDA_CATEGORIAS.indexOf(cat)>=0?SAIDA_CATEGORIAS:[cat].concat(SAIDA_CATEGORIAS);
+  var cats=categoriasDespesa(SAIDA_CATEGORIAS,cat);
   abrirModal('<h3>'+(b?'Editar saída':'💸 Nova saída de dinheiro')+'</h3>'
     +'<label>Valor (R$)</label><input id="sd-valor" type="text" inputmode="decimal" placeholder="0,00" value="'+(b?Number(b.amount||0).toFixed(2).replace('.',','):'')+'">'
     +'<div class="acoes" style="margin-top:6px">'+[10,20,50,100,200].map(function(v){return '<button type="button" class="btn sec peq" onclick="saidaValorRapido('+v+')">'+brl(v)+'</button>';}).join('')+'</div>'
     +campo('Descrição / motivo','sd-desc','text',b?b.description:'','placeholder="Ex.: Gasolina da entrega, conta de luz…"')
-    +campoSel('Categoria','sd-cat',cats.map(function(c){return '<option'+(c===cat?' selected':'')+'>'+esc(c)+'</option>';}).join(''))
+    +campoCategoria('Categoria','sd-cat',cats,cat,'despesa')
     +'<div class="linha2"><div>'+campo('Data','sd-data','date',b?saidaData(b):hoje(),'max="'+hoje()+'"')+'</div>'
     +'<div>'+campoSel('Forma','sd-forma',SAIDA_FORMAS.map(function(f){return '<option value="'+f[0]+'"'+(b&&saidaForma(b)===f[0]?' selected':'')+'>'+f[1]+'</option>';}).join(''))+'</div></div>'
     +campoSel('De onde saiu','sd-conta',opcoes(S.accounts,b?saidaContaId(b):'caixa'))
@@ -2328,6 +2472,7 @@ function formSaida(id){
   var el=document.getElementById('sd-valor');if(el)el.focus();
 }
 function salvarSaida(){
+  if(categoriaPendente('sd-cat'))return;
   var id=val('sd-id');
   var b=id?S.bills.filter(function(x){return x.id===id&&x.origin==='saida';})[0]:null;
   if(id&&!b)return;
@@ -3957,7 +4102,7 @@ function tentarPin(){
      simultaneamente podem fazer um item "ressuscitar". O uso
      esperado é sequencial: PC no balcão, celular na rua.
    ============================================================ */
-var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns'];
+var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns','productCategories','expenseCategories'];
 var CHAVE_SYNC_META='mrconstrucao_sync_meta_v1';
 var sb=null, syncUser=null, syncCanal=null, syncTimer=null, syncRetryTimer=null;
 var syncOcupado=false, pullDepois=false, syncBypass=false, syncStatusDetalhe='';
@@ -3999,7 +4144,7 @@ function estadoLimpo(estado){
   if(!estado)return true;
   for(var i=0;i<COLECOES_SYNC.length;i++){
     var col=COLECOES_SYNC[i];
-    if(col==='accounts')continue;
+    if(col==='accounts'||col==='productCategories'||col==='expenseCategories')continue;
     if((estado[col]||[]).length>0)return false;
   }
   var contas=estado.accounts||[];
@@ -4019,7 +4164,7 @@ function normalizarEstado(dados){
   novo.settings=Object.assign(estadoInicial().settings,dados.settings||{});
   COLECOES_SYNC.forEach(function(col){if(!Array.isArray(novo[col]))novo[col]=[];});
   if(!novo.accounts.length)novo.accounts=estadoInicial().accounts;
-  return novo;
+  return garantirColecoes(novo);
 }
 function mesclarEstados(local,remoto){
   var resultado=Object.assign({},clonarSync(remoto||{}),clonarSync(local||{}));
