@@ -303,6 +303,62 @@ button.est-card.ativo{border:2px solid var(--carvao);background:#fff3cf;box-shad
 .met-resumo-painel b{font-size:17px;font-variant-numeric:tabular-nums}
 .met-resumo-painel small{display:block;color:var(--cinza);font-weight:700;margin-top:3px}
 .met-resumo-seta{font-weight:900;color:var(--laranja2);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+/* ---------- DRE do mês ---------- */
+.dre-mes{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.dre-mes .dre-mes-rot{flex:1;min-width:170px;text-align:center;background:var(--carvao);color:#fff;border:2px solid #000;border-radius:8px;padding:11px 14px;box-shadow:3px 3px 0 rgba(25,27,30,.35)}
+.dre-mes .dre-mes-rot b{display:block;font-size:19px;line-height:1.15;text-transform:uppercase;letter-spacing:.05em}
+.dre-mes .dre-mes-rot small{color:var(--amarelo);font-weight:800}
+.dre-mes .btn{min-width:52px}
+.dre-mes .btn[disabled]{opacity:.38;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 rgba(25,27,30,.2)}
+.dre-tabela{padding:6px 16px}
+.dre-cab,.dre-linha{display:grid;grid-template-columns:minmax(0,1fr) 132px 78px;gap:12px;align-items:baseline}
+.dre-cab{padding:10px 0 8px;border-bottom:3px solid var(--carvao);color:var(--aco);font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.dre-cab span:nth-child(2),.dre-cab span:nth-child(3){text-align:right}
+.dre-linha{padding:9px 0;border-bottom:1.5px solid #e7e5df;font-variant-numeric:tabular-nums}
+.dre-linha:last-child{border-bottom:0}
+.dre-linha .dre-desc{min-width:0;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
+.dre-linha .dre-desc small{display:block;color:var(--cinza);font-weight:650;margin-top:2px}
+.dre-linha .dre-val{text-align:right;font-weight:900;white-space:nowrap}
+.dre-linha .dre-pct{text-align:right;color:var(--cinza);font-weight:850;white-space:nowrap}
+.dre-linha.sub .dre-desc{padding-left:18px;color:#3c424a}
+.dre-linha.total{border-top:2.5px solid var(--carvao);border-bottom:2.5px solid var(--carvao);background:#fff8dd;margin:4px -8px;padding-left:8px;padding-right:8px}
+.dre-linha.total .dre-desc{font-weight:900;text-transform:uppercase;letter-spacing:.03em}
+.dre-linha.resultado{border:2px solid #000;border-radius:8px;margin:10px -8px 4px;padding:14px 10px;color:#fff;background:linear-gradient(135deg,#26292f,#14161a 72%);box-shadow:3px 3px 0 rgba(25,27,30,.35)}
+.dre-linha.resultado .dre-desc{font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.dre-linha.resultado .dre-desc small{color:#d8dde4}
+.dre-linha.resultado .dre-val{font-size:21px}
+.dre-linha.resultado .dre-pct{color:var(--amarelo)}
+.dre-linha.resultado.pos .dre-val{color:#7ee2a3}
+.dre-linha.resultado.neg .dre-val{color:#fca5a5}
+.dre-secao{padding:14px 0 2px;color:var(--laranja2);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.09em}
+.dre-memo{margin-top:12px;border:2px dashed var(--borda-forte);border-radius:8px;padding:13px 15px;background:rgba(255,255,255,.72);line-height:1.55}
+.dre-memo .dre-linha{border-bottom-color:#dcd9d1}
+.dre-legenda{display:flex;gap:16px;flex-wrap:wrap;color:var(--cinza);font-size:13px;font-weight:800;margin:2px 0 8px}
+.dre-legenda i{display:inline-block;width:15px;height:15px;border:1.5px solid var(--carvao);border-radius:3px;vertical-align:-2px;margin-right:6px}
+.dre-legenda .leg-rec{background:linear-gradient(180deg,#ffd21f,var(--amarelo2))}
+.dre-legenda .leg-lucro{background:linear-gradient(180deg,#3a3f46,var(--carvao))}
+.dre-legenda .leg-neg{background:linear-gradient(180deg,#f87171,var(--vermelho))}
+.dre-grafico{display:grid;grid-template-columns:repeat(6,minmax(62px,1fr));gap:8px;overflow-x:auto;padding:4px 2px 0;-webkit-overflow-scrolling:touch}
+.dre-col{min-width:62px;text-align:center}
+.dre-col.atual .dre-col-rot{color:var(--laranja2);font-weight:900}
+.dre-plot{position:relative;height:168px;border-bottom:3px solid var(--carvao);background:linear-gradient(180deg,rgba(25,27,30,.035),transparent)}
+.dre-zero{position:absolute;left:0;right:0;border-top:2px dashed #8f8a7d;z-index:1}
+.dre-par{position:absolute;inset:0;display:flex;justify-content:center;gap:5px;z-index:2}
+.dre-barra{position:relative;width:22px;height:100%}
+.dre-barra i{position:absolute;left:0;right:0;display:block;border:1.5px solid rgba(20,22,26,.65);border-radius:3px 3px 0 0}
+.dre-barra.rec i{background:linear-gradient(180deg,#ffd21f,var(--amarelo2))}
+.dre-barra.lucro i{background:linear-gradient(180deg,#3a3f46,var(--carvao))}
+.dre-barra.lucro.neg i{background:linear-gradient(180deg,#f87171,var(--vermelho));border-radius:0 0 3px 3px}
+.dre-col-val{display:block;min-height:30px;font-size:10.5px;line-height:1.35;font-weight:900;color:#7c4a03;font-variant-numeric:tabular-nums}
+.dre-col-val span{display:block;color:var(--cinza)}
+.dre-col-rot{display:block;padding-top:7px;font-size:12px;font-weight:800;color:var(--cinza);white-space:nowrap;text-transform:uppercase}
+@media(max-width:560px){
+  .dre-tabela{padding:4px 12px}
+  .dre-cab,.dre-linha{grid-template-columns:minmax(0,1fr) 104px 58px;gap:8px}
+  .dre-linha .dre-val{font-size:14.5px}
+  .dre-linha.resultado .dre-val{font-size:18px}
+  .dre-linha.sub .dre-desc{padding-left:10px}
+}
 /* ---------- Cobranças, reposição, entregas e pedidos ---------- */
 .cob-item{align-items:flex-start}
 .cob-linha{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#f7f5ef;border:1.5px solid var(--borda);border-left:6px solid var(--amarelo2);border-radius:7px;padding:10px 12px;margin-top:9px}
@@ -528,13 +584,13 @@ function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
 function cabecalho(icone,titulo,sub){return '<div class="pagina-cabecalho"><div class="pagina-icone">'+icone+'</div><div><h2>'+titulo+'</h2><p>'+sub+'</p></div></div>';}
 function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
 var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
-function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes','saidas','abc','parados'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
+function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes','saidas','abc','parados','dre'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
 function render(){
   document.getElementById('nome-loja').textContent=S.settings.storeName||'MR Construção';
   document.getElementById('logo-topo').src=S.settings.logo||'logo.png';
   renderNav();
   var el=document.getElementById('app');
-  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes,saidas:telaSaidas,abc:telaAbc,parados:telaParados};
+  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes,saidas:telaSaidas,abc:telaAbc,parados:telaParados,dre:telaDre};
   el.innerHTML=(telas[view]||telaInicio)();
 }
 function fecharModal(){pararCameraScanner();document.getElementById('modal').innerHTML='';}
@@ -567,6 +623,8 @@ function telaInicio(){
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'relatorios\')"><span>📊 <b>Faturamento do mês: '+brl(metR.faturamento)+'</b> '+metComparativo(metR.faturamento,metAnt.faturamento)+'<small>Ticket médio '+brl(metR.ticket)+' · '+metR.nVendas+' venda(s) no mês</small></span><span class="met-resumo-seta">Ver métricas ›</span></button>';
   var fx30=fluxoCalcular(30);
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'fluxo\')"><span>🌊 <b>Saldo previsto em 30 dias: '+brl(fx30.saldoFinal)+'</b>'+(fx30.primeiroNegativo?' <span class="met-comp neg">⚠️ caixa fica negativo em '+fmtData(fx30.primeiroNegativo)+'</span>':'')+'<small>Entra '+brl(fx30.totalEntra)+' · sai '+brl(fx30.totalSai)+' nas contas já lançadas</small></span><span class="met-resumo-seta">Ver fluxo ›</span></button>';
+  var dreAtual=dreCalcular(h.slice(0,7));
+  html+='<button type="button" class="met-resumo-painel" onclick="ir(\'dre\')"><span>🧾 <b>DRE do mês: lucro líquido '+brl(dreAtual.lucroLiquido)+'</b>'+(dreAtual.margemLiquida==null?'':' <span class="met-comp '+(dreAtual.lucroLiquido<0?'neg':'pos')+'">'+dreAtual.margemLiquida.toFixed(1).replace('.',',')+'% da receita</span>')+'<small>Receita líquida '+brl(dreAtual.receitaLiquida)+' · despesas do DRE '+brl(dreAtual.totalDespesas)+'</small></span><span class="met-resumo-seta">Ver DRE ›</span></button>';
   if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card meta-card"><div class="rot">🎯 Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
   html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button><button class="btn sec" onclick="ir(\'pedidos\')">Pedidos de compra</button><button class="btn sec" onclick="formSaida()">💸 Nova saída</button></div>';
   if(vencidas.length)html+='<div class="alerta">⚠️ <b>'+vencidas.length+' conta(s) vencida(s)</b> somando '+brl(vencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'contas\');return false">Ver contas</a></div>';
@@ -581,7 +639,7 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['saidas','💸','Saída de dinheiro','Gasto rápido que já sai do saldo'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['abc','🏆','Curva ABC','Os produtos campeões de venda'],['parados','🔥','Material parado','Promoção pra girar o estoque'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['saidas','💸','Saída de dinheiro','Gasto rápido que já sai do saldo'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['dre','🧾','DRE do mês','Receita, custos, despesas e lucro líquido'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['abc','🏆','Curva ABC','Os produtos campeões de venda'],['parados','🔥','Material parado','Promoção pra girar o estoque'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
   return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
@@ -3297,7 +3355,7 @@ function telaRelatorios(){
   vendasAtivas().forEach(function(v){(v.items||[]).forEach(function(it){vendidos[it.productId]=1;});});
   var parado=S.products.filter(function(p){return Number(p.stock||0)>0&&!vendidos[p.id];})
     .sort(function(a,b){return Number(b.stock)*Number(b.cost||0)-Number(a.stock)*Number(a.cost||0);});
-  html+='<div class="acoes"><button class="btn sec" onclick="ir(\'abc\')">🏆 Curva ABC dos produtos</button><button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado e promoções</button></div>';
+  html+='<div class="acoes"><button class="btn sec" onclick="ir(\'dre\')">🧾 DRE do mês</button><button class="btn sec" onclick="ir(\'abc\')">🏆 Curva ABC dos produtos</button><button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado e promoções</button></div>';
   html+='<h3>Material parado (em estoque, sem venda)</h3>'
     +(parado.length?'<div class="lista">'+parado.slice(0,8).map(function(p){
         return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+p.stock+' '+esc(p.unit)+' · '+brl(Number(p.stock)*Number(p.cost||0))+' parado</small></div></div>';
@@ -3319,6 +3377,278 @@ function telaRelatorios(){
     +'Recebido soma as vendas à vista (dinheiro, Pix e débito, líquido da taxa da maquininha) com os recebimentos lançados nas contas a receber — crédito, parcelado e fiado só entram quando o dinheiro cai. '
     +'Resultado de caixa é recebido menos despesas pagas, reembolsos e retirada do dono; é diferente do lucro. Retirada do dono aparece separada e não entra nas despesas da loja.</p>';
   return html;
+}
+
+/* ---------- DRE do mês ----------
+   Mesma base das Métricas (metCalcular): vendas ativas pela data da venda,
+   devoluções pela data da devolução e despesas PAGAS no mês (caixa, não
+   competência). Receita líquida = faturamento líquido das Métricas.
+   Mercadoria paga fica fora das despesas do DRE (o custo entra pelo CMV
+   quando vende, pra não contar em dobro) e retirada do dono também fica
+   fora, em caixa separado. Reembolso em dinheiro já está dentro das
+   devoluções, então não é descontado de novo. */
+var dreMes=hoje().slice(0,7);
+var DRE_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function drePartesMes(chave){
+  var p=String(chave||'').split('-');
+  var y=+p[0],m=+p[1];
+  if(!y||!(m>=1&&m<=12)){var h=metPartes(hoje());return{y:h.y,m:h.m};}
+  return{y:y,m:m};
+}
+function dreChaveMes(y,m){return y+'-'+String(m).padStart(2,'0');}
+function dreSomarMeses(chave,delta){
+  var p=drePartesMes(chave),total=(p.y*12+(p.m-1))+delta;
+  return dreChaveMes(Math.floor(total/12),(total%12)+1);
+}
+function dreNomeMes(chave){
+  var p=drePartesMes(chave),nome=DRE_MESES[p.m-1];
+  return nome.charAt(0).toUpperCase()+nome.slice(1)+' de '+p.y;
+}
+function dreMesCurto(chave){
+  var p=drePartesMes(chave);
+  return DRE_MESES[p.m-1].slice(0,3)+'/'+String(p.y).slice(2);
+}
+function dreIntervaloMes(chave,diaLimite){
+  var p=drePartesMes(chave),h=hoje(),atual=h.slice(0,7);
+  var ultimo=metUltimoDia(p.y,p.m);
+  var dia=ultimo;
+  if(diaLimite)dia=Math.min(dia,Math.max(1,diaLimite));
+  if(chave===atual)dia=Math.min(dia,metPartes(h).d);
+  return{de:metISO(p.y,p.m,1),ate:metISO(p.y,p.m,dia),parcial:chave===atual&&dia<ultimo};
+}
+function dreMoverMes(delta){
+  var novo=dreSomarMeses(dreMes,delta),atual=hoje().slice(0,7);
+  if(novo<=atual)dreMes=novo;
+  render();
+}
+function dreTaxasMaquininha(vendas){
+  /* A taxa é descontada do valor a receber nas vendas em dinheiro/Pix/
+     débito (settled líquido) e no crédito (conta a receber já líquida).
+     Fiado/parcelado geram conta pelo valor cheio, sem taxa no app.
+     A base é o restante depois do crédito de devolução, igual à venda. */
+  return (vendas||[]).reduce(function(s,v){
+    if(['dinheiro','pix','debito','credito'].indexOf(v.payment)<0)return s;
+    var pct=Math.min(100,Math.max(0,Number(v.feePct||0)));
+    var restante=Math.max(0,totalVenda(v)-Number(v.creditUsed||0));
+    return s+restante*pct/100;
+  },0);
+}
+function dreCalcular(chave,diaLimite){
+  var iv=dreIntervaloMes(chave,diaLimite);
+  var r=metCalcular(iv.de,iv.ate);
+  var receitaBrutaItens=r.receitaItens+r.devolucoes;
+  var receitaLiquida=r.faturamento;
+  /* Itens sem custo ficam fora do lucro estimado nas Métricas: a receita
+     deles (líquida do desconto proporcional) aparece como ajuste, pra
+     conta fechar sem inventar custo. */
+  var ajusteSemCusto=(r.receitaItens-r.desconto)-r.baseLucro;
+  var lucroBruto=receitaLiquida-r.custoConhecido-ajusteSemCusto;
+  var taxas=dreTaxasMaquininha(r.vendas);
+  var mercadoriaPaga=Number(r.despPorCategoria['Mercadoria']||0);
+  var despesasCats=Object.keys(r.despPorCategoria)
+    .filter(function(c){return c!=='Mercadoria';})
+    .map(function(c){return{categoria:c,valor:Number(r.despPorCategoria[c]||0)};})
+    .filter(function(x){return Math.abs(x.valor)>0.004;})
+    .sort(function(a,b){return b.valor-a.valor;});
+  var despesasOperacionais=despesasCats.reduce(function(s,x){return s+x.valor;},0);
+  var totalDespesas=despesasOperacionais+taxas;
+  var lucroLiquido=lucroBruto-totalDespesas;
+  return{
+    chave:chave,de:iv.de,ate:iv.ate,parcial:iv.parcial,metricas:r,
+    nVendas:r.nVendas,nDevolucoes:r.nDevolucoes,
+    receitaBrutaItens:receitaBrutaItens,desconto:r.desconto,
+    devolucoes:r.devolucoes,frete:r.frete,receitaLiquida:receitaLiquida,
+    cmv:r.custoConhecido,ajusteSemCusto:ajusteSemCusto,itensSemCusto:r.itensSemCusto,
+    lucroBruto:lucroBruto,lucroMercadorias:r.lucro,
+    margemBruta:receitaLiquida>0?lucroBruto/receitaLiquida*100:null,
+    taxas:taxas,despesasCats:despesasCats,despesasOperacionais:despesasOperacionais,
+    totalDespesas:totalDespesas,lucroLiquido:lucroLiquido,
+    margemLiquida:receitaLiquida>0?lucroLiquido/receitaLiquida*100:null,
+    mercadoriaPaga:mercadoriaPaga,retiradasDono:r.retiradasDono,reembolsos:r.reembolsos,
+    despesasPagasMetricas:r.despesasPagas,
+    vazio:!r.nVendas&&!r.nDevolucoes&&Math.abs(r.despesasPagas)<=0.004&&Math.abs(r.retiradasDono)<=0.004&&Math.abs(taxas)<=0.004
+  };
+}
+function drePctTexto(valor,receita){
+  if(!(receita>0))return '—';
+  return (valor/receita*100).toFixed(1).replace('.',',')+'%';
+}
+function dreComparativo(atual,anterior,menorMelhor){
+  if(anterior==null)return '';
+  if(!anterior){
+    if(!atual)return '<span class="met-comp">—</span>';
+    return '<span class="met-comp '+((atual>0)!==!!menorMelhor?'pos':'neg')+'">'+(atual>0?'↑':'↓')+' novo</span>';
+  }
+  var pct=(atual-anterior)/Math.abs(anterior)*100;
+  var melhora=menorMelhor?pct<-0.05:pct>0.05;
+  var piora=menorMelhor?pct>0.05:pct<-0.05;
+  var cls=melhora?'pos':(piora?'neg':'');
+  var seta=pct>0.05?'↑':(pct<-0.05?'↓':'→');
+  return '<span class="met-comp '+cls+'">'+seta+' '+Math.abs(pct).toFixed(0)+'%</span>';
+}
+function dreLinhas(d,ant){
+  var antCats={};
+  if(ant)ant.despesasCats.forEach(function(x){antCats[x.categoria]=x.valor;});
+  var linhas=[
+    {secao:'Receita'},
+    {chave:'receitaBrutaItens',desc:'Receita bruta de vendas (itens)',small:'antes de desconto e devolução',valor:d.receitaBrutaItens,sinal:'+',antValor:ant?ant.receitaBrutaItens:null},
+    {chave:'desconto',desc:'Descontos dados',valor:d.desconto,sinal:'−',antValor:ant?ant.desconto:null},
+    {chave:'devolucoes',desc:'Devoluções'+(d.nDevolucoes?' ('+d.nDevolucoes+')':''),valor:d.devolucoes,sinal:'−',antValor:ant?ant.devolucoes:null},
+    {chave:'frete',desc:'Frete cobrado',valor:d.frete,sinal:'+',antValor:ant?ant.frete:null},
+    {chave:'receitaLiquida',desc:'Receita líquida',small:'igual ao faturamento líquido das Métricas',valor:d.receitaLiquida,classe:'total',antValor:ant?ant.receitaLiquida:null,comp:true},
+    {secao:'Custo da mercadoria'},
+    {chave:'cmv',desc:'Custo da mercadoria vendida (CMV)',small:'líquido das devoluções · só itens com custo',valor:d.cmv,sinal:'−',antValor:ant?ant.cmv:null}
+  ];
+  if(d.itensSemCusto>0||Math.abs(d.ajusteSemCusto)>0.004)
+    linhas.push({chave:'ajusteSemCusto',desc:'Receita de itens sem custo cadastrado',small:d.itensSemCusto.toLocaleString('pt-BR')+' item(ns) fora do lucro estimado — cadastre o custo no Estoque',valor:d.ajusteSemCusto,sinal:'−',antValor:ant?ant.ajusteSemCusto:null});
+  linhas.push({chave:'lucroBruto',desc:'Lucro bruto estimado',small:'margem bruta '+(d.margemBruta==null?'—':d.margemBruta.toFixed(1).replace('.',',')+'%')+' · inclui o frete cobrado',valor:d.lucroBruto,classe:'total',antValor:ant?ant.lucroBruto:null,comp:true});
+  linhas.push({secao:'Despesas pagas no mês'});
+  linhas.push({chave:'taxas',desc:'Taxas de maquininha',small:'descontadas das vendas no cartão/Pix · não estão nas despesas pagas',valor:d.taxas,sinal:'−',classe:'sub',antValor:ant?ant.taxas:null});
+  d.despesasCats.forEach(function(x){
+    linhas.push({chave:'desp:'+x.categoria,desc:x.categoria,valor:x.valor,sinal:'−',classe:'sub',antValor:ant?(antCats[x.categoria]||0):null});
+  });
+  if(!d.despesasCats.length)
+    linhas.push({chave:'despesasOperacionais',desc:'Despesas operacionais pagas',small:'nenhuma conta/saída paga neste mês',valor:0,sinal:'−',classe:'sub',antValor:ant?ant.despesasOperacionais:null});
+  linhas.push({chave:'totalDespesas',desc:'Total de despesas',small:'taxas + despesas pagas, sem mercadoria e sem retirada do dono',valor:d.totalDespesas,sinal:'−',classe:'total',antValor:ant?ant.totalDespesas:null,comp:true,menorMelhor:true});
+  linhas.push({chave:'lucroLiquido',desc:'Lucro líquido do mês',small:'margem líquida '+(d.margemLiquida==null?'—':d.margemLiquida.toFixed(1).replace('.',',')+'% da receita'),valor:d.lucroLiquido,classe:'resultado '+(d.lucroLiquido<0?'neg':'pos'),antValor:ant?ant.lucroLiquido:null,comp:true});
+  return linhas;
+}
+function dreMemoLinhas(d,ant){
+  return [
+    {chave:'retiradasDono',desc:'👤 Retirada do dono',small:'saiu do caixa, mas não é despesa da loja — fora do DRE',valor:d.retiradasDono,antValor:ant?ant.retiradasDono:null},
+    {chave:'mercadoriaPaga',desc:'📦 Mercadoria paga no mês',small:'contas/saídas de mercadoria pagas — fora das despesas; o custo entra pelo CMV quando vende',valor:d.mercadoriaPaga,antValor:ant?ant.mercadoriaPaga:null},
+    {chave:'reembolsos',desc:'💵 Reembolsos de devolução em dinheiro',small:'já estão dentro das devoluções acima — não descontados de novo',valor:d.reembolsos,antValor:ant?ant.reembolsos:null}
+  ];
+}
+function dreValorAssinado(l){
+  return l.sinal==='−'?-Number(l.valor||0):Number(l.valor||0);
+}
+function dreLinhaHtml(l,d){
+  if(l.secao)return '<div class="dre-secao">'+esc(l.secao)+'</div>';
+  var sinal=l.sinal||'';
+  if(sinal==='−'&&Number(l.valor)<0)sinal='+';
+  var comp=l.comp?dreComparativo(Number(l.valor||0),l.antValor,l.menorMelhor):'';
+  return '<div class="dre-linha '+(l.classe||'')+'"><div class="dre-desc">'+esc(l.desc)
+    +(comp?' '+comp:'')
+    +(l.small?'<small>'+esc(l.small)+'</small>':'')+'</div>'
+    +'<div class="dre-val '+(l.classe&&l.classe.indexOf('resultado')===0?'':(sinal==='−'?'neg':''))+'">'+(sinal?sinal+' ':'')+brl(Math.abs(Number(l.valor||0)))+'</div>'
+    +'<div class="dre-pct">'+drePctTexto(dreValorAssinado(l),d.receitaLiquida)+'</div></div>';
+}
+function dreGraficoHtml(chave){
+  var meses=[];
+  for(var i=5;i>=0;i--)meses.push(dreCalcular(dreSomarMeses(chave,-i)));
+  var valores=[];
+  meses.forEach(function(d){valores.push(d.receitaLiquida,d.lucroLiquido);});
+  var max=Math.max.apply(null,valores.concat([0])),min=Math.min.apply(null,valores.concat([0]));
+  var faixa=(max-min)||1;
+  var zeroBaixo=(0-min)/faixa*100;
+  function barra(valor,classe,rotulo){
+    var altura=Math.abs(valor)/faixa*100;
+    var estilo=valor>=0
+      ?'bottom:'+zeroBaixo+'%;height:'+altura+'%'
+      :'top:'+(100-zeroBaixo)+'%;height:'+altura+'%';
+    return '<div class="dre-barra '+classe+(valor<0?' neg':'')+'" title="'+esc(rotulo)+': '+brl(valor)+'"><i style="'+estilo+'"></i></div>';
+  }
+  return '<div class="dre-legenda"><span><i class="leg-rec"></i>Receita líquida</span><span><i class="leg-lucro"></i>Lucro líquido</span><span><i class="leg-neg"></i>Lucro negativo</span></div>'
+    +'<div class="card"><div class="dre-grafico">'
+    +meses.map(function(d){
+      return '<div class="dre-col'+(d.chave===chave?' atual':'')+'">'
+        +'<span class="dre-col-val">'+metCurto(d.receitaLiquida)+'<span>'+metCurto(d.lucroLiquido)+'</span></span>'
+        +'<div class="dre-plot"><div class="dre-zero" style="bottom:'+zeroBaixo+'%"></div><div class="dre-par">'
+        +barra(d.receitaLiquida,'rec','Receita líquida de '+dreNomeMes(d.chave))
+        +barra(d.lucroLiquido,'lucro','Lucro líquido de '+dreNomeMes(d.chave))
+        +'</div></div><span class="dre-col-rot">'+esc(dreMesCurto(d.chave))+'</span></div>';
+    }).join('')+'</div></div>';
+}
+function telaDre(){
+  var atual=hoje().slice(0,7);
+  if(dreMes>atual)dreMes=atual;
+  var d=dreCalcular(dreMes);
+  var chaveAnt=dreSomarMeses(dreMes,-1);
+  var ant=dreCalcular(chaveAnt,dreMes===atual?metPartes(hoje()).d:null);
+  var linhas=dreLinhas(d,ant),memo=dreMemoLinhas(d,ant);
+  var html=''+cabecalho('🧾','DRE do mês','Receita, custo, despesas pagas e lucro líquido — igual contador, em linguagem simples')
+    +'<div class="dre-mes"><button type="button" class="btn sec" aria-label="Mês anterior" onclick="dreMoverMes(-1)">‹</button>'
+    +'<div class="dre-mes-rot"><b>'+esc(dreNomeMes(dreMes))+'</b><small>'+fmtData(d.de)+' a '+fmtData(d.ate)+(d.parcial?' · mês em andamento':'')+'</small></div>'
+    +'<button type="button" class="btn sec" aria-label="Próximo mês" '+(dreMes>=atual?'disabled':'onclick="dreMoverMes(1)"')+'>›</button></div>'
+    +'<p class="met-periodo-rot">Comparando com '+esc(dreNomeMes(chaveAnt))+(dreMes===atual?' até o dia '+metPartes(hoje()).d:'')+' nas linhas principais.</p>'
+    +'<div class="acoes"><button class="btn" onclick="dreImprimir()">🖨️ Imprimir / PDF do DRE</button>'
+    +'<button class="btn sec" onclick="dreExportarCSV()">Exportar CSV</button>'
+    +'<button class="btn sec" onclick="ir(\'relatorios\')">📊 Métricas e faturamento</button></div>';
+  if(d.vazio)
+    html+='<div class="vazio met-vazio">🧾 Nenhuma venda nem despesa paga em '+esc(dreNomeMes(dreMes).toLowerCase())+' ainda.<br>O DRE abaixo está zerado — conforme a loja vende e paga contas, ele se monta sozinho.</div>';
+  html+='<div class="grid">'
+    +'<div class="card destaque"><span class="icone">📈</span><div class="rot">Receita líquida</div><div class="val">'+brl(d.receitaLiquida)+' '+dreComparativo(d.receitaLiquida,ant.receitaLiquida)+'</div><small>'+d.nVendas+' venda(s) no mês</small></div>'
+    +'<div class="card"><span class="icone">💰</span><div class="rot">Lucro bruto estimado</div><div class="val '+(d.lucroBruto<0?'neg':'pos')+'">'+brl(d.lucroBruto)+'</div><small>margem bruta '+(d.margemBruta==null?'—':d.margemBruta.toFixed(1).replace('.',',')+'%')+'</small></div>'
+    +'<div class="card"><span class="icone">💸</span><div class="rot">Despesas do DRE</div><div class="val neg">'+brl(d.totalDespesas)+'</div><small>taxas + despesas pagas, sem mercadoria</small></div>'
+    +'<div class="card"><span class="icone">🏆</span><div class="rot">Lucro líquido</div><div class="val '+(d.lucroLiquido<0?'neg':'pos')+'">'+brl(d.lucroLiquido)+' '+dreComparativo(d.lucroLiquido,ant.lucroLiquido)+'</div><small>margem líquida '+(d.margemLiquida==null?'—':d.margemLiquida.toFixed(1).replace('.',',')+'% da receita')+'</small></div>'
+    +'</div>';
+  html+='<h3>DRE — '+esc(dreNomeMes(dreMes))+'</h3><div class="card dre-tabela">'
+    +'<div class="dre-cab"><span>Descrição</span><span>Valor</span><span>% receita</span></div>'
+    +linhas.map(function(l){return dreLinhaHtml(l,d);}).join('')+'</div>';
+  html+='<h3>Fora do DRE</h3><div class="dre-memo">'
+    +memo.map(function(l){return dreLinhaHtml(l,d);}).join('')+'</div>';
+  html+='<h3>Últimos 6 meses</h3>'+dreGraficoHtml(dreMes);
+  html+='<p class="met-nota"><b>Como calculamos:</b> é a mesma base das Métricas. Vendas entram pela data da venda e devoluções pela data da devolução; '
+    +'a receita líquida é o faturamento líquido das Métricas. O CMV usa o custo guardado na venda ou o do cadastro atual, já descontando devoluções; '
+    +'item sem custo fica fora do lucro estimado e aparece como ajuste, sem inventar custo. <b>Despesas são as pagas no mês</b> (caixa), não as vencidas — '
+    +'conta que vence no mês mas só foi paga no seguinte entra no mês do pagamento. Mercadoria paga não entra nas despesas do DRE, porque o custo dela '
+    +'já entra pelo CMV quando o produto vende; retirada do dono também fica fora. As taxas de maquininha são as descontadas das vendas e não estão '
+    +'nas despesas pagas — se você também lançar a taxa manualmente numa conta/saída, ela conta em dobro, então lance só de um jeito. '
+    +'Reembolso de devolução em dinheiro já está dentro das devoluções e não é descontado de novo.</p>';
+  return html;
+}
+function dreDocumentoHtml(d,ant){
+  var linhas=dreLinhas(d,ant),memo=dreMemoLinhas(d,ant);
+  function linhaDoc(l){
+    if(l.secao)return '<tr><td colspan="3" style="background:#fff3cf;font-weight:900;text-transform:uppercase;letter-spacing:.06em">'+esc(l.secao)+'</td></tr>';
+    var sinal=l.sinal||'';
+    if(sinal==='−'&&Number(l.valor)<0)sinal='+';
+    var forte=l.classe&&(l.classe.indexOf('total')>=0||l.classe.indexOf('resultado')>=0);
+    var estilo=l.classe&&l.classe.indexOf('resultado')>=0?'background:#191b1e;color:#fff;font-weight:900':(forte?'background:#fff8dd;font-weight:900':'');
+    return '<tr style="'+estilo+'"><td>'+esc(l.desc)+(l.small?'<br><small>'+esc(l.small)+'</small>':'')+'</td>'
+      +'<td class="num">'+(sinal?sinal+' ':'')+brl(Math.abs(Number(l.valor||0)))+'</td>'
+      +'<td class="num">'+drePctTexto(dreValorAssinado(l),d.receitaLiquida)+'</td></tr>';
+  }
+  return '<div class="doc">'
+    +'<div class="doc-topo"><img src="'+esc(S.settings.logo||'logo.png')+'" alt="">'
+    +'<div><div class="doc-loja">'+esc(S.settings.storeName||'MR Construção')+'</div><div class="doc-sub">Material de construção</div></div>'
+    +'<div class="doc-titulo">DRE do mês<small>'+esc(dreNomeMes(d.chave))+'<br>'+fmtData(d.de)+' a '+fmtData(d.ate)+'</small></div></div>'
+    +'<div class="doc-para">Demonstrativo do resultado do mês, com despesas <b>pagas no mês</b> (caixa). Percentuais sobre a receita líquida.</div>'
+    +'<table class="doc-tabela"><thead><tr><th>Descrição</th><th class="num">Valor</th><th class="num">% receita</th></tr></thead><tbody>'
+    +linhas.map(linhaDoc).join('')
+    +'<tr><td colspan="3" style="background:#e7e5df;font-weight:900;text-transform:uppercase;letter-spacing:.06em">Fora do DRE</td></tr>'
+    +memo.map(linhaDoc).join('')
+    +'</tbody></table>'
+    +'<p class="doc-rodape">Mesma base das Métricas do app: receita líquida igual ao faturamento líquido; CMV líquido de devoluções; '
+    +'mercadoria paga fora das despesas (custo entra pelo CMV); retirada do dono fora do resultado; reembolso em dinheiro já dentro das devoluções. '
+    +(d.itensSemCusto>0?'⚠️ '+d.itensSemCusto.toLocaleString('pt-BR')+' item(ns) sem custo cadastrado ficaram fora do lucro estimado. ':'')
+    +'Gerado em '+fmtData(hoje())+'.</p>'
+    +'</div>';
+}
+function dreImprimir(){
+  var atual=hoje().slice(0,7);
+  if(dreMes>atual)dreMes=atual;
+  var d=dreCalcular(dreMes);
+  var ant=dreCalcular(dreSomarMeses(dreMes,-1),dreMes===atual?metPartes(hoje()).d:null);
+  mostrarDocumento(dreDocumentoHtml(d,ant));
+}
+function dreExportarCSV(){
+  var atual=hoje().slice(0,7);
+  if(dreMes>atual)dreMes=atual;
+  var d=dreCalcular(dreMes);
+  var ant=dreCalcular(dreSomarMeses(dreMes,-1),dreMes===atual?metPartes(hoje()).d:null);
+  function numCsv(v){return Number(v||0).toFixed(2).replace('.',',');}
+  function pctCsv(l){return d.receitaLiquida>0?(dreValorAssinado(l)/d.receitaLiquida*100).toFixed(2).replace('.',','):'';}
+  var linhas=[['Mês','Período','Tipo','Linha','Valor (R$)','% da receita líquida','Mês anterior (R$)']];
+  dreLinhas(d,ant).forEach(function(l){
+    if(l.secao)return;
+    linhas.push([dreNomeMes(d.chave),fmtData(d.de)+' a '+fmtData(d.ate),'DRE',l.desc,numCsv(dreValorAssinado(l)),pctCsv(l),l.antValor==null?'':numCsv(l.sinal==='−'?-Number(l.antValor||0):Number(l.antValor||0))]);
+  });
+  dreMemoLinhas(d,ant).forEach(function(l){
+    linhas.push([dreNomeMes(d.chave),fmtData(d.de)+' a '+fmtData(d.ate),'Fora do DRE',l.desc,numCsv(l.valor),pctCsv(l),l.antValor==null?'':numCsv(l.antValor)]);
+  });
+  baixar('dre-'+d.chave+'-mr-construcao.csv',csv(linhas),'text/csv;charset=utf-8');
 }
 
 /* ---------- Fluxo de caixa previsto ---------- */
