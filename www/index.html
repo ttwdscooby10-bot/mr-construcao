@@ -214,6 +214,50 @@ button.est-card.ativo{border-color:var(--laranja);background:#fff4dd;box-shadow:
 .est-acoes{display:flex;flex-direction:column;gap:7px}
 .est-selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .est-mais{margin:15px 0}
+
+/* ---------- Métricas e faturamento ---------- */
+.met-chips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.met-chip{border:2px solid var(--borda);background:#fff;border-radius:999px;padding:10px 16px;font-size:14.5px;font-weight:850;cursor:pointer;color:var(--texto);transition:border-color .14s,background .14s,color .14s}
+.met-chip:hover{border-color:#f0c978}
+.met-chip.ativo{border-color:var(--preto);background:var(--preto);color:#fff}
+.met-datas{display:grid;grid-template-columns:1fr 1fr;gap:11px;max-width:520px;margin-bottom:6px}
+.met-datas label{margin-top:4px}
+.met-periodo-rot{color:var(--cinza);font-weight:700;font-size:13.5px;margin:2px 0 14px}
+.met-vazio{margin-bottom:14px}
+.met-vazio .acoes{margin-bottom:0}
+.card small{display:block;color:var(--cinza);font-weight:700;font-size:13px;margin-top:5px;line-height:1.4}
+.card.destaque small{color:#fde68a}
+.met-comp{display:inline-block;font-size:13px;font-weight:900;padding:2px 9px;border-radius:999px;background:#f1ede5;color:#5b5245;vertical-align:middle;white-space:nowrap}
+.met-comp.pos{background:var(--verde-bg);color:#166534}
+.met-comp.neg{background:var(--vermelho-bg);color:#991b1b}
+.card.destaque .met-comp.pos{background:rgba(134,239,172,.22);color:#86efac}
+.card.destaque .met-comp.neg{background:rgba(252,165,165,.22);color:#fca5a5}
+.met-detalhe{margin-top:12px}
+.met-detalhe .linha-det{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f3ead9;font-weight:700}
+.met-detalhe .linha-det:last-child{border-bottom:0}
+.met-detalhe .linha-det small{color:var(--cinza);font-weight:650}
+.met-lista .met-linha{padding:10px 0;border-bottom:1px solid #f3ead9}
+.met-lista .met-linha:first-child{padding-top:2px}
+.met-lista .met-linha:last-child{border-bottom:0;padding-bottom:2px}
+.met-linha-topo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:7px}
+.met-linha-topo b{overflow-wrap:anywhere}
+.met-linha-topo span{font-weight:900;white-space:nowrap}
+.met-linha-topo small{color:var(--cinza);font-weight:700}
+.met-grafico{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:6px 2px 0;-webkit-overflow-scrolling:touch}
+.met-col{flex:1 0 38px;text-align:center;min-width:0}
+.met-col-val{display:block;font-size:10.5px;font-weight:850;color:#92400e;min-height:14px;white-space:nowrap}
+.met-col-barra{height:118px;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--borda)}
+.met-col-barra i{display:block;width:100%;max-width:34px;min-height:0;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#fcd34d,#f0b429)}
+.met-col.atual .met-col-barra i{background:linear-gradient(180deg,var(--laranja),var(--laranja2));box-shadow:0 0 0 2px rgba(217,119,6,.35)}
+.met-col-rot{display:block;font-size:11.5px;font-weight:700;color:var(--cinza);padding-top:6px;white-space:nowrap}
+.met-col.atual .met-col-rot{color:var(--laranja2);font-weight:900}
+.met-nota{color:var(--cinza);font-size:13px;line-height:1.55;margin-top:16px}
+.met-resumo-painel{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--texto);
+  background:linear-gradient(180deg,#fffaf0,#fff4dd);border:1px solid #f2d492;border-left:6px solid var(--laranja);border-radius:var(--raio);padding:15px 16px;box-shadow:var(--sombra);margin-top:12px;transition:border-color .14s,transform .14s}
+.met-resumo-painel:hover{border-color:var(--laranja);transform:translateY(-1px)}
+.met-resumo-painel b{font-size:17px}
+.met-resumo-painel small{display:block;color:var(--cinza);font-weight:700;margin-top:3px}
+.met-resumo-seta{font-weight:900;color:var(--laranja2);white-space:nowrap}
 /* ---------- Responsivo ---------- */
 @media(min-width:900px){
   main{padding:26px 24px 10px}
@@ -333,6 +377,8 @@ function telaInicio(){
     +'<div class="card"><span class="icone">🏦</span><div class="rot">Saldo caixa e bancos</div><div class="val '+(saldoBancos<0?'neg':'pos')+'">'+brl(saldoBancos)+'</div></div>'
     +'<div class="card"><span class="icone">💰</span><div class="rot">Lucro bruto do mês</div><div class="val '+(lucro<0?'neg':'pos')+'">'+brl(lucro)+'</div></div>'
     +'<div class="card"><span class="icone">🧾</span><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despesas)+'</div></div></div>';
+  var metIv=metIntervalo('mes'),metR=metCalcular(metIv.de,metIv.ate),metAnt=metCalcular(metIv.antDe,metIv.antAte);
+  html+='<button type="button" class="met-resumo-painel" onclick="ir(\'relatorios\')"><span>📊 <b>Faturamento do mês: '+brl(metR.faturamento)+'</b> '+metComparativo(metR.faturamento,metAnt.faturamento)+'<small>Ticket médio '+brl(metR.ticket)+' · '+metR.nVendas+' venda(s) no mês</small></span><span class="met-resumo-seta">Ver métricas ›</span></button>';
   if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card meta-card"><div class="rot">🎯 Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
   html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button></div>';
   if(vencidas.length)html+='<div class="alerta">⚠️ <b>'+vencidas.length+' conta(s) vencida(s)</b> somando '+brl(vencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'contas\');return false">Ver contas</a></div>';
@@ -343,7 +389,7 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['fornecedores','🚚','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Relatórios','Números e exportações'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['fornecedores','🚚','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
   return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
@@ -1196,40 +1242,254 @@ function exportarCSV(tipo){
   else if(tipo==='contas')baixar('contas-mr-construcao.csv',csv([['Tipo','Descrição','Categoria','Vencimento','Valor','Pago','Falta','Status']].concat(S.bills.filter(function(b){return !b.cancelled;}).map(function(b){return[b.type,b.description,b.category||'',fmtData(b.dueDate),Number(b.amount).toFixed(2),Number(b.paid||0).toFixed(2),saldoContaBill(b).toFixed(2),statusBill(b)];}))));
   else baixar('estoque-mr-construcao.csv',csv([['Produto','Categoria','Unidade','Custo','Preço','Estoque']].concat(S.products.map(function(p){return[p.name,p.category,p.unit,p.cost,p.price,p.stock];}))));
 }
+/* ---------- Métricas e faturamento ---------- */
+var metPeriodo='mes',metDe='',metAte='';
+function metISO(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+function metPartes(iso){var p=String(iso||'').split('-');return p.length===3?{y:+p[0],m:+p[1],d:+p[2]}:null;}
+function metAddDias(iso,n){var p=metPartes(iso);var d=new Date(p.y,p.m-1,p.d+n,12);return metISO(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function metDiffDias(a,b){var pa=metPartes(a),pb=metPartes(b);return Math.round((new Date(pb.y,pb.m-1,pb.d,12)-new Date(pa.y,pa.m-1,pa.d,12))/864e5);}
+function metUltimoDia(y,m){return new Date(y,m,0).getDate();}
+function metIntervalo(tipo){
+  var h=hoje(),p=metPartes(h);
+  if(tipo==='hoje')return{de:h,ate:h,antDe:metAddDias(h,-1),antAte:metAddDias(h,-1),rot:'Hoje',antRot:'ontem'};
+  if(tipo==='7dias')return{de:metAddDias(h,-6),ate:h,antDe:metAddDias(h,-13),antAte:metAddDias(h,-7),rot:'Últimos 7 dias',antRot:'os 7 dias anteriores'};
+  if(tipo==='ano'){var ant=metISO(p.y-1,p.m,Math.min(p.d,metUltimoDia(p.y-1,p.m)));return{de:metISO(p.y,1,1),ate:h,antDe:metISO(p.y-1,1,1),antAte:ant,rot:'Este ano',antRot:'o ano passado até '+fmtData(ant)};}
+  if(tipo==='tudo')return{de:'0001-01-01',ate:'9999-12-31',antDe:null,antAte:null,rot:'Tudo',antRot:''};
+  if(tipo==='personalizado'){
+    var de=metDe||h,ate=metAte||h;
+    if(ate>h)ate=h;
+    if(de>ate)de=ate;
+    var dias=metDiffDias(de,ate);
+    return{de:de,ate:ate,antDe:metAddDias(de,-dias-1),antAte:metAddDias(de,-1),rot:'Período escolhido',antRot:'o período anterior de mesmo tamanho'};
+  }
+  var pm=p.m===1?12:p.m-1,py=p.m===1?p.y-1:p.y;
+  var antAte=metISO(py,pm,Math.min(p.d,metUltimoDia(py,pm)));
+  return{de:metISO(p.y,p.m,1),ate:h,antDe:metISO(py,pm,1),antAte:antAte,rot:'Este mês',antRot:'o mês passado até '+fmtData(antAte)};
+}
+function metDentro(iso,de,ate){return !!iso&&iso>=de&&iso<=ate;}
+function metVendasCanceladas(){var m={};S.sales.forEach(function(v){if(v.status!=='ativa')m[v.id]=1;});return m;}
+function metCalcular(de,ate){
+  var vendas=vendasAtivas().filter(function(v){return metDentro(v.date,de,ate);});
+  var r={vendas:vendas,nVendas:vendas.length,faturamento:0,receitaItens:0,desconto:0,frete:0,itensQtd:0,
+    receitaConhecida:0,custoConhecido:0,itensSemCusto:0,recebido:0,despesasPagas:0,
+    porPagamento:{},topProdutos:{},porCategoria:{},despPorCategoria:{}};
+  vendas.forEach(function(v){
+    var tot=totalVenda(v);
+    r.faturamento+=tot;r.receitaItens+=totalItens(v.items);
+    r.desconto+=Number(v.discount||0);r.frete+=Number(v.freight||0);
+    var pg=r.porPagamento[v.payment]||(r.porPagamento[v.payment]={fat:0,n:0});
+    pg.fat+=tot;pg.n++;
+    /* À vista (dinheiro/pix/débito) entra direto no saldo, sem conta a receber:
+       conta o valor líquido da taxa. Crédito/parcelado/fiado só contam quando
+       o recebimento é lançado na conta (payments), pra não contar em dobro. */
+    if(v.payment==='dinheiro'||v.payment==='pix'||v.payment==='debito')
+      r.recebido+=(v.settled!=null?Number(v.settled):tot*(1-Number(v.feePct||0)/100));
+    (v.items||[]).forEach(function(it){
+      var q=Number(it.qty||0),valor=q*Number(it.price||0);
+      r.itensQtd+=q;
+      var p=prod(it.productId);
+      /* Custo guardado na venda; se não tiver, usa o custo atual do cadastro.
+         Sem nenhum dos dois, o item fica fora do lucro (sem inventar custo). */
+      var custoUnit=Number(it.cost||0)>0?Number(it.cost):(p&&Number(p.cost||0)>0?Number(p.cost):null);
+      if(custoUnit==null)r.itensSemCusto+=q;
+      else{r.receitaConhecida+=valor;r.custoConhecido+=q*custoUnit;}
+      var chave=it.productId||('nome:'+it.name);
+      var tp=r.topProdutos[chave]||(r.topProdutos[chave]={nome:it.name,unit:it.unit||'un',qty:0,fat:0});
+      tp.qty+=q;tp.fat+=valor;
+      var cat=(p&&p.category)?p.category:'Outros';
+      r.porCategoria[cat]=(r.porCategoria[cat]||0)+valor;
+    });
+  });
+  var canceladas=metVendasCanceladas();
+  S.bills.forEach(function(b){
+    if(b.cancelled)return;
+    if(b.saleId&&canceladas[b.saleId])return;
+    (b.payments||[]).forEach(function(pg){
+      if(!metDentro(pg.date,de,ate))return;
+      if(b.type==='receber')r.recebido+=Number(pg.amount||0);
+      else{
+        r.despesasPagas+=Number(pg.amount||0);
+        var c=b.category||'Outros';
+        r.despPorCategoria[c]=(r.despPorCategoria[c]||0)+Number(pg.amount||0);
+      }
+    });
+  });
+  r.ticket=r.nVendas?r.faturamento/r.nVendas:0;
+  r.itensPorVenda=r.nVendas?r.itensQtd/r.nVendas:0;
+  var descProp=r.receitaItens>0?r.desconto*r.receitaConhecida/r.receitaItens:0;
+  r.baseLucro=r.receitaConhecida-descProp;
+  r.lucro=r.baseLucro-r.custoConhecido;
+  r.margem=r.baseLucro>0?r.lucro/r.baseLucro*100:null;
+  r.resultadoCaixa=r.recebido-r.despesasPagas;
+  return r;
+}
+function metAReceber(){
+  var h=hoje(),aberto=0,vencido=0,n=0,nVenc=0,canceladas=metVendasCanceladas();
+  S.bills.forEach(function(b){
+    if(b.type!=='receber'||b.cancelled)return;
+    if(b.saleId&&canceladas[b.saleId])return;
+    var saldo=saldoContaBill(b);
+    if(saldo<=0.004)return;
+    aberto+=saldo;n++;
+    if(b.dueDate<h){vencido+=saldo;nVenc++;}
+  });
+  return{aberto:aberto,vencido:vencido,n:n,nVenc:nVenc};
+}
+function metComparativo(atual,anterior){
+  if(anterior==null)return '';
+  if(!anterior)return atual>0?'<span class="met-comp pos">↑ novo</span>':'<span class="met-comp">—</span>';
+  var pct=(atual-anterior)/Math.abs(anterior)*100;
+  var cls=pct>0.05?'pos':(pct<-0.05?'neg':'');
+  var seta=pct>0.05?'↑':(pct<-0.05?'↓':'→');
+  return '<span class="met-comp '+cls+'">'+seta+' '+Math.abs(pct).toFixed(0)+'%</span>';
+}
+function metCurto(v){v=Number(v||0);if(Math.abs(v)>=1000)return 'R$ '+(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil';return brl(v);}
+function metGraficoDados(iv){
+  var h=hoje(),buckets=[],i,d;
+  var mesesRot=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function somaDia(iso){return vendasAtivas().filter(function(v){return v.date===iso;}).reduce(function(s,v){return s+totalVenda(v);},0);}
+  function somaMes(chave,de,ate){return vendasAtivas().filter(function(v){return v.date&&v.date.slice(0,7)===chave&&v.date>=de&&v.date<=ate;}).reduce(function(s,v){return s+totalVenda(v);},0);}
+  if(metPeriodo==='hoje'||metPeriodo==='7dias'){
+    for(i=13;i>=0;i--){d=metAddDias(h,-i);var p=metPartes(d);buckets.push({rot:p.d+'/'+p.m,titulo:fmtData(d),valor:somaDia(d),atual:d===h});}
+    return{titulo:'Faturamento por dia — últimos 14 dias',buckets:buckets};
+  }
+  if(metPeriodo==='mes'){
+    var p2=metPartes(h);
+    for(i=1;i<=p2.d;i++){d=metISO(p2.y,p2.m,i);buckets.push({rot:String(i),titulo:fmtData(d),valor:somaDia(d),atual:d===h});}
+    return{titulo:'Faturamento por dia — este mês',buckets:buckets};
+  }
+  if(metPeriodo==='ano'){
+    var p3=metPartes(h);
+    for(i=1;i<=p3.m;i++){var chave=metISO(p3.y,i,1).slice(0,7);buckets.push({rot:mesesRot[i-1],titulo:mesesRot[i-1]+'/'+p3.y,valor:somaMes(chave,metISO(p3.y,1,1),h),atual:i===p3.m});}
+    return{titulo:'Faturamento por mês — este ano',buckets:buckets};
+  }
+  var de=iv.de,ate=iv.ate>h?h:iv.ate;
+  if(metPeriodo==='tudo'){
+    var datas=vendasAtivas().map(function(v){return v.date;}).filter(Boolean).sort();
+    de=datas.length?datas[0]:h;
+    if(de>ate)de=ate;
+  }
+  var dias=metDiffDias(de,ate);
+  if(dias<=31){
+    for(i=0;i<=dias;i++){d=metAddDias(de,i);var pp=metPartes(d);buckets.push({rot:pp.d+'/'+pp.m,titulo:fmtData(d),valor:somaDia(d),atual:d===h});}
+    return{titulo:'Faturamento por dia',buckets:buckets};
+  }
+  var pd=metPartes(de),pa=metPartes(ate);
+  var nMeses=(pa.y-pd.y)*12+(pa.m-pd.m)+1;
+  if(nMeses<=24){
+    for(i=0;i<nMeses;i++){
+      var mm=pd.m+i,yy=pd.y+Math.floor((mm-1)/12);
+      mm=((mm-1)%12)+1;
+      var ch=metISO(yy,mm,1).slice(0,7);
+      buckets.push({rot:mesesRot[mm-1]+'/'+String(yy).slice(2),titulo:mesesRot[mm-1]+'/'+yy,valor:somaMes(ch,iv.de,iv.ate),atual:ch===h.slice(0,7)});
+    }
+    return{titulo:'Faturamento por mês',buckets:buckets};
+  }
+  for(var y=pd.y;y<=pa.y;y++){
+    var somaAno=vendasAtivas().filter(function(v){return v.date&&+v.date.slice(0,4)===y&&v.date>=iv.de&&v.date<=iv.ate;}).reduce(function(s,v){return s+totalVenda(v);},0);
+    buckets.push({rot:String(y),titulo:String(y),valor:somaAno,atual:y===metPartes(h).y});
+  }
+  return{titulo:'Faturamento por ano',buckets:buckets};
+}
+function metBarrasHtml(linhas){
+  if(!linhas.length)return '';
+  var max=Math.max.apply(null,linhas.map(function(l){return l.valor;}).concat([1]));
+  return '<div class="card met-lista">'+linhas.map(function(l){
+    return '<div class="met-linha"><div class="met-linha-topo"><b>'+esc(l.rotulo)+'</b><span>'+brl(l.valor)+(l.detalhe?' <small>'+esc(l.detalhe)+'</small>':'')+'</span></div>'
+      +'<div class="barra"><i style="width:'+Math.max(2,Math.round(l.valor/max*100))+'%"></i></div></div>';
+  }).join('')+'</div>';
+}
+function metPeriodoMudou(t){
+  metPeriodo=t;
+  if(t==='personalizado'&&!metDe){metDe=hoje().slice(0,8)+'01';metAte=hoje();}
+  render();
+}
+function metCustomMudou(){metDe=val('met-de');metAte=val('met-ate');render();}
 function telaRelatorios(){
-  var h=hoje(),mes=h.slice(0,8)+'01';
-  var vendasMes=vendasAtivas().filter(function(v){return v.date>=mes;});
-  var receita=vendasMes.reduce(function(s,v){return s+totalVenda(v);},0);
-  var custo=vendasMes.reduce(function(s,v){return s+custoItens(v.items);},0);
-  var despesas=S.bills.filter(function(b){return b.type==='pagar'&&!b.cancelled;});
-  var despMes=despesas.reduce(function(s,b){return s+(b.payments||[]).filter(function(p){return p.date>=mes;}).reduce(function(x,p){return x+Number(p.amount||0);},0);},0);
-  var porCat={};
-  despesas.forEach(function(b){(b.payments||[]).filter(function(p){return p.date>=mes;}).forEach(function(p){porCat[b.category||'Outros']=(porCat[b.category||'Outros']||0)+Number(p.amount||0);});});
-  var meses=[],maximo=1;
-  for(var i=5;i>=0;i--){var d=new Date();d.setMonth(d.getMonth()-i);var chave=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    var rv=vendasAtivas().filter(function(v){return v.date.slice(0,7)===chave;}).reduce(function(s,v){return s+totalVenda(v);},0);
-    var rd=despesas.reduce(function(s,b){return s+(b.payments||[]).filter(function(p){return p.date.slice(0,7)===chave;}).reduce(function(x,p){return x+Number(p.amount||0);},0);},0);
-    meses.push({rot:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.getMonth()],v:rv,d:rd});maximo=Math.max(maximo,rv,rd);}
+  var h=hoje();
+  var iv=metIntervalo(metPeriodo);
+  var r=metCalcular(iv.de,iv.ate);
+  var ant=iv.antDe?metCalcular(iv.antDe,iv.antAte):null;
+  var receber=metAReceber();
+  var chips=[['hoje','Hoje'],['7dias','7 dias'],['mes','Este mês'],['ano','Este ano'],['tudo','Tudo'],['personalizado','📅 Escolher datas']];
+  var html=''+cabecalho('📊','Métricas e faturamento','Quanto a loja vendeu, lucrou e recebeu em cada período')
+    +'<div class="met-chips">'+chips.map(function(c){
+      return '<button type="button" class="met-chip'+(metPeriodo===c[0]?' ativo':'')+'" onclick="metPeriodoMudou(\''+c[0]+'\')">'+c[1]+'</button>';
+    }).join('')+'</div>';
+  if(metPeriodo==='personalizado')
+    html+='<div class="met-datas"><div>'+campo('De','met-de','date',metDe,'onchange="metCustomMudou()" max="'+h+'"')+'</div>'
+      +'<div>'+campo('Até','met-ate','date',metAte,'onchange="metCustomMudou()" max="'+h+'"')+'</div></div>';
+  html+='<p class="met-periodo-rot">'+(metPeriodo==='tudo'?'Todas as vendas já registradas':fmtData(iv.de)+' a '+fmtData(iv.ate))
+    +(ant?' · comparando com '+esc(iv.antRot)+' ('+fmtData(iv.antDe)+' a '+fmtData(iv.antAte)+')':'')+'</p>';
+  if(!r.nVendas)
+    html+='<div class="vazio met-vazio">🧾 Nenhuma venda neste período ainda.<br>Registre a primeira venda e as métricas aparecem aqui.'
+      +'<div class="acoes" style="justify-content:center"><button class="btn" onclick="formVenda()">＋ Nova venda</button></div></div>';
+  html+='<div class="grid">'
+    +'<div class="card destaque"><span class="icone">📈</span><div class="rot">Faturamento</div><div class="val">'+brl(r.faturamento)+' '+metComparativo(r.faturamento,ant?ant.faturamento:null)+'</div><small>'+r.nVendas+' venda(s) no período</small></div>'
+    +'<div class="card"><span class="icone">🧾</span><div class="rot">Ticket médio</div><div class="val">'+brl(r.ticket)+' '+metComparativo(r.ticket,ant?ant.ticket:null)+'</div><small>valor médio por venda</small></div>'
+    +'<div class="card"><span class="icone">💰</span><div class="rot">Lucro bruto estimado</div><div class="val '+(r.lucro<0?'neg':'pos')+'">'+brl(r.lucro)+' '+metComparativo(r.lucro,ant?ant.lucro:null)+'</div><small>'+(r.margem==null?'sem itens com custo pra calcular':'margem de '+r.margem.toFixed(0)+'% sobre os itens')+'</small></div>'
+    +'<div class="card"><span class="icone">📦</span><div class="rot">Itens vendidos</div><div class="val">'+r.itensQtd.toLocaleString('pt-BR')+'</div><small>'+r.itensPorVenda.toLocaleString('pt-BR',{maximumFractionDigits:1})+' item(ns) por venda</small></div>'
+    +'<div class="card"><span class="icone">✅</span><div class="rot">Recebido no período</div><div class="val pos">'+brl(r.recebido)+' '+metComparativo(r.recebido,ant?ant.recebido:null)+'</div><small>vendas à vista + recebimentos de contas</small></div>'
+    +'<div class="card"><span class="icone">💸</span><div class="rot">Despesas pagas</div><div class="val neg">'+brl(r.despesasPagas)+'</div><small>contas pagas no período</small></div>'
+    +'<div class="card"><span class="icone">🏦</span><div class="rot">Resultado de caixa</div><div class="val '+(r.resultadoCaixa<0?'neg':'pos')+'">'+brl(r.resultadoCaixa)+'</div><small>recebido − despesas pagas (não é o lucro)</small></div>'
+    +'<div class="card"><span class="icone">📒</span><div class="rot">A receber em aberto</div><div class="val">'+brl(receber.aberto)+'</div><small>'+receber.n+' conta(s) a receber'
+    +(receber.vencido>0?' · <span class="neg"><b>'+brl(receber.vencido)+' vencido</b> ('+receber.nVenc+')</span>':' · nada vencido')+'</small></div>'
+    +'</div>';
+  html+='<div class="card met-detalhe"><div class="rot">Detalhe do faturamento</div>'
+    +'<div class="linha-det"><span>Receita dos itens</span><b>'+brl(r.receitaItens)+'</b></div>'
+    +'<div class="linha-det"><span>Descontos dados</span><b class="neg">− '+brl(r.desconto)+'</b></div>'
+    +'<div class="linha-det"><span>Frete cobrado</span><b class="pos">+ '+brl(r.frete)+'</b></div>'
+    +'<div class="linha-det"><span>Custo da mercadoria vendida</span><b>'+brl(r.custoConhecido)+'</b></div>'
+    +(r.itensSemCusto>0?'<div class="linha-det"><span>⚠️ Itens sem custo cadastrado<br><small>ficaram fora do cálculo do lucro — cadastre o custo no Estoque</small></span><b>'+r.itensSemCusto.toLocaleString('pt-BR')+'</b></div>':'')
+    +'</div>';
+  var g=metGraficoDados(iv);
+  var gmax=Math.max.apply(null,g.buckets.map(function(b){return b.valor;}).concat([1]));
+  html+='<h3>'+esc(g.titulo)+'</h3><div class="card"><div class="met-grafico">'
+    +g.buckets.map(function(b){
+      return '<div class="met-col'+(b.atual?' atual':'')+'" title="'+esc(b.titulo)+': '+brl(b.valor)+'">'
+        +'<span class="met-col-val">'+(b.valor>0?metCurto(b.valor):'')+'</span>'
+        +'<div class="met-col-barra"><i style="height:'+(b.valor>0?Math.max(4,Math.round(b.valor/gmax*100)):0)+'%"></i></div>'
+        +'<span class="met-col-rot">'+esc(b.rot)+'</span></div>';
+    }).join('')+'</div></div>';
+  var linhasPag=PAGAMENTOS.filter(function(p){return r.porPagamento[p[0]];}).map(function(p){
+    var d=r.porPagamento[p[0]];
+    return{rotulo:p[1],valor:d.fat,detalhe:'· '+d.n+' venda(s)'+(r.faturamento>0?' · '+Math.round(d.fat/r.faturamento*100)+'%':'')};
+  }).sort(function(a,b){return b.valor-a.valor;});
+  html+='<h3>Formas de pagamento</h3>'+(linhasPag.length?metBarrasHtml(linhasPag):vazio('Nenhuma venda neste período.'));
+  var top=Object.keys(r.topProdutos).map(function(k){return r.topProdutos[k];})
+    .sort(function(a,b){return b.fat-a.fat;}).slice(0,8)
+    .map(function(x){return{rotulo:x.nome,valor:x.fat,detalhe:'· '+x.qty.toLocaleString('pt-BR')+' '+x.unit};});
+  html+='<h3>Top produtos do período</h3>'+(top.length?metBarrasHtml(top):vazio('Nenhum produto vendido neste período.'));
+  var cats=Object.keys(r.porCategoria).map(function(c){return{rotulo:c,valor:r.porCategoria[c]};})
+    .sort(function(a,b){return b.valor-a.valor;}).slice(0,8);
+  html+='<h3>Faturamento por categoria</h3>'+(cats.length?metBarrasHtml(cats):vazio('Nenhuma venda neste período.'));
+  var despCats=Object.keys(r.despPorCategoria).map(function(c){return{rotulo:c,valor:r.despPorCategoria[c]};})
+    .sort(function(a,b){return b.valor-a.valor;});
+  html+='<h3>Despesas pagas por categoria</h3>'+(despCats.length?metBarrasHtml(despCats):vazio('Nenhuma despesa paga neste período.'));
   var vendidos={};
-  vendasAtivas().forEach(function(v){v.items.forEach(function(it){vendidos[it.productId]=(vendidos[it.productId]||0)+Number(it.qty||0);});});
-  var top=S.products.map(function(p){return{p:p,q:vendidos[p.id]||0};}).filter(function(x){return x.q>0;}).sort(function(a,b){return b.q-a.q;}).slice(0,5);
-  var parado=S.products.filter(function(p){return Number(p.stock||0)>0&&!vendidos[p.id];});
+  vendasAtivas().forEach(function(v){(v.items||[]).forEach(function(it){vendidos[it.productId]=1;});});
+  var parado=S.products.filter(function(p){return Number(p.stock||0)>0&&!vendidos[p.id];})
+    .sort(function(a,b){return Number(b.stock)*Number(b.cost||0)-Number(a.stock)*Number(a.cost||0);});
+  html+='<h3>Material parado (em estoque, sem venda)</h3>'
+    +(parado.length?'<div class="lista">'+parado.slice(0,8).map(function(p){
+        return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+p.stock+' '+esc(p.unit)+' · '+brl(Number(p.stock)*Number(p.cost||0))+' parado</small></div></div>';
+      }).join('')+'</div>'+(parado.length>8?'<p class="met-periodo-rot">…e mais '+(parado.length-8)+' produto(s) parados.</p>':'')
+      :vazio('Nenhum material parado.'));
   var fluxo=S.bills.filter(function(b){return !b.cancelled&&saldoContaBill(b)>0&&b.dueDate<=addDias(h,30);});
   var entra=fluxo.filter(function(b){return b.type==='receber';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
   var sai=fluxo.filter(function(b){return b.type==='pagar';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
-  return ''+cabecalho('📊','Relatórios','Os números da loja para decidir com segurança')+'<div class="grid">'
-    +'<div class="card"><div class="rot">📈 Receita do mês</div><div class="val pos">'+brl(receita)+'</div></div>'
-    +'<div class="card"><div class="rot">📦 Custo da mercadoria</div><div class="val">'+brl(custo)+'</div></div>'
-    +'<div class="card"><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despMes)+'</div></div>'
-    +'<div class="card"><div class="rot">💰 Resultado do mês</div><div class="val '+(receita-custo-despMes<0?'neg':'pos')+'">'+brl(receita-custo-despMes)+'</div></div></div>'
-    +'<div class="card meta-card"><div class="rot">📊 Vendas (laranja) x despesas (preto) — 6 meses</div><div class="grafico">'
-    +meses.map(function(m){return '<div class="col"><div class="par"><div class="b1" style="height:'+Math.round(m.v/maximo*115)+'px"></div><div class="b2" style="height:'+Math.round(m.d/maximo*115)+'px"></div></div>'+m.rot+'</div>';}).join('')
-    +'</div></div>'
-    +'<h3>Despesas do mês por categoria</h3>'+(Object.keys(porCat).length?'<div class="lista">'+Object.keys(porCat).sort(function(a,b){return porCat[b]-porCat[a];}).map(function(c){return '<div class="item"><div class="info"><b>'+esc(c)+'</b></div><b>'+brl(porCat[c])+'</b></div>';}).join('')+'</div>':vazio('Nenhuma despesa paga neste mês.'))
-    +'<h3>Mais vendidos</h3>'+(top.length?'<div class="lista">'+top.map(function(x){return '<div class="item"><div class="info"><b>'+esc(x.p.name)+'</b></div><span class="selo">'+x.q+' '+esc(x.p.unit)+'</span></div>';}).join('')+'</div>':vazio('Sem vendas ainda.'))
-    +'<h3>Material parado (em estoque, sem venda)</h3>'+(parado.length?'<div class="lista">'+parado.map(function(p){return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+p.stock+' '+esc(p.unit)+' · '+brl(Number(p.stock)*Number(p.cost||0))+' parado</small></div></div>';}).join('')+'</div>':vazio('Nenhum material parado.'))
-    +'<h3>Fluxo de caixa — próximos 30 dias</h3><div class="grid"><div class="card"><div class="rot">Vai entrar</div><div class="val pos">'+brl(entra)+'</div></div><div class="card"><div class="rot">Vai sair</div><div class="val neg">'+brl(sai)+'</div></div><div class="card"><div class="rot">Saldo do período</div><div class="val '+(entra-sai<0?'neg':'pos')+'">'+brl(entra-sai)+'</div></div></div>'
-    +'<h3>Exportar</h3><div class="acoes"><button class="btn sec" onclick="exportarCSV(\'vendas\')">Vendas (CSV)</button><button class="btn sec" onclick="exportarCSV(\'contas\')">Contas (CSV)</button><button class="btn sec" onclick="exportarCSV(\'estoque\')">Estoque (CSV)</button></div>';
+  html+='<h3>Fluxo de caixa — próximos 30 dias</h3><div class="grid">'
+    +'<div class="card"><div class="rot">Vai entrar</div><div class="val pos">'+brl(entra)+'</div></div>'
+    +'<div class="card"><div class="rot">Vai sair</div><div class="val neg">'+brl(sai)+'</div></div>'
+    +'<div class="card"><div class="rot">Saldo do período</div><div class="val '+(entra-sai<0?'neg':'pos')+'">'+brl(entra-sai)+'</div></div></div>';
+  html+='<h3>Exportar</h3><div class="acoes"><button class="btn sec" onclick="exportarCSV(\'vendas\')">Vendas (CSV)</button>'
+    +'<button class="btn sec" onclick="exportarCSV(\'contas\')">Contas (CSV)</button>'
+    +'<button class="btn sec" onclick="exportarCSV(\'estoque\')">Estoque (CSV)</button></div>';
+  html+='<p class="met-nota"><b>Como calculamos:</b> faturamento é o total das vendas ativas do período (itens − desconto + frete); vendas canceladas ficam fora. '
+    +'Lucro bruto estimado é a receita dos itens (sem frete, já tirando o desconto) menos o custo da mercadoria, usando o custo guardado na venda ou o do cadastro atual. '
+    +'Recebido soma as vendas à vista (dinheiro, Pix e débito, líquido da taxa da maquininha) com os recebimentos lançados nas contas a receber — crédito, parcelado e fiado só entram quando o dinheiro cai. '
+    +'Resultado de caixa é recebido menos despesas pagas; é diferente do lucro.</p>';
+  return html;
 }
 /* ---------- Metas ---------- */
 function telaMetas(){
