@@ -5,147 +5,245 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MR Construção — Finanças da Loja</title>
 <style>
-:root{--laranja:#f59e0b;--laranja2:#d97706;--preto:#171717;--fundo:#faf7f2;--card:#fff;--cinza:#6b7280;--borda:#e7e0d4;--verde:#15803d;--vermelho:#dc2626;--azul:#2563eb}
+:root{
+  --laranja:#f59e0b;--laranja2:#d97706;--ambar-claro:#fbbf24;--preto:#171412;--preto2:#292019;
+  --fundo:#faf6ef;--card:#ffffff;--texto:#211a13;--cinza:#6f6455;--borda:#e9dfcf;--borda-forte:#d8c9ae;
+  --verde:#15803d;--verde-bg:#e7f6ec;--vermelho:#c62828;--vermelho-bg:#fdecec;--azul:#2563eb;
+  --sombra:0 1px 2px rgba(60,40,10,.05),0 6px 18px rgba(60,40,10,.06);
+  --sombra-alta:0 2px 4px rgba(60,40,10,.07),0 14px 30px rgba(60,40,10,.11);
+  --raio:18px;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--fundo);color:var(--preto);padding-bottom:86px}
-header{position:sticky;top:0;z-index:20;background:var(--preto);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px}
-header img{width:52px;height:52px;object-fit:cover;border-radius:12px;background:#fff}
-header h1{font-size:19px;margin:0;line-height:1.1}
-header small{color:#fbbf24;font-weight:600}
-main{max-width:860px;margin:0 auto;padding:14px}
-h2{margin:6px 0 12px;font-size:22px}h3{margin:18px 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.card .rot{font-size:12px;color:var(--cinza);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
-.card .val{font-size:22px;font-weight:800;margin-top:4px}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  background:radial-gradient(900px 420px at 85% -120px,rgba(245,158,11,.16),transparent 60%),linear-gradient(180deg,#fdfaf4,var(--fundo) 240px)}
+::selection{background:#fde68a}
+a{color:var(--laranja2);font-weight:700}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(245,158,11,.45);outline-offset:2px}
+/* ---------- Topo ---------- */
+header{position:sticky;top:0;z-index:30;color:#fff;display:flex;align-items:center;gap:13px;padding:11px 18px;
+  background:linear-gradient(120deg,#100d0a,var(--preto2) 62%,#3a2a12);border-bottom:3px solid var(--laranja);box-shadow:0 8px 24px rgba(20,12,0,.22)}
+header img{width:54px;height:54px;object-fit:cover;border-radius:15px;background:#fff;border:2px solid rgba(251,191,36,.75);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+header h1{font-size:20px;margin:0;line-height:1.1;letter-spacing:.01em}
+header small{color:var(--ambar-claro);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:11px}
+#sync-status{margin-left:auto;background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
+#sync-status:hover{background:rgba(245,158,11,.28)}
+#sync-status:active{transform:scale(.97)}
+main{max-width:1080px;margin:0 auto;padding:20px 18px 8px}
+/* ---------- Cabeçalho de cada aba ---------- */
+.pagina-cabecalho{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.pagina-icone{flex:0 0 auto;width:52px;height:52px;display:grid;place-items:center;font-size:26px;border-radius:16px;color:#1c1206;
+  background:linear-gradient(145deg,#fcd34d,var(--laranja) 58%,var(--laranja2));box-shadow:0 8px 18px rgba(217,119,6,.30),inset 0 1px 0 rgba(255,255,255,.55)}
+.pagina-cabecalho h2{margin:0;font-size:27px;line-height:1.12;letter-spacing:-.01em}
+.pagina-cabecalho p{margin:3px 0 0;color:var(--cinza);font-size:14.5px;line-height:1.35}
+h2{margin:6px 0 12px;font-size:24px}
+h3{display:flex;align-items:center;gap:9px;margin:26px 0 11px;font-size:17px;letter-spacing:.01em}
+h3::before{content:"";flex:0 0 auto;width:5px;height:20px;border-radius:99px;background:linear-gradient(180deg,var(--ambar-claro),var(--laranja2))}
+.modal h3::before{display:none}
+p{line-height:1.5}
+/* ---------- Cards e indicadores ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:16px;box-shadow:var(--sombra)}
+.card .rot{font-size:11.5px;color:var(--cinza);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.card .val{font-size:23px;font-weight:900;margin-top:5px;line-height:1.15;letter-spacing:-.01em}
+.card .icone{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff4dd;font-size:18px;margin-bottom:9px}
+.card.destaque{background:linear-gradient(135deg,#17120c,#33230e 70%,#4a3208);border-color:#4a3208;color:#fff;box-shadow:var(--sombra-alta)}
+.card.destaque .rot{color:#fcd34d}.card.destaque .icone{background:rgba(245,158,11,.22)}
+.card.meta-card{margin-top:12px}
 .pos{color:var(--verde)}.neg{color:var(--vermelho)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--laranja);color:#111;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:800;cursor:pointer;min-height:50px}
-.btn:active{background:var(--laranja2)}
-.btn.sec{background:#fff;border:1px solid var(--borda);color:var(--preto)}
-.btn.perigo{background:#fee2e2;color:var(--vermelho)}
-.btn.peq{padding:8px 12px;min-height:40px;font-size:14px;border-radius:10px}
+.resumo-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--borda);border-left:6px solid var(--laranja);border-radius:var(--raio);padding:15px 16px;box-shadow:var(--sombra);font-weight:700;margin-bottom:4px}
+.resumo-linha b{font-size:20px;white-space:nowrap}
+/* ---------- Botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:14px;padding:13px 18px;min-height:52px;
+  font-size:16px;font-weight:850;cursor:pointer;color:#1c1206;background:linear-gradient(180deg,#fbbf24,var(--laranja) 55%,#e8930c);
+  box-shadow:0 6px 16px rgba(217,119,6,.28),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .13s,box-shadow .13s,background .13s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(217,119,6,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn:active{transform:translateY(0) scale(.985);background:var(--laranja2)}
+.btn.sec{background:#fff;border-color:var(--borda-forte);color:var(--texto);box-shadow:var(--sombra)}
+.btn.sec:hover{border-color:var(--laranja);background:#fffaf0}
+.btn.perigo{background:var(--vermelho-bg);border-color:#f3c2c2;color:var(--vermelho);box-shadow:none}
+.btn.perigo:hover{background:#fbdcdc}
+.btn.peq{padding:9px 13px;min-height:42px;font-size:14px;border-radius:11px}
 .btn.bloco{width:100%}
-.acoes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.acoes{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.acoes .btn{flex:0 1 auto}
+/* ---------- Listas ---------- */
 .lista{display:flex;flex-direction:column;gap:10px}
-.item{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
-.item img{width:54px;height:54px;object-fit:cover;border-radius:10px}
-.item .info{flex:1;min-width:0}.item b{display:block}
-.item small{color:var(--cinza)}
-.selo{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;background:#fef3c7;color:#92400e}
-.selo.verde{background:#dcfce7;color:#166534}.selo.vermelho{background:#fee2e2;color:#991b1b}.selo.cinza{background:#e5e7eb;color:#374151}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--borda);display:flex}
-nav button{flex:1;background:none;border:0;padding:9px 2px 12px;font-size:12px;font-weight:700;color:var(--cinza);cursor:pointer}
-nav button span{display:block;font-size:21px;line-height:1.15}
+.item{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:14px 15px;display:flex;gap:12px;align-items:center;box-shadow:var(--sombra);transition:border-color .15s,box-shadow .15s}
+.item:hover{border-color:var(--borda-forte);box-shadow:var(--sombra-alta)}
+.item img{width:56px;height:56px;object-fit:cover;border-radius:13px;border:1px solid var(--borda)}
+.item .info{flex:1;min-width:0}
+.item .info>b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.item small{display:block;color:var(--cinza);font-size:13.5px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.selo{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:850;background:#fef3c7;color:#92400e;border:1px solid #f5dfae;white-space:nowrap}
+.selo.verde{background:var(--verde-bg);color:#166534;border-color:#bfe6cc}
+.selo.vermelho{background:var(--vermelho-bg);color:#991b1b;border-color:#f3c2c2}
+.selo.cinza{background:#f1ede5;color:#5b5245;border-color:#e2d9c8}
+.vazio{text-align:center;color:var(--cinza);padding:34px 18px;background:rgba(255,255,255,.72);border:1.5px dashed var(--borda-forte);border-radius:var(--raio);line-height:1.5;font-weight:600}
+.alerta{background:linear-gradient(180deg,#fffaf0,#fff4dd);border:1px solid #f2d492;border-left:6px solid var(--laranja);border-radius:14px;padding:13px 15px;margin:10px 0;line-height:1.5;box-shadow:var(--sombra)}
+/* ---------- Navegação inferior ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--borda);box-shadow:0 -8px 24px rgba(60,40,10,.10)}
+nav button{flex:1;background:none;border:0;border-radius:14px;padding:6px 2px 7px;font-size:12px;font-weight:750;color:var(--cinza);cursor:pointer;transition:background .15s,color .15s}
+nav button span{display:grid;place-items:center;width:46px;height:30px;margin:0 auto 2px;border-radius:999px;font-size:20px;line-height:1;transition:background .15s}
+nav button:hover{color:var(--texto)}
 nav button.ativo{color:var(--laranja2)}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:#374151}
-input,select,textarea{width:100%;padding:13px;border:1px solid #d1d5db;border-radius:12px;font-size:16px;background:#fff}
-textarea{min-height:70px}
-.linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.modal-fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
-.modal{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
-.modal h3{margin-top:0;font-size:20px}
-.vazio{text-align:center;color:var(--cinza);padding:28px 12px;background:#fff;border:1px dashed var(--borda);border-radius:16px}
-.alerta{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin:8px 0}
-.barra{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}
-.barra i{display:block;height:100%;background:var(--laranja)}
-.grafico{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
-.grafico .col{flex:1;text-align:center;font-size:11px;color:var(--cinza)}
-.grafico .par{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:115px}
-.grafico .b1,.grafico .b2{width:16px;border-radius:5px 5px 0 0;min-height:3px}
-.grafico .b1{background:var(--laranja)}.grafico .b2{background:var(--preto)}
-.menu-mais{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.menu-mais button{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px 10px;font-size:15px;font-weight:800;cursor:pointer}
-.menu-mais span{display:block;font-size:28px;margin-bottom:6px}
-#pin-tela{position:fixed;inset:0;background:var(--preto);color:#fff;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
-#pin-tela img{width:130px;height:130px;border-radius:24px;object-fit:cover;background:#fff}
-#pin-tela input{max-width:220px;text-align:center;font-size:26px;letter-spacing:8px}
-#sync-status{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
-#login-tela{position:fixed;inset:0;background:var(--preto);color:#fff;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;overflow:auto}
-#login-tela img{width:130px;height:130px;border-radius:24px;object-fit:cover;background:#fff}
-#login-tela .caixa{width:100%;max-width:360px;text-align:left}
-#login-tela label{color:#fbbf24}
-#login-msg{min-height:20px;font-size:14px;color:#fde68a}
+nav button.ativo span{background:linear-gradient(180deg,#fde9bd,#fbd38d);box-shadow:inset 0 0 0 1px #f2c66d}
+/* ---------- Formulários ---------- */
+label{display:block;font-size:13px;font-weight:800;margin:14px 0 6px;color:#4a3f30;letter-spacing:.01em}
+input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid #ddd2bd;border-radius:13px;font-size:16px;background:#fffdf9;color:var(--texto);transition:border-color .15s,box-shadow .15s,background .15s}
+input:hover,select:hover,textarea:hover{border-color:var(--borda-forte)}
+input:focus,select:focus,textarea:focus{border-color:var(--laranja);background:#fff;box-shadow:0 0 0 4px rgba(245,158,11,.18);outline:none}
+textarea{min-height:74px;resize:vertical}
+.linha2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .busca{margin-bottom:12px}
-.item-row{display:grid;grid-template-columns:1fr 74px 96px 40px;gap:7px;margin-bottom:8px}
-.item-row input,.item-row select{padding:10px 8px;font-size:15px}
+.item-row{display:grid;grid-template-columns:1fr 74px 96px 44px;gap:7px;margin-bottom:8px}
+.item-row input,.item-row select{padding:11px 8px;font-size:15px}
+/* ---------- Modal ---------- */
+.modal-fundo{position:fixed;inset:0;background:rgba(24,16,6,.58);backdrop-filter:blur(3px);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.modal{position:relative;background:#fff;width:100%;max-width:680px;max-height:93vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 20px 20px;box-shadow:0 -12px 44px rgba(0,0,0,.28)}
+.modal>h3:first-of-type{margin:0 44px 6px 0;font-size:21px;line-height:1.25;padding-bottom:13px;border-bottom:2px solid #f6ead2}
+.modal-fechar{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:12px;border:1px solid var(--borda);background:#fffaf0;color:#5b5245;font-size:17px;font-weight:900;cursor:pointer}
+.modal-fechar:hover{background:#fdeeda;color:var(--texto)}
+/* ---------- Gráficos, barras, menu ---------- */
+.barra{height:13px;background:#efe7d7;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(60,40,10,.14)}
+.barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ambar-claro),var(--laranja2));transition:width .35s}
+.grafico{display:flex;align-items:flex-end;gap:10px;height:158px;padding-top:12px;border-bottom:2px solid var(--borda)}
+.grafico .col{flex:1;text-align:center;font-size:11.5px;font-weight:700;color:var(--cinza)}
+.grafico .par{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:118px}
+.grafico .b1,.grafico .b2{width:17px;border-radius:6px 6px 0 0;min-height:3px}
+.grafico .b1{background:linear-gradient(180deg,#fcd34d,var(--laranja2))}
+.grafico .b2{background:linear-gradient(180deg,#4a3f30,var(--preto))}
+.menu-mais{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px}
+.menu-mais button{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:20px 14px 16px;font-size:15.5px;font-weight:850;color:var(--texto);cursor:pointer;text-align:left;box-shadow:var(--sombra);transition:transform .14s,border-color .14s,box-shadow .14s}
+.menu-mais button:hover{transform:translateY(-2px);border-color:var(--laranja);box-shadow:var(--sombra-alta)}
+.menu-mais button:active{transform:scale(.985)}
+.menu-mais span{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#fff0d2,#fde2ae);font-size:25px;margin-bottom:11px}
+.menu-mais small{display:block;margin-top:4px;color:var(--cinza);font-size:12.5px;font-weight:650;line-height:1.4}
+/* ---------- Login e PIN ---------- */
+#pin-tela,#login-tela{position:fixed;inset:0;z-index:70;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:24px;text-align:center;overflow:auto;
+  background:radial-gradient(720px 460px at 50% -90px,rgba(245,158,11,.42),transparent 62%),linear-gradient(165deg,#171208,#0f0c09 68%)}
+#pin-tela{z-index:60}
+#pin-tela img,#login-tela img{width:126px;height:126px;border-radius:28px;object-fit:cover;background:#fff;border:3px solid rgba(251,191,36,.8);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+#pin-tela h2,#login-tela h2{margin:2px 0 0;font-size:27px}
+#pin-tela p,#login-tela p{color:#e8dcc6;margin:0}
+#pin-tela input{max-width:230px;text-align:center;font-size:27px;letter-spacing:9px;padding:15px}
+#login-tela .caixa{width:100%;max-width:392px;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:6px 20px 16px;box-shadow:0 22px 50px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+#login-tela label{color:#fcd34d}
+#login-tela .btn.sec{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.26);color:#fff;box-shadow:none}
+#login-tela .btn.sec:hover{background:rgba(245,158,11,.24)}
+#login-msg{min-height:21px;font-size:14px;font-weight:700;color:#fde68a;margin-top:10px;line-height:1.4}
 /* ---------- Tela de venda rápida ---------- */
-.venda-secao{border:1px solid var(--borda);border-radius:16px;padding:14px;margin:14px 0;background:#fffdf8}
-.venda-secao>h4{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--laranja2)}
-.venda-busca{font-size:18px;padding:15px;border:2px solid var(--laranja)}
-.venda-resultados{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.venda-resultado{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:12px;cursor:pointer;font-size:15px}
-.venda-resultado:active{border-color:var(--laranja);background:#fff7ed}
-.venda-resultado .info{flex:1;min-width:0}.venda-resultado b{display:block}
+.venda-secao{border:1px solid var(--borda);border-radius:20px;padding:16px;margin:15px 0;background:#fff;box-shadow:var(--sombra)}
+.venda-secao>h4{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--laranja2)}
+.venda-busca{font-size:18px;padding:16px;border:2px solid var(--laranja);background:#fffdf6}
+.venda-resultados{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.venda-resultado{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--borda);border-radius:15px;padding:12px 13px;cursor:pointer;font-size:15px;color:var(--texto);transition:border-color .14s,background .14s,transform .14s}
+.venda-resultado:hover{border-color:var(--laranja);background:#fffaf0}
+.venda-resultado:active{transform:scale(.99);background:#fff2d9}
+.venda-resultado .info{flex:1;min-width:0}.venda-resultado b{display:block;line-height:1.3}
 .venda-resultado small{color:var(--cinza)}
-.venda-resultado .preco{font-weight:800;white-space:nowrap}
-.venda-resultado .mais{background:var(--laranja);color:#111;font-weight:900;border-radius:10px;padding:8px 12px;white-space:nowrap}
-.cart-item{border:1px solid var(--borda);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.venda-resultado .preco{font-weight:900;white-space:nowrap}
+.venda-resultado .mais{background:linear-gradient(180deg,#fbbf24,var(--laranja));color:#1c1206;font-weight:900;border-radius:11px;padding:9px 13px;white-space:nowrap;box-shadow:0 4px 12px rgba(217,119,6,.28)}
+.cart-item{border:1.5px solid var(--borda);border-radius:16px;padding:13px;margin-bottom:10px;background:#fffdf9}
 .cart-item .topo{display:flex;gap:8px;align-items:flex-start}
-.cart-item .nome{flex:1;min-width:0;font-weight:800}
-.cart-item .controles{display:grid;grid-template-columns:auto 76px auto 1fr auto;gap:8px;align-items:center;margin-top:10px}
-.cart-item .controles input{padding:10px 6px;text-align:center;font-size:16px}
-.cart-item .qbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--borda);background:#fff7ed;font-size:22px;font-weight:900;cursor:pointer}
-.cart-item .subtotal{font-weight:900;font-size:17px;text-align:right;white-space:nowrap}
-.cart-item .preco-linha{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--cinza);font-size:13px;font-weight:700}
-.cart-item .preco-linha input{width:110px;padding:8px;font-size:15px}
-.aviso-preco{background:#fef3c7;color:#92400e;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:800;margin-top:8px}
-.pag-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
-.pag-btn{padding:15px 6px;border-radius:14px;border:2px solid var(--borda);background:#fff;font-size:15px;font-weight:800;cursor:pointer;min-height:58px}
-.pag-btn span{display:block;font-size:22px;line-height:1.1}
-.pag-btn.ativo{border-color:var(--laranja);background:#fff7ed;color:var(--laranja2);box-shadow:0 0 0 2px #fed7aa inset}
-.rapidos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.venda-total{background:var(--preto);color:#fff;border-radius:16px;padding:16px;margin:14px 0;text-align:center}
-.venda-total small{display:block;color:#fbbf24;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
-.venda-total b{font-size:34px;line-height:1.15}
-.venda-total .troco{font-size:17px;font-weight:800;color:#86efac;margin-top:4px}
-.campo-alerta{border-color:var(--vermelho)!important;box-shadow:0 0 0 2px #fee2e2}
+.cart-item .nome{flex:1;min-width:0;font-weight:850;line-height:1.35}
+.cart-item .controles{display:grid;grid-template-columns:auto 78px auto 1fr auto;gap:8px;align-items:center;margin-top:11px}
+.cart-item .controles input{padding:11px 6px;text-align:center;font-size:16px;font-weight:800}
+.cart-item .qbtn{width:47px;height:47px;border-radius:13px;border:1.5px solid #f0d49a;background:#fff4dd;font-size:22px;font-weight:900;cursor:pointer;color:#7c4a03;transition:background .14s,transform .14s}
+.cart-item .qbtn:hover{background:#fde8bd}.cart-item .qbtn:active{transform:scale(.94)}
+.cart-item .subtotal{font-weight:900;font-size:17.5px;text-align:right;white-space:nowrap}
+.cart-item .preco-linha{display:flex;align-items:center;gap:8px;margin-top:9px;color:var(--cinza);font-size:13px;font-weight:750}
+.cart-item .preco-linha input{width:112px;padding:8px;font-size:15px}
+.aviso-preco{background:#fef3c7;color:#92400e;border:1px solid #f5dfae;border-radius:11px;padding:8px 11px;font-size:13px;font-weight:850;margin-top:9px}
+.pag-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:7px 0 5px}
+.pag-btn{padding:15px 6px;border-radius:16px;border:2px solid var(--borda);background:#fff;font-size:15px;font-weight:850;cursor:pointer;min-height:62px;color:var(--texto);transition:border-color .14s,background .14s,transform .14s}
+.pag-btn span{display:block;font-size:23px;line-height:1.15;margin-bottom:2px}
+.pag-btn:hover{border-color:#f0c978;background:#fffaf0}
+.pag-btn:active{transform:scale(.97)}
+.pag-btn.ativo{border-color:var(--laranja);background:linear-gradient(180deg,#fff6df,#ffedc4);color:#92400e;box-shadow:0 0 0 3px rgba(245,158,11,.20)}
+.rapidos{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.venda-total{background:linear-gradient(135deg,#17120c,#33230e 72%,#4a3208);color:#fff;border-radius:20px;padding:18px;margin:15px 0;text-align:center;box-shadow:var(--sombra-alta)}
+.venda-total small{display:block;color:#fcd34d;font-weight:850;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+.venda-total b{font-size:36px;line-height:1.15;letter-spacing:-.01em}
+.venda-total .troco{font-size:17px;font-weight:850;color:#86efac;margin-top:5px}
+.campo-alerta{border-color:var(--vermelho)!important;box-shadow:0 0 0 4px rgba(198,40,40,.14)!important}
 /* ---------- Área de estoque ---------- */
-.est-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
-.est-card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:13px;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.05);font:inherit;color:inherit}
-.est-card .rot{font-size:11px;color:var(--cinza);text-transform:uppercase;letter-spacing:.04em;font-weight:800}
-.est-card .val{font-size:21px;font-weight:900;margin-top:3px;line-height:1.15}
+.est-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:2px 0 14px}
+.est-card{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:15px;text-align:left;box-shadow:var(--sombra);font:inherit;color:inherit}
+.est-card .rot{font-size:11px;color:var(--cinza);text-transform:uppercase;letter-spacing:.06em;font-weight:850}
+.est-card .val{font-size:22px;font-weight:900;margin-top:4px;line-height:1.15}
 .est-card small{color:var(--cinza);font-weight:700}
-button.est-card{cursor:pointer}
-button.est-card.ativo{border-color:var(--laranja);background:#fff7ed;box-shadow:0 0 0 2px #fed7aa inset}
+button.est-card{cursor:pointer;transition:border-color .14s,background .14s,transform .14s}
+button.est-card:hover{border-color:var(--laranja);transform:translateY(-1px)}
+button.est-card.ativo{border-color:var(--laranja);background:#fff4dd;box-shadow:0 0 0 3px rgba(245,158,11,.20)}
 .est-card.alerta-card .val{color:var(--laranja2)}
-.est-busca-linha{display:flex;gap:8px;align-items:stretch}
-.est-busca-linha .est-busca{flex:1;font-size:17px;padding:14px;border:2px solid var(--laranja)}
+.est-busca-linha{display:flex;gap:9px;align-items:stretch}
+.est-busca-linha .est-busca{flex:1;font-size:17px;padding:15px;border:2px solid var(--laranja);background:#fffdf6}
 .est-limpar{white-space:nowrap}
-.est-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.est-chip{flex:0 0 auto;border:2px solid var(--borda);background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:800;cursor:pointer;color:var(--preto)}
-.est-chip .n{background:#f3f4f6;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:12px}
+.est-chips{display:flex;gap:8px;overflow-x:auto;padding:13px 2px 7px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.est-chip{flex:0 0 auto;border:2px solid var(--borda);background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:850;cursor:pointer;color:var(--texto);transition:border-color .14s,background .14s}
+.est-chip:hover{border-color:#f0c978}
+.est-chip .n{background:#f3ead9;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:12px}
 .est-chip.ativo{border-color:var(--preto);background:var(--preto);color:#fff}
-.est-chip.ativo .n{background:var(--laranja);color:#111}
-.est-chip.alerta-chip{border-color:#fed7aa;background:#fff7ed;color:#92400e}
-.est-chip.alerta-chip.ativo{border-color:var(--laranja2);background:var(--laranja);color:#111}
-.est-chip.sem-chip{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+.est-chip.ativo .n{background:var(--laranja);color:#1c1206}
+.est-chip.alerta-chip{border-color:#f2d492;background:#fff7e6;color:#92400e}
+.est-chip.alerta-chip.ativo{border-color:var(--laranja2);background:var(--laranja);color:#1c1206}
+.est-chip.sem-chip{border-color:#f3c2c2;background:#fef3f3;color:#991b1b}
 .est-chip.sem-chip.ativo{border-color:var(--vermelho);background:var(--vermelho);color:#fff}
-.est-barra{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 12px}
-.est-contador{font-weight:800;color:#374151}
-.est-ordem{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#374151}
-.est-ordem select{width:auto;padding:10px;font-size:14px}
-.est-regra{color:var(--cinza);font-size:13px;margin:2px 0 0}
-.est-item{background:#fff;border:1px solid var(--borda);border-left:6px solid #d1d5db;border-radius:16px;padding:13px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.est-barra{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:9px 0 13px}
+.est-contador{font-weight:850;color:#4a3f30}
+.est-ordem{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:850;color:#4a3f30}
+.est-ordem select{width:auto;padding:10px 12px;font-size:14px}
+.est-regra{color:var(--cinza);font-size:13px;margin:2px 0 0;line-height:1.45}
+.est-item{background:#fff;border:1px solid var(--borda);border-left:6px solid #d8c9ae;border-radius:var(--raio);padding:14px;display:flex;gap:12px;align-items:center;box-shadow:var(--sombra)}
 .est-item.baixo{border-left-color:var(--laranja);background:#fffdf7}
 .est-item.sem{border-left-color:var(--vermelho);background:#fffafa}
-.est-item img{width:56px;height:56px;object-fit:cover;border-radius:12px}
+.est-item img{width:56px;height:56px;object-fit:cover;border-radius:13px;border:1px solid var(--borda)}
 .est-item .info{flex:1;min-width:0}
-.est-item .nome{font-weight:900;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
-.est-item .meta{color:var(--cinza);font-size:13px;margin-top:3px}
-.est-item .precos{font-size:13px;margin-top:4px;color:#374151}
-.est-item .precos b{color:var(--preto)}
-.est-qtd{text-align:center;min-width:74px;background:#f9fafb;border:1px solid var(--borda);border-radius:14px;padding:8px 6px}
-.est-qtd b{display:block;font-size:21px;line-height:1.05}
-.est-qtd small{color:var(--cinza);font-weight:800}
-.est-item.baixo .est-qtd{background:#fff7ed;border-color:#fed7aa;color:#92400e}
-.est-item.sem .est-qtd{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.est-item .nome{font-weight:900;font-size:16px;line-height:1.28;overflow-wrap:anywhere}
+.est-item .meta{color:var(--cinza);font-size:13px;margin-top:3px;line-height:1.4}
+.est-item .precos{font-size:13.5px;margin-top:4px;color:#4a3f30}
+.est-item .precos b{color:var(--texto)}
+.est-qtd{text-align:center;min-width:76px;background:#faf5ea;border:1px solid var(--borda);border-radius:15px;padding:9px 6px}
+.est-qtd b{display:block;font-size:22px;line-height:1.05}
+.est-qtd small{color:var(--cinza);font-weight:850}
+.est-item.baixo .est-qtd{background:#fff4dd;border-color:#f2d492;color:#92400e}
+.est-item.sem .est-qtd{background:var(--vermelho-bg);border-color:#f3c2c2;color:#991b1b}
 .est-acoes{display:flex;flex-direction:column;gap:7px}
-.est-selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.est-mais{margin:14px 0}
-@media(max-width:640px){.est-resumo{grid-template-columns:repeat(2,1fr)}.est-item{align-items:flex-start}.est-acoes{flex-direction:row}.est-item .info{flex-basis:calc(100% - 130px)}}
-@media(max-width:420px){.est-item{flex-wrap:wrap}.est-acoes{width:100%}.est-acoes .btn{flex:1}.est-qtd{min-width:66px}}
-@media(max-width:480px){.pag-grade{grid-template-columns:repeat(2,1fr)}.cart-item .controles{grid-template-columns:auto 64px auto 1fr auto}}
-@media(min-width:700px){.modal{align-items:center;border-radius:20px}.modal-fundo{align-items:center}}
+.est-selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.est-mais{margin:15px 0}
+/* ---------- Responsivo ---------- */
+@media(min-width:900px){
+  main{padding:26px 24px 10px}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .lista{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .modal{border-radius:24px;margin:22px}
+}
+@media(max-width:640px){
+  main{padding:15px 13px 6px}
+  header{padding:9px 13px}header img{width:48px;height:48px;border-radius:13px}header h1{font-size:18px}
+  .pagina-icone{width:46px;height:46px;font-size:23px;border-radius:14px}
+  .pagina-cabecalho h2{font-size:23px}.pagina-cabecalho p{font-size:13.5px}
+  .est-resumo{grid-template-columns:repeat(2,1fr)}
+  .est-item{align-items:flex-start}.est-acoes{flex-direction:row}.est-item .info{flex-basis:calc(100% - 132px)}
+  .item{flex-wrap:wrap}.item .info{flex-basis:calc(100% - 96px)}
+  .acoes .btn{flex:1 1 auto}
+}
+@media(max-width:480px){
+  .pag-grade{grid-template-columns:repeat(2,1fr)}
+  .cart-item .controles{grid-template-columns:auto 64px auto 1fr auto}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .card .val{font-size:19px}
+  .menu-mais{grid-template-columns:repeat(2,1fr)}
+  .linha2{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){
+  .est-item{flex-wrap:wrap}.est-acoes{width:100%}.est-acoes .btn{flex:1}.est-qtd{min-width:66px}
+  #sync-status{font-size:11px;padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -197,6 +295,7 @@ function statusBill(b){if(b.cancelled)return'cancelada';if(saldoContaBill(b)<=0.
 function seloBill(b){var st=statusBill(b);var cls=st==='paga'?'verde':(st==='vencida'?'vermelho':(st==='cancelada'?'cinza':''));return '<span class="selo '+cls+'">'+st+'</span>';}
 function opcoes(lista,valor,campo){return lista.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===valor?' selected':'')+'>'+esc(x[campo||'name'])+'</option>';}).join('');}
 function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
+function cabecalho(icone,titulo,sub){return '<div class="pagina-cabecalho"><div class="pagina-icone">'+icone+'</div><div><h2>'+titulo+'</h2><p>'+sub+'</p></div></div>';}
 function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
 var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
 function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
@@ -209,7 +308,7 @@ function render(){
   el.innerHTML=(telas[view]||telaInicio)();
 }
 function fecharModal(){document.getElementById('modal').innerHTML='';}
-function abrirModal(html){document.getElementById('modal').innerHTML='<div class="modal-fundo" onclick="if(event.target===this)fecharModal()"><div class="modal">'+html+'</div></div>';}
+function abrirModal(html){document.getElementById('modal').innerHTML='<div class="modal-fundo" onclick="if(event.target===this)fecharModal()"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="modal-fechar" aria-label="Fechar" onclick="fecharModal()">✕</button>'+html+'</div></div>';}
 function campo(rot,id,tipo,valor,extra){return '<label>'+rot+'</label><input id="'+id+'" type="'+(tipo||'text')+'" value="'+esc(valor==null?'':valor)+'" '+(extra||'')+'>';}
 function campoSel(rot,id,opcs){return '<label>'+rot+'</label><select id="'+id+'">'+opcs+'</select>';}
 function val(id){var e=document.getElementById(id);return e?e.value:'';}
@@ -227,14 +326,14 @@ function telaInicio(){
   var vencendo=S.bills.filter(function(b){return statusBill(b)!=='paga'&&!b.cancelled&&b.dueDate>=h&&b.dueDate<=addDias(h,7);});
   var baixo=S.products.filter(function(p){return Number(p.stock||0)<=Number(p.minStock||0);});
   var meta=Number(S.settings.metaMes||0),vMes=somaVendas(mes);
-  var html='<h2>Painel da loja</h2><div class="grid">'
-    +'<div class="card"><div class="rot">Vendas de hoje</div><div class="val">'+brl(somaVendas(h))+'</div></div>'
-    +'<div class="card"><div class="rot">Últimos 7 dias</div><div class="val">'+brl(somaVendas(semana))+'</div></div>'
-    +'<div class="card"><div class="rot">Vendas do mês</div><div class="val">'+brl(vMes)+'</div></div>'
-    +'<div class="card"><div class="rot">Saldo caixa e bancos</div><div class="val '+(saldoBancos<0?'neg':'pos')+'">'+brl(saldoBancos)+'</div></div>'
-    +'<div class="card"><div class="rot">Lucro bruto do mês</div><div class="val '+(lucro<0?'neg':'pos')+'">'+brl(lucro)+'</div></div>'
-    +'<div class="card"><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despesas)+'</div></div></div>';
-  if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card" style="margin-top:10px"><div class="rot">Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
+  var html=''+cabecalho('🏠','Painel da loja','Resumo do dia, do mês e dos alertas da loja')+'<div class="grid">'
+    +'<div class="card destaque"><span class="icone">🧾</span><div class="rot">Vendas de hoje</div><div class="val">'+brl(somaVendas(h))+'</div></div>'
+    +'<div class="card"><span class="icone">📈</span><div class="rot">Últimos 7 dias</div><div class="val">'+brl(somaVendas(semana))+'</div></div>'
+    +'<div class="card"><span class="icone">🗓️</span><div class="rot">Vendas do mês</div><div class="val">'+brl(vMes)+'</div></div>'
+    +'<div class="card"><span class="icone">🏦</span><div class="rot">Saldo caixa e bancos</div><div class="val '+(saldoBancos<0?'neg':'pos')+'">'+brl(saldoBancos)+'</div></div>'
+    +'<div class="card"><span class="icone">💰</span><div class="rot">Lucro bruto do mês</div><div class="val '+(lucro<0?'neg':'pos')+'">'+brl(lucro)+'</div></div>'
+    +'<div class="card"><span class="icone">🧾</span><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despesas)+'</div></div></div>';
+  if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card meta-card"><div class="rot">🎯 Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
   html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button></div>';
   if(vencidas.length)html+='<div class="alerta">⚠️ <b>'+vencidas.length+' conta(s) vencida(s)</b> somando '+brl(vencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'contas\');return false">Ver contas</a></div>';
   if(vencendo.length)html+='<div class="alerta">📅 '+vencendo.length+' conta(s) vencendo nos próximos 7 dias.</div>';
@@ -244,8 +343,8 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos'],['clientes','👥','Clientes e fiado'],['fornecedores','🚚','Fornecedores'],['compras','🛒','Compras'],['caixa','💵','Caixa do dia'],['bancos','🏦','Bancos e cartões'],['relatorios','📊','Relatórios'],['metas','🎯','Metas'],['config','⚙️','Configurações']];
-  return '<h2>Mais opções</h2><div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'</button>';}).join('')+'</div>';
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['fornecedores','🚚','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Relatórios','Números e exportações'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
 var itensTemp=[];
@@ -288,7 +387,7 @@ function itemVenda(v){
 function telaVendas(){
   var lista=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
   if(filtro)lista=lista.filter(function(v){var c=cliente(v.customerId);return JSON.stringify(v).toLowerCase().indexOf(filtro.toLowerCase())>=0||(c&&c.name.toLowerCase().indexOf(filtro.toLowerCase())>=0);});
-  return '<h2>Vendas</h2><input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+  return ''+cabecalho('🧾','Vendas','Registre vendas e acompanhe o histórico da loja')+'<input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
     +'<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button></div>'
     +(lista.length?'<div class="lista">'+lista.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda registrada ainda.'));
 }
@@ -497,7 +596,7 @@ function cancelarVenda(id,status){
 /* ---------- Orçamentos ---------- */
 function telaOrcamentos(){
   var lista=S.quotes.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
-  return '<h2>Orçamentos</h2><div class="acoes"><button class="btn" onclick="formOrcamento()">＋ Novo orçamento</button></div>'
+  return ''+cabecalho('📋','Orçamentos','Monte orçamentos e transforme em venda quando aprovar')+'<div class="acoes"><button class="btn" onclick="formOrcamento()">＋ Novo orçamento</button></div>'
     +(lista.length?'<div class="lista">'+lista.map(function(q){var c=cliente(q.customerId);var tot=totalItens(q.items)-Number(q.discount||0)+Number(q.freight||0);
       return '<div class="item"><div class="info"><b>'+brl(tot)+(c?' · '+esc(c.name):'')+'</b><small>'+fmtData(q.date)+(q.validUntil?' · válido até '+fmtData(q.validUntil):'')+'<br>'+q.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div><span class="selo '+(q.status==='vendido'?'verde':'')+'">'+esc(q.status)+'</span>'
       +'<button class="btn sec peq" onclick="whatsOrcamento(\''+q.id+'\')">WhatsApp</button>'
@@ -583,7 +682,7 @@ function telaEstoque(){
   });
   var mostrando=lista.slice(0,estLimite);
   var temFiltro=!!(estBusca||estCategoria||estAlerta);
-  var html='<h2>Estoque de materiais</h2>'
+  var html=''+cabecalho('📦','Estoque de materiais','Materiais, quantidades e alertas de reposição')+''
     +'<div class="est-resumo">'
     +'<div class="est-card"><div class="rot">Produtos</div><div class="val">'+todos.length+'</div><small>cadastrados</small></div>'
     +'<div class="est-card"><div class="rot">Valor em estoque</div><div class="val">'+brl(valorCusto)+'</div><small>pelo custo</small></div>'
@@ -823,7 +922,7 @@ function confirmarImportacao(){
 function dividaCliente(id){return S.bills.filter(function(b){return b.type==='receber'&&b.customerId===id&&!b.cancelled;}).reduce(function(s,b){return s+saldoContaBill(b);},0);}
 function telaClientes(){
   var totalFiado=S.customers.reduce(function(s,c){return s+dividaCliente(c.id);},0);
-  return '<h2>Clientes e fiado</h2><p>Total a receber de clientes: <b>'+brl(totalFiado)+'</b></p>'
+  return ''+cabecalho('👥','Clientes e fiado','Cadastro, dívidas e histórico de compras')+'<div class="resumo-linha"><span>💳 Total a receber de clientes</span><b>'+brl(totalFiado)+'</b></div>'
     +'<div class="acoes"><button class="btn" onclick="formCliente()">＋ Novo cliente</button></div>'
     +(S.customers.length?'<div class="lista">'+S.customers.map(function(c){var d=dividaCliente(c.id);
       return '<div class="item"><div class="info"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'')+(c.obra?' · '+esc(c.obra):'')+'</small></div>'
@@ -869,7 +968,7 @@ function cobrarCliente(id){
 }
 /* ---------- Fornecedores ---------- */
 function telaFornecedores(){
-  return '<h2>Fornecedores</h2><div class="acoes"><button class="btn" onclick="formFornecedor()">＋ Novo fornecedor</button><button class="btn sec" onclick="ir(\'compras\')">Ver compras</button></div>'
+  return ''+cabecalho('🚚','Fornecedores','Quem fornece mercadoria para a loja')+'<div class="acoes"><button class="btn" onclick="formFornecedor()">＋ Novo fornecedor</button><button class="btn sec" onclick="ir(\'compras\')">Ver compras</button></div>'
     +(S.suppliers.length?'<div class="lista">'+S.suppliers.map(function(f){
       var aberto=S.bills.filter(function(b){return b.type==='pagar'&&b.supplierId===f.id&&!b.cancelled;}).reduce(function(s,b){return s+saldoContaBill(b);},0);
       return '<div class="item"><div class="info"><b>'+esc(f.name)+'</b><small>'+esc(f.phone||'')+(f.notes?' · '+esc(f.notes):'')+'</small></div>'
@@ -894,7 +993,7 @@ function salvarFornecedor(){
 /* ---------- Compras ---------- */
 function telaCompras(){
   var lista=S.purchases.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
-  return '<h2>Compras de mercadoria</h2><div class="acoes"><button class="btn" onclick="formCompra()">＋ Nova compra</button></div>'
+  return ''+cabecalho('🛒','Compras de mercadoria','Entradas de material e custos de compra')+'<div class="acoes"><button class="btn" onclick="formCompra()">＋ Nova compra</button></div>'
     +(lista.length?'<div class="lista">'+lista.map(function(cp){var f=fornecedor(cp.supplierId);
       return '<div class="item"><div class="info"><b>'+brl(totalItens(cp.items))+(f?' · '+esc(f.name):'')+'</b><small>'+fmtData(cp.date)+' · '+(cp.payment==='prazo'?'a prazo ('+cp.installments+'x)':'à vista')+'<br>'+cp.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div></div>';}).join('')+'</div>'
       :vazio('Nenhuma compra registrada. A compra entra no estoque automaticamente.'));
@@ -934,8 +1033,8 @@ function telaContas(){
   }
   var totPagar=abertas.filter(function(b){return b.type==='pagar';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
   var totReceber=abertas.filter(function(b){return b.type==='receber';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
-  return '<h2>Contas</h2><div class="grid"><div class="card"><div class="rot">A pagar</div><div class="val neg">'+brl(totPagar)+'</div></div>'
-    +'<div class="card"><div class="rot">A receber</div><div class="val pos">'+brl(totReceber)+'</div></div></div>'
+  return ''+cabecalho('📅','Contas','A pagar e a receber, sem perder nenhum vencimento')+'<div class="grid"><div class="card"><div class="rot">📤 A pagar</div><div class="val neg">'+brl(totPagar)+'</div></div>'
+    +'<div class="card"><div class="rot">📥 A receber</div><div class="val pos">'+brl(totReceber)+'</div></div></div>'
     +'<div class="acoes"><button class="btn" onclick="formConta(\'pagar\')">＋ Conta a pagar</button><button class="btn sec" onclick="formConta(\'receber\')">＋ Conta a receber</button></div>'
     +'<h3>Em aberto</h3>'+(abertas.length?'<div class="lista">'+abertas.map(linha).join('')+'</div>':vazio('Nenhuma conta em aberto. 🎉'))
     +(pagas.length?'<h3>Quitadas recentes</h3><div class="lista">'+pagas.map(linha).join('')+'</div>':'');
@@ -989,7 +1088,7 @@ function esperadoCaixa(sessao){
 function telaCaixa(){
   var s=sessaoHoje();
   var historico=S.cashSessions.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,10);
-  var html='<h2>Caixa do dia</h2>';
+  var html=''+cabecalho('💵','Caixa do dia','Abertura, sangrias, reforços e fechamento')+'';
   if(!s){
     html+='<div class="card"><p>O caixa de hoje ainda não foi aberto.</p>'+campo('Valor de abertura (troco inicial)','cx-abertura','number',0,'step="any" min="0"')
       +'<button class="btn bloco" onclick="abrirCaixa()">Abrir caixa</button></div>';
@@ -999,7 +1098,7 @@ function telaCaixa(){
       +'<div class="card"><div class="rot">Vendas em dinheiro hoje</div><div class="val pos">'+brl(e.vendasDinheiro)+'</div></div>'
       +'<div class="card"><div class="rot">Sangrias</div><div class="val neg">'+brl(e.sangria)+'</div></div>'
       +'<div class="card"><div class="rot">Reforços</div><div class="val pos">'+brl(e.reforco)+'</div></div>'
-      +'<div class="card"><div class="rot">Deve ter no caixa</div><div class="val">'+brl(e.esperado)+'</div></div></div>';
+      +'<div class="card"><div class="rot">💵 Deve ter no caixa</div><div class="val">'+brl(e.esperado)+'</div></div></div>';
     if(s.status==='aberto'){
       html+='<div class="acoes"><button class="btn sec" onclick="formMovCaixa(\'sangria\')">Sangria (retirar)</button><button class="btn sec" onclick="formMovCaixa(\'reforco\')">Reforço (colocar)</button></div>'
         +'<div class="card">'+campo('Valor contado no fechamento','cx-contado','number','','step="any" min="0"')
@@ -1034,7 +1133,7 @@ function fecharCaixa(){
 }
 /* ---------- Bancos e cartões ---------- */
 function telaBancos(){
-  var html='<h2>Bancos e cartões da loja</h2><h3>Contas</h3>'
+  var html=''+cabecalho('🏦','Bancos e cartões','Saldos das contas e faturas dos cartões da loja')+'<h3>Contas</h3>'
     +'<div class="acoes"><button class="btn" onclick="formContaBanco()">＋ Nova conta</button></div>';
   html+=S.accounts.length?'<div class="lista">'+S.accounts.map(function(a){
     return '<div class="item"><div class="info"><b>'+esc(a.name)+'</b><small>'+esc(a.type)+'</small></div>'
@@ -1118,12 +1217,12 @@ function telaRelatorios(){
   var fluxo=S.bills.filter(function(b){return !b.cancelled&&saldoContaBill(b)>0&&b.dueDate<=addDias(h,30);});
   var entra=fluxo.filter(function(b){return b.type==='receber';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
   var sai=fluxo.filter(function(b){return b.type==='pagar';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
-  return '<h2>Relatórios</h2><div class="grid">'
-    +'<div class="card"><div class="rot">Receita do mês</div><div class="val pos">'+brl(receita)+'</div></div>'
-    +'<div class="card"><div class="rot">Custo da mercadoria</div><div class="val">'+brl(custo)+'</div></div>'
+  return ''+cabecalho('📊','Relatórios','Os números da loja para decidir com segurança')+'<div class="grid">'
+    +'<div class="card"><div class="rot">📈 Receita do mês</div><div class="val pos">'+brl(receita)+'</div></div>'
+    +'<div class="card"><div class="rot">📦 Custo da mercadoria</div><div class="val">'+brl(custo)+'</div></div>'
     +'<div class="card"><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despMes)+'</div></div>'
-    +'<div class="card"><div class="rot">Resultado do mês</div><div class="val '+(receita-custo-despMes<0?'neg':'pos')+'">'+brl(receita-custo-despMes)+'</div></div></div>'
-    +'<div class="card" style="margin-top:10px"><div class="rot">Vendas (laranja) x despesas (preto) — 6 meses</div><div class="grafico">'
+    +'<div class="card"><div class="rot">💰 Resultado do mês</div><div class="val '+(receita-custo-despMes<0?'neg':'pos')+'">'+brl(receita-custo-despMes)+'</div></div></div>'
+    +'<div class="card meta-card"><div class="rot">📊 Vendas (laranja) x despesas (preto) — 6 meses</div><div class="grafico">'
     +meses.map(function(m){return '<div class="col"><div class="par"><div class="b1" style="height:'+Math.round(m.v/maximo*115)+'px"></div><div class="b2" style="height:'+Math.round(m.d/maximo*115)+'px"></div></div>'+m.rot+'</div>';}).join('')
     +'</div></div>'
     +'<h3>Despesas do mês por categoria</h3>'+(Object.keys(porCat).length?'<div class="lista">'+Object.keys(porCat).sort(function(a,b){return porCat[b]-porCat[a];}).map(function(c){return '<div class="item"><div class="info"><b>'+esc(c)+'</b></div><b>'+brl(porCat[c])+'</b></div>';}).join('')+'</div>':vazio('Nenhuma despesa paga neste mês.'))
@@ -1134,7 +1233,7 @@ function telaRelatorios(){
 }
 /* ---------- Metas ---------- */
 function telaMetas(){
-  return '<h2>Metas da loja</h2>'
+  return ''+cabecalho('🎯','Metas da loja','Objetivos da loja e quanto já foi guardado')+''
     +'<div class="card">'+campo('Meta de vendas do mês (R$)','mt-mes','number',S.settings.metaMes||'','step="any" min="0"')
     +'<button class="btn bloco" onclick="S.settings.metaMes=num(val(\'mt-mes\'));salvar();render()">Salvar meta do mês</button></div>'
     +'<div class="acoes"><button class="btn" onclick="formMeta()">＋ Nova meta</button></div>'
@@ -1163,7 +1262,7 @@ function guardarMeta(id){
 var logoTemp='';
 function telaConfig(){
   logoTemp=S.settings.logo||'logo.png';
-  return '<h2>Configurações</h2>'+htmlSyncConfig()+'<div class="card">'
+  return ''+cabecalho('⚙️','Configurações','Loja, sincronização, backup e segurança')+''+htmlSyncConfig()+'<div class="card">'
     +campo('Nome da loja','cfg-nome','text',S.settings.storeName)
     +'<label>Logo da loja</label><img src="'+esc(S.settings.logo||'logo.png')+'" style="width:110px;height:110px;object-fit:cover;border-radius:16px;background:#fff">'
     +'<input type="file" accept="image/*" onchange="lerFoto(this,function(d){logoTemp=d;alert(\'Logo escolhida. Toque em Salvar configurações.\');})">'
