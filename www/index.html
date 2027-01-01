@@ -127,6 +127,7 @@ input,select,textarea{width:100%;padding:13px 14px;border:2px solid #9aa0a8;bord
 input:hover,select:hover,textarea:hover{border-color:var(--carvao)}
 input:focus,select:focus,textarea:focus{border-color:var(--laranja);box-shadow:3px 3px 0 rgba(242,109,13,.4);outline:none}
 input[type=checkbox]{width:auto;accent-color:var(--laranja)}
+.campo-ajuda{display:block;color:var(--cinza);font-size:13px;font-weight:650;margin-top:5px;line-height:1.4}
 input[type=file]{padding:11px 12px;background:#f7f5ef;font-size:14.5px}
 textarea{min-height:74px;resize:vertical}
 .linha2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
@@ -543,7 +544,30 @@ function salvar(){salvarLocal();if(!aplicandoRemoto){geracaoLocal++;marcarPenden
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function brl(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
-function num(v){var n=parseFloat(String(v==null?'':v).replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n;}
+/* Aceita valor em pt-BR (1.500,00 / 1500,50) e com ponto decimal
+   (1500.50) sem multiplicar por 100. Ponto sozinho em grupos de 3
+   (1.500) é milhar. */
+function num(v){
+  if(typeof v==='number')return isNaN(v)?0:v;
+  var t=String(v==null?'':v).trim().replace(/R\$/gi,'').replace(/\s+/g,'');
+  if(!t)return 0;
+  var neg=/^-/.test(t);t=t.replace(/^[+-]/,'');
+  var temVirgula=t.indexOf(',')>=0,temPonto=t.indexOf('.')>=0;
+  if(temVirgula&&temPonto){
+    if(t.lastIndexOf(',')>t.lastIndexOf('.'))t=t.replace(/\./g,'').replace(',','.');
+    else t=t.replace(/,/g,'');
+  }else if(temVirgula){
+    t=t.replace(/,/g,'.');
+    var partes=t.split('.');
+    if(partes.length>2)t=partes.slice(0,-1).join('')+'.'+partes[partes.length-1];
+  }else if(temPonto){
+    if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+    else{var pp=t.split('.');if(pp.length>2)t=pp.slice(0,-1).join('')+'.'+pp[pp.length-1];}
+  }
+  var n=parseFloat(t);
+  return isNaN(n)?0:(neg?-n:n);
+}
+function fmtValorInput(v){return Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fmtData(iso){if(!iso)return'';var p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso;}
 function addDias(iso,dias){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+dias);return d.toISOString().slice(0,10);}
@@ -597,6 +621,13 @@ function fecharModal(){pararCameraScanner();document.getElementById('modal').inn
 function abrirModal(html){document.getElementById('modal').innerHTML='<div class="modal-fundo" onclick="if(event.target===this)fecharModal()"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="modal-fechar" aria-label="Fechar" onclick="fecharModal()">✕</button>'+html+'</div></div>';}
 function campo(rot,id,tipo,valor,extra){return '<label>'+rot+'</label><input id="'+id+'" type="'+(tipo||'text')+'" value="'+esc(valor==null?'':valor)+'" '+(extra||'')+'>';}
 function campoSel(rot,id,opcs){return '<label>'+rot+'</label><select id="'+id+'">'+opcs+'</select>';}
+/* Campo de dinheiro: texto com teclado decimal (type=number rejeita a
+   vírgula em vários aparelhos e zerava o valor), placeholder e ajuda
+   em pt-BR; ao sair do campo, formata como 1.500,00. */
+function campoValor(rot,id,valor,ajuda){
+  return '<label>'+rot+'</label><input id="'+id+'" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="'+esc(valor==null?'':valor)+'" onblur="if(this.value.trim())this.value=fmtValorInput(num(this.value))">'
+    +'<small class="campo-ajuda">'+(ajuda||'Digite o valor em reais, ex.: 1.500,00')+'</small>';
+}
 function val(id){var e=document.getElementById(id);return e?e.value:'';}
 function confirmar(msg,fn){if(confirm(msg))fn();}
 
@@ -2355,7 +2386,7 @@ function telaCaixa(){
   var historico=S.cashSessions.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,10);
   var html=''+cabecalho('💵','Caixa do dia','Abertura, sangrias, reforços e fechamento')+'';
   if(!s){
-    html+='<div class="card"><p>O caixa de hoje ainda não foi aberto.</p>'+campo('Valor de abertura (troco inicial)','cx-abertura','number',0,'step="any" min="0"')
+    html+='<div class="card"><p>O caixa de hoje ainda não foi aberto.</p>'+campoValor('Valor de abertura (troco inicial) (R$)','cx-abertura','','Quanto tem na gaveta ao abrir, ex.: 200,00')
       +'<button class="btn bloco" onclick="abrirCaixa()">Abrir caixa</button></div>';
   }else{
     var e=esperadoCaixa(s);
@@ -2367,13 +2398,14 @@ function telaCaixa(){
       +'<div class="card"><div class="rot">💵 Deve ter no caixa</div><div class="val">'+brl(e.esperado)+'</div></div></div>';
     if(s.status==='aberto'){
       html+='<div class="acoes"><button class="btn" onclick="formSaida()">💸 Nova saída</button><button class="btn sec" onclick="formMovCaixa(\'sangria\')">Sangria (retirar)</button><button class="btn sec" onclick="formMovCaixa(\'reforco\')">Reforço (colocar)</button></div>'
-        +'<div class="card">'+campo('Valor contado no fechamento','cx-contado','number','','step="any" min="0"')
+        +'<div class="card">'+campoValor('Valor contado no fechamento (R$)','cx-contado','','Conte o dinheiro da gaveta e digite aqui, ex.: 850,50')
         +'<button class="btn bloco" onclick="fecharCaixa()">Fechar caixa</button></div>';
     }else{
       html+='<div class="alerta">Caixa fechado. Contado: <b>'+brl(s.counted)+'</b> · Esperado: <b>'+brl(e.esperado)+'</b> · Diferença: <b>'+brl(Number(s.counted||0)-e.esperado)+'</b></div>';
     }
+    html+='<div class="acoes"><button class="btn perigo" onclick="apagarCaixa(\''+s.id+'\')">🗑️ Apagar caixa de hoje</button></div>';
   }
-  if(historico.length)html+='<h3>Histórico</h3><div class="lista">'+historico.map(function(x){return '<div class="item"><div class="info"><b>'+fmtData(x.date)+'</b><small>Abertura '+brl(x.opening)+(x.status==='fechado'?' · contado '+brl(x.counted):' · aberto')+'</small></div></div>';}).join('')+'</div>';
+  if(historico.length)html+='<h3>Histórico</h3><div class="lista">'+historico.map(function(x){return '<div class="item"><div class="info"><b>'+fmtData(x.date)+'</b><small>Abertura '+brl(x.opening)+(x.status==='fechado'?' · contado '+brl(x.counted):' · aberto')+'</small></div><button class="btn perigo peq" onclick="apagarCaixa(\''+x.id+'\')">🗑️ Apagar</button></div>';}).join('')+'</div>';
   return html;
 }
 function abrirCaixa(){
@@ -2382,7 +2414,7 @@ function abrirCaixa(){
 }
 function formMovCaixa(tipo){
   abrirModal('<h3>'+(tipo==='sangria'?'Sangria — retirar do caixa':'Reforço — colocar no caixa')+'</h3>'
-    +campo('Valor (R$)','mv-valor','number','','step="any" min="0"')+campo('Motivo','mv-motivo')
+    +campoValor('Valor (R$)','mv-valor')+campo('Motivo','mv-motivo')
     +'<div class="acoes"><button class="btn bloco" onclick="salvarMovCaixa(\''+tipo+'\')">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
 }
 function salvarMovCaixa(tipo){
@@ -2393,9 +2425,18 @@ function salvarMovCaixa(tipo){
 }
 function fecharCaixa(){
   var s=sessaoHoje();if(!s)return;
+  if(!val('cx-contado').trim()){alert('Digite o valor contado no fechamento (pode ser 0,00).');return;}
   var contado=num(val('cx-contado')),e=esperadoCaixa(s);
   if(!confirm('Fechar o caixa?\nEsperado: '+brl(e.esperado)+'\nContado: '+brl(contado)+'\nDiferença: '+brl(contado-e.esperado)))return;
   s.status='fechado';s.counted=contado;salvar();render();
+}
+function apagarCaixa(id){
+  var s=S.cashSessions.filter(function(x){return x.id===id;})[0];if(!s)return;
+  var moves=S.cashMoves.filter(function(m){return m.sessionId===id;}).length;
+  if(!confirm('Apagar o caixa de '+fmtData(s.date)+'?\n\nApaga só o registro desse caixa: abertura, fechamento'+(moves?' e '+moves+' sangria(s)/reforço(s)':'')+'.\nNÃO apaga vendas, saídas, contas nem muda o saldo do caixa/bancos.'))return;
+  S.cashSessions=S.cashSessions.filter(function(x){return x.id!==id;});
+  S.cashMoves=S.cashMoves.filter(function(m){return m.sessionId!==id;});
+  salvar();render();
 }
 /* ---------- Bancos e cartões ---------- */
 function telaBancos(){
@@ -2419,7 +2460,7 @@ function telaBancos(){
 function formContaBanco(){
   abrirModal('<h3>Nova conta</h3>'+campo('Nome (ex.: Nubank, Itaú, Maquininha)','ab-nome')
     +campoSel('Tipo','ab-tipo','<option value="banco">Banco</option><option value="caixa">Caixa</option><option value="maquininha">Maquininha</option><option value="outro">Outro</option>')
-    +campo('Saldo inicial (R$)','ab-saldo','number',0,'step="any"')
+    +campoValor('Saldo inicial — quanto já tem nessa conta (R$)','ab-saldo','','É o valor que já está no banco hoje, ex.: 1.500,00. Se estiver zerada, deixe vazio.')
     +'<div class="acoes"><button class="btn bloco" onclick="salvarContaBanco()">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
 }
 function salvarContaBanco(){
@@ -2430,13 +2471,19 @@ function salvarContaBanco(){
 function ajusteSaldo(id){
   var a=conta(id);if(!a)return;
   abrirModal('<h3>Ajustar saldo — '+esc(a.name)+'</h3><p>Saldo atual: <b>'+brl(a.balance)+'</b></p>'
-    +campo('Novo saldo (R$)','as-saldo','number',Number(a.balance||0).toFixed(2),'step="any"')
-    +'<div class="acoes"><button class="btn bloco" onclick="conta(\''+id+'\').balance=num(val(\'as-saldo\'));salvar();fecharModal();render()">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+    +campoValor('Novo saldo (R$)','as-saldo',fmtValorInput(a.balance),'Digite o saldo certo da conta, ex.: 1.500,00')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarAjusteSaldo(\''+id+'\')">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarAjusteSaldo(id){
+  var a=conta(id);if(!a)return;
+  if(!val('as-saldo').trim()){alert('Digite o novo saldo (pode ser 0,00).');return;}
+  a.balance=num(val('as-saldo'));
+  salvar();fecharModal();render();
 }
 function formCartao(id){
   var c=id?S.cards.filter(function(x){return x.id===id;})[0]:{name:'',limit:'',closingDay:'',dueDay:''};
   abrirModal('<h3>'+(id?'Editar cartão':'Novo cartão da loja')+'</h3>'
-    +campo('Nome do cartão','cd-nome','text',c.name)+campo('Limite (R$)','cd-limite','number',c.limit,'step="any" min="0"')
+    +campo('Nome do cartão','cd-nome','text',c.name)+campoValor('Limite (R$)','cd-limite',c.limit===''||c.limit==null?'':fmtValorInput(c.limit))
     +'<div class="linha2"><div>'+campo('Dia de fechamento','cd-fecha','number',c.closingDay,'min="1" max="31"')+'</div>'
     +'<div>'+campo('Dia de vencimento','cd-vence','number',c.dueDay,'min="1" max="31"')+'</div></div>'
     +'<input type="hidden" id="cd-id" value="'+(id||'')+'">'
