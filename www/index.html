@@ -1245,7 +1245,7 @@ function telaEstoque(){
     +'<button type="button" class="est-chip sem-chip'+(estAlerta==='sem'?' ativo':'')+'" onclick="estFiltroAlerta(\'sem\')">🔴 Sem estoque<span class="n">'+nSem+'</span></button>'
     +'</div>'
     +'<p class="est-regra">Alerta: <b>sem estoque</b> = 0 ou menos · <b>baixo</b> = até o estoque mínimo do produto, ou até 5 quando não há mínimo definido.</p>'
-    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="ir(\'catalogo\')">📲 Catálogo de preços</button><button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado</button><button class="btn sec" onclick="ir(\'abc\')">🏆 Curva ABC</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
+    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="ir(\'catalogo\')">📲 Catálogo de preços</button><button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado</button><button class="btn sec" onclick="ir(\'abc\')">🏆 Curva ABC</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button>'+(todos.length?'<button class="btn perigo" onclick="confirmarApagarTodosProdutos()">🗑️ Apagar todos os produtos</button>':'')+'<input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
     +'<div class="est-barra"><span class="est-contador">'+lista.length+' de '+todos.length+' produtos'+(mostrando.length<lista.length?' · mostrando '+mostrando.length:'')+'</span>'
     +'<label class="est-ordem" style="margin:0">Ordenar <select onchange="estOrdemMudou(this.value)">'
     +'<option value="nome"'+(estOrdem==='nome'?' selected':'')+'>Nome A–Z</option>'
@@ -1429,16 +1429,32 @@ function importarPlanilha(input){
     function processar(linhas){
       var produtos=linhas?linhasParaProdutos(linhas):null;
       if(!produtos||!produtos.length){alert('Não achei produtos nessa planilha. Confira se ela tem colunas de nome, preço e estoque — ou me mande o arquivo que eu preparo.');return;}
-      importacaoPendente=produtos;
+      /* Duplicado dentro da própria planilha (mesmo nome): fica só a
+         ÚLTIMA linha, pra não duplicar produto. */
+      var porChave={},ordem=[];
+      produtos.forEach(function(p){
+        var k=normalizarTxt(p.name);
+        if(!porChave[k])ordem.push(k);
+        porChave[k]=p;
+      });
+      var unicos=ordem.map(function(k){return porChave[k];});
+      var duplicados=produtos.length-unicos.length;
+      importacaoPendente=unicos;
       var existentes={};S.products.forEach(function(p){existentes[normalizarTxt(p.name)]=1;});
-      var novos=produtos.filter(function(p){return !existentes[normalizarTxt(p.name)];}).length;
-      var amostra=produtos.slice(0,5).map(function(p){return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+esc(p.category)+' · Venda '+brl(p.price)+' · Estoque '+p.stock+' '+esc(p.unit)+'</small></div></div>';}).join('');
-      abrirModal('<h3>Importar '+produtos.length+' produtos</h3>'
-        +'<p>'+novos+' novos e '+(produtos.length-novos)+' já existentes (esses só atualizam preço e estoque, sem duplicar).</p>'
+      var novos=unicos.filter(function(p){return !existentes[normalizarTxt(p.name)];}).length;
+      var semPreco=unicos.filter(function(p){return !(p.price>0);}).length;
+      var semEstoque=unicos.filter(function(p){return !(p.stock>0);}).length;
+      var amostra=unicos.slice(0,5).map(function(p){return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+esc(p.category)+' · Venda '+brl(p.price)+' · Estoque '+p.stock+' '+esc(p.unit)+'</small></div></div>';}).join('');
+      abrirModal('<h3>Importar '+unicos.length+' produtos</h3>'
+        +'<p><b>'+unicos.length+'</b> produtos na planilha · <b>'+semPreco+'</b> sem preço · <b>'+semEstoque+'</b> sem estoque.</p>'
+        +(duplicados?'<p>⚠️ '+duplicados+' linha(s) repetida(s) na planilha (mesmo nome): fica só a <b>última</b> de cada produto, sem duplicar.</p>':'')
+        +'<p>Hoje o estoque tem <b>'+S.products.length+'</b> produto(s). Como você quer importar?</p>'
         +'<div class="lista">'+amostra+'</div>'
-        +(produtos.length>5?'<p><small>…e mais '+(produtos.length-5)+' produtos.</small></p>':'')
-        +'<div class="acoes"><button class="btn bloco" onclick="confirmarImportacao()">Importar agora</button>'
-        +'<button class="btn sec bloco" onclick="importacaoPendente=null;fecharModal()">Cancelar</button></div>');
+        +(unicos.length>5?'<p><small>…e mais '+(unicos.length-5)+' produtos.</small></p>':'')
+        +'<div class="acoes"><button class="btn bloco" onclick="confirmarImportacao(\'adicionar\')">➕ Adicionar / atualizar ('+novos+' novos, '+(unicos.length-novos)+' atualizados)</button>'
+        +'<button class="btn perigo bloco" onclick="confirmarSubstituirImportacao()">🔄 Substituir tudo pela planilha</button>'
+        +'<button class="btn sec bloco" onclick="importacaoPendente=null;fecharModal()">Cancelar</button></div>'
+        +'<p><small><b>Adicionar/atualizar</b> mantém os produtos atuais. <b>Substituir tudo</b> apaga todos os produtos atuais e deixa só os da planilha.</small></p>');
     }
     if(ehExcel){
       carregarSheetJS(function(ok){
@@ -1453,8 +1469,38 @@ function importarPlanilha(input){
   };
   if(ehExcel)r.readAsArrayBuffer(f);else r.readAsText(f);
 }
-function confirmarImportacao(){
+function confirmarSubstituirImportacao(){
   if(!importacaoPendente)return;
+  abrirModal('<h3>🔄 Substituir todo o estoque?</h3>'
+    +'<p>Isso vai <b>apagar os '+S.products.length+' produto(s) atuais</b> e importar só os <b>'+importacaoPendente.length+' produto(s) da planilha</b>.</p>'
+    +'<p>✅ <b>Não apaga</b> vendas, contas nem histórico — venda antiga guarda nome, preço e custo do item.</p>'
+    +'<p>🏷️ As categorias da planilha entram e as categorias que você criou continuam na lista.</p>'
+    +'<p>💾 <b>Recomendo exportar um backup antes</b>, pra poder voltar atrás se precisar.</p>'
+    +'<div class="acoes"><button class="btn sec bloco" onclick="exportarBackup()">💾 Exportar backup antes</button>'
+    +'<button class="btn perigo bloco" onclick="confirmarImportacao(\'substituir\')">🗑️ Apagar '+S.products.length+' e importar '+importacaoPendente.length+'</button>'
+    +'<button class="btn sec bloco" onclick="importacaoPendente=null;fecharModal()">Cancelar, não apagar nada</button></div>');
+}
+function confirmarApagarTodosProdutos(){
+  if(!S.products.length){alert('O estoque já está vazio.');return;}
+  abrirModal('<h3>🗑️ Apagar todos os produtos?</h3>'
+    +'<p>Isso apaga os <b>'+S.products.length+' produto(s)</b> do estoque.</p>'
+    +'<p>✅ <b>Não apaga</b> vendas, contas nem histórico — venda antiga guarda nome, preço e custo do item. As categorias que você criou continuam na lista.</p>'
+    +'<p>💾 <b>Recomendo exportar um backup antes.</b> Depois você pode importar sua planilha em <b>Estoque → Importar planilha</b>.</p>'
+    +'<div class="acoes"><button class="btn sec bloco" onclick="exportarBackup()">💾 Exportar backup antes</button>'
+    +'<button class="btn perigo bloco" onclick="apagarTodosProdutos()">🗑️ Apagar os '+S.products.length+' produtos</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function apagarTodosProdutos(){
+  var n=S.products.length;
+  S.products=[];
+  salvar();fecharModal();ir('estoque');
+  alert('Pronto! '+n+' produto(s) apagados. Agora importe sua planilha em Estoque → Importar planilha.');
+}
+function confirmarImportacao(modo){
+  if(!importacaoPendente)return;
+  var substituir=(modo==='substituir');
+  var apagados=substituir?S.products.length:0;
+  if(substituir)S.products=[];
   var porNome={};S.products.forEach(function(p){porNome[normalizarTxt(p.name)]=p;});
   var novos=0,atualizados=0;
   importacaoPendente.forEach(function(np){
@@ -1462,9 +1508,20 @@ function confirmarImportacao(){
     if(ex){ex.price=np.price;ex.stock=np.stock;if(np.cost)ex.cost=np.cost;if(np.sku)ex.sku=np.sku;atualizados++;}
     else{var p={id:uid(),name:np.name,category:np.category,unit:np.unit,cost:np.cost,price:np.price,stock:np.stock,minStock:0,photo:'',sku:np.sku};S.products.push(p);porNome[normalizarTxt(p.name)]=p;novos++;}
   });
+  /* Categorias da planilha entram na lista (sem duplicar); as criadas
+     pelo usuário permanecem. */
+  if(!Array.isArray(S.productCategories))S.productCategories=[];
+  var catVistas={};
+  S.productCategories.forEach(function(c){catVistas[chaveCategoria(c)]=1;});
+  importacaoPendente.forEach(function(np){
+    var cat=String(np.category||'').trim();
+    if(cat&&!catVistas[chaveCategoria(cat)]){catVistas[chaveCategoria(cat)]=1;S.productCategories.push(cat);}
+  });
   importacaoPendente=null;
   salvar();fecharModal();ir('estoque');
-  alert('Pronto! '+novos+' produtos novos e '+atualizados+' atualizados.');
+  alert(substituir
+    ?'Pronto! Estoque substituído: '+apagados+' produto(s) antigos apagados e '+novos+' importados da planilha.'
+    :'Pronto! '+novos+' produtos novos e '+atualizados+' atualizados.');
 }
 
 /* ---------- Clientes / fiado ---------- */
