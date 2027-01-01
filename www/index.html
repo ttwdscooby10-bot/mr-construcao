@@ -606,7 +606,7 @@ function telaInicio(){
   var h=hoje(),semana=addDias(h,-6),mes=h.slice(0,8)+'01';
   var vendasMes=vendasAtivas().filter(function(v){return v.date>=mes;});
   var lucro=vendasMes.reduce(function(s,v){return s+totalItens(v.items)-custoItens(v.items)-Number(v.discount||0);},0);
-  var despesas=S.bills.filter(function(b){return b.type==='pagar'&&!b.cancelled&&b.category!=='Retirada do dono';}).reduce(function(s,b){return s+(b.payments||[]).filter(function(p){return p.date>=mes;}).reduce(function(x,p){return x+Number(p.amount||0);},0);},0);
+  var metIv=metIntervalo('mes'),metR=metCalcular(metIv.de,metIv.ate),metAnt=metCalcular(metIv.antDe,metIv.antAte);
   var saldoBancos=S.accounts.reduce(function(s,a){return s+Number(a.balance||0);},0);
   var vencidas=S.bills.filter(function(b){return statusBill(b)==='vencida';});
   var vencendo=S.bills.filter(function(b){return statusBill(b)!=='paga'&&!b.cancelled&&b.dueDate>=h&&b.dueDate<=addDias(h,7);});
@@ -618,8 +618,17 @@ function telaInicio(){
     +'<div class="card"><span class="icone">🗓️</span><div class="rot">Vendas do mês</div><div class="val">'+brl(vMes)+'</div></div>'
     +'<div class="card"><span class="icone">🏦</span><div class="rot">Saldo caixa e bancos</div><div class="val '+(saldoBancos<0?'neg':'pos')+'">'+brl(saldoBancos)+'</div></div>'
     +'<div class="card"><span class="icone">💰</span><div class="rot">Lucro bruto do mês</div><div class="val '+(lucro<0?'neg':'pos')+'">'+brl(lucro)+'</div></div>'
-    +'<div class="card"><span class="icone">🧾</span><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despesas)+'</div></div></div>';
-  var metIv=metIntervalo('mes'),metR=metCalcular(metIv.de,metIv.ate),metAnt=metCalcular(metIv.antDe,metIv.antAte);
+    +'</div>';
+  /* Despesas do mes: mesma definicao das Metricas/DRE (metCalcular):
+     contas a pagar pagas no mes pela data do pagamento, incluindo saida
+     de dinheiro e conta antiga paga agora; retirada do dono fica fora. */
+  var despCats=Object.keys(metR.despPorCategoria).map(function(c){return{rotulo:c,valor:metR.despPorCategoria[c]};}).filter(function(l){return l.valor>0.004;}).sort(function(a,b){return b.valor-a.valor;}).slice(0,5);
+  var despComp='';
+  if(metAnt.despesasPagas>0.004){var dpct=(metR.despesasPagas-metAnt.despesasPagas)/metAnt.despesasPagas*100;despComp='<span class="met-comp '+(dpct>0.05?'neg':(dpct<-0.05?'pos':''))+'">'+(dpct>0.05?'↑':(dpct<-0.05?'↓':'→'))+' '+Math.abs(dpct).toFixed(0)+'% vs '+metIv.antRot+'</span>';}
+  else if(metR.despesasPagas>0.004)despComp='<span class="met-comp">sem despesa paga no mês passado até o mesmo dia</span>';
+  html+='<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><span class="icone">💸</span><div class="rot">Despesas do mês</div><div class="val neg" style="font-size:28px">'+brl(metR.despesasPagas)+'</div><small>contas pagas no mês, pela data do pagamento · sem retirada do dono (mesmo critério das Métricas e do DRE)</small></div><div>'+despComp+'</div></div>'
+    +(despCats.length?metBarrasHtml(despCats):'<p class="met-nota">Nenhuma despesa paga neste mês ainda.</p>')
+    +'<div class="acoes"><button class="btn sec peq" onclick="ir(\'contas\')">📅 Ver contas</button><button class="btn sec peq" onclick="ir(\'saidas\')">💸 Saída de dinheiro</button></div></div>';
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'relatorios\')"><span>📊 <b>Faturamento do mês: '+brl(metR.faturamento)+'</b> '+metComparativo(metR.faturamento,metAnt.faturamento)+'<small>Ticket médio '+brl(metR.ticket)+' · '+metR.nVendas+' venda(s) no mês</small></span><span class="met-resumo-seta">Ver métricas ›</span></button>';
   var fx30=fluxoCalcular(30);
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'fluxo\')"><span>🌊 <b>Saldo previsto em 30 dias: '+brl(fx30.saldoFinal)+'</b>'+(fx30.primeiroNegativo?' <span class="met-comp neg">⚠️ caixa fica negativo em '+fmtData(fx30.primeiroNegativo)+'</span>':'')+'<small>Entra '+brl(fx30.totalEntra)+' · sai '+brl(fx30.totalSai)+' nas contas já lançadas</small></span><span class="met-resumo-seta">Ver fluxo ›</span></button>';
@@ -1408,8 +1417,9 @@ function telaContas(){
   var pagas=S.bills.filter(function(b){return !b.cancelled&&saldoContaBill(b)<=0.004;}).sort(function(a,b){return b.dueDate.localeCompare(a.dueDate);}).slice(0,15);
   function linha(b){
     var quem=b.customerId&&cliente(b.customerId)?cliente(b.customerId).name:(b.supplierId&&fornecedor(b.supplierId)?fornecedor(b.supplierId).name:'');
-    return '<div class="item"><div class="info"><b>'+esc(b.description)+'</b><small>'+(b.type==='pagar'?'A pagar':'A receber')+' · vence '+fmtData(b.dueDate)+(quem?' · '+esc(quem):'')+(b.category?' · '+esc(b.category):'')+'<br>Falta '+brl(saldoContaBill(b))+' de '+brl(b.amount)+'</small></div>'
-      +seloBill(b)+(b.origin==='saida'?'<span class="selo">💸 saída</span>':'')
+    return '<div class="item"><div class="info"><b>'+esc(b.description)+'</b><small>'+(b.type==='pagar'?'A pagar':'A receber')+' · vence '+fmtData(b.dueDate)+(quem?' · '+esc(quem):'')+(b.category?' · '+esc(b.category):'')+'<br>Falta '+brl(saldoContaBill(b))+' de '+brl(b.amount)+(Number(b.paid||0)>0?' · já '+(b.type==='pagar'?'pago':'recebido')+' '+brl(b.paid):'')+(b.notes?'<br>📝 '+esc(b.notes):'')+'</small></div>'
+      +seloBill(b)+(b.origin==='saida'?'<span class="selo">💸 saída</span>':'')+(b.saleId?'<span class="selo">venda</span>':'')+(b.purchaseId||b.orderId?'<span class="selo">compra</span>':'')
+      +'<button class="btn sec peq" onclick="formEditarConta(\''+b.id+'\')">✏️ Editar</button>'
       +(saldoContaBill(b)>0?'<button class="btn peq" onclick="formPagamento(\''+b.id+'\')">'+(b.type==='pagar'?'Pagar':'Receber')+'</button>':'')
       +(b.origin==='saida'?'<button class="btn perigo peq" onclick="excluirSaida(\''+b.id+'\')" title="Excluir saída e estornar o saldo">✕</button>':'<button class="btn perigo peq" onclick="confirmar(\'Apagar esta conta?\',function(){S.bills=S.bills.filter(function(x){return x.id!==\''+b.id+'\';});salvar();render();})">✕</button>')+'</div>';
   }
@@ -1440,6 +1450,54 @@ function salvarConta(){
   var n=Math.max(1,parseInt(val('ct-parcelas'))||1),parte=valor/n;
   for(var i=0;i<n;i++)S.bills.push({id:uid(),type:val('ct-tipo'),description:desc+(n>1?' — parcela '+(i+1)+'/'+n:''),category:val('ct-cat'),amount:parte,paid:0,dueDate:addMeses(val('ct-venc')||hoje(),i),customerId:val('ct-cliente'),supplierId:val('ct-forn'),cardId:val('ct-cartao'),payments:[]});
   salvar();fecharModal();ir('contas');
+}
+/* Editar conta ja lancada. Integridade: pagamento ja feito nao e refeito
+   (saldo de caixa/banco nao muda aqui); valor nao pode ficar menor que o
+   ja pago/recebido; conta de venda/compra tem valor e cliente/fornecedor
+   controlados pela origem; saida de dinheiro edita na aba propria, que
+   estorna e debita o saldo do jeito certo. */
+function formEditarConta(id){
+  var b=S.bills.filter(function(x){return x.id===id;})[0];if(!b)return;
+  if(b.origin==='saida'){
+    abrirModal('<h3>✏️ Editar saída de dinheiro</h3>'
+      +'<p>Esta conta nasceu na aba <b>Saída de dinheiro</b> ('+esc(b.description)+' · '+brl(b.amount)+'). '
+      +'Pra editar valor, data ou conta de onde saiu sem bagunçar o saldo, a edição é feita lá — o app estorna o valor antigo e debita o novo.</p>'
+      +'<div class="acoes"><button class="btn bloco" onclick="fecharModal();ir(\'saidas\');formSaida(\''+b.id+'\')">Editar na aba Saída de dinheiro</button>'
+      +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+    return;
+  }
+  var paga=Number(b.paid||0),ligada=!!(b.saleId||b.purchaseId||b.orderId);
+  var cats=['Mercadoria','Aluguel','Luz','Água','Internet','Energia/Água/Internet','Funcionários','Funcionário','Combustível/Entrega','Manutenção','Impostos e taxas','Imposto/Taxa','Empréstimo','Cartão','Fiado','Venda parcelada','Maquininha','Retirada do dono','Outros'];
+  if(b.category&&cats.indexOf(b.category)<0)cats.unshift(b.category);
+  abrirModal('<h3>✏️ Editar conta '+(b.type==='pagar'?'a pagar':'a receber')+'</h3>'
+    +(ligada?'<p class="met-nota">⚠️ Esta conta veio de uma <b>'+(b.saleId?'venda':'compra')+'</b>: o valor e o '+(b.saleId?'cliente':'fornecedor')+' são controlados pela origem e ficam travados aqui. Descrição, vencimento, categoria e observação podem mudar.</p>':'')
+    +(paga>0.004?'<p class="met-nota">Já foi '+(b.type==='pagar'?'pago':'recebido')+' <b>'+brl(paga)+'</b> desta conta. O valor total não pode ficar menor que isso, e os pagamentos já lançados (e o saldo do caixa/banco) não são refeitos nesta edição.</p>':'')
+    +campo('Descrição','ec-desc','text',b.description)
+    +campoSel('Categoria','ec-cat',cats.map(function(c){return '<option'+(c===b.category?' selected':'')+'>'+esc(c)+'</option>';}).join(''))
+    +'<div class="linha2"><div><label>Valor total (R$)</label><input id="ec-valor" type="text" inputmode="decimal" value="'+Number(b.amount||0).toFixed(2).replace('.',',')+'"'+(ligada?' disabled':'')+'></div>'
+    +'<div>'+campo('Vencimento','ec-venc','date',b.dueDate||hoje())+'</div></div>'
+    +campoSel('Cliente','ec-cliente','<option value="">— nenhum —</option>'+opcoes(S.customers,b.customerId||''))
+    +campoSel('Fornecedor','ec-forn','<option value="">— nenhum —</option>'+opcoes(S.suppliers,b.supplierId||''))
+    +campoSel('Cartão da loja (se for fatura)','ec-cartao','<option value="">— nenhum —</option>'+opcoes(S.cards,b.cardId||''))
+    +campo('Observação (opcional)','ec-obs','text',b.notes||'')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarEdicaoConta(\''+b.id+'\')">Salvar alterações</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+  if(ligada){var e1=document.getElementById(b.saleId?'ec-cliente':'ec-forn');if(e1)e1.disabled=true;}
+}
+function salvarEdicaoConta(id){
+  var b=S.bills.filter(function(x){return x.id===id;})[0];if(!b||b.origin==='saida')return;
+  var desc=val('ec-desc').trim();if(!desc){alert('Preencha a descrição da conta.');return;}
+  var ligada=!!(b.saleId||b.purchaseId||b.orderId);
+  var valor=ligada?Number(b.amount||0):num(val('ec-valor'));
+  if(valor<=0){alert('Informe o valor total da conta.');return;}
+  var paga=Number(b.paid||0);
+  if(valor<paga-0.004){alert('⚠️ O valor total ('+brl(valor)+') não pode ficar menor que o já '+(b.type==='pagar'?'pago':'recebido')+' ('+brl(paga)+').\nSe o pagamento foi lançado errado, apague a conta e lance de novo do jeito certo.');return;}
+  b.description=desc;b.category=val('ec-cat');b.amount=valor;
+  b.dueDate=val('ec-venc')||b.dueDate;b.notes=val('ec-obs').trim();
+  if(!b.saleId)b.customerId=val('ec-cliente');
+  if(!(b.purchaseId||b.orderId))b.supplierId=val('ec-forn');
+  b.cardId=val('ec-cartao');
+  salvar();fecharModal();render();
 }
 function formPagamento(id){
   var b=S.bills.filter(function(x){return x.id===id;})[0];if(!b)return;
