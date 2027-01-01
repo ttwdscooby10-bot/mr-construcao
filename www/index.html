@@ -566,7 +566,7 @@ var CATEGORIAS=['Cimento e argamassa','Areia e pedra','Tijolo e bloco','Ferro e 
 var CONTA_CATEGORIAS=['Mercadoria','Aluguel','Luz','Água','Internet','Funcionários','Impostos e taxas','Empréstimo','Cartão','Fiado','Outros'];
 var UNIDADES=['un','saco','kg','m','m²','m³','barra','rolo','lata','caixa','pacote','milheiro'];
 var PAGAMENTOS=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['credito','Crédito'],['parcelado','Parcelado'],['fiado','Fiado']];
-function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[],returns:[],productCategories:[],expenseCategories:[]};}
+function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0,backupLembreteDias:7,ultimoBackup:'',backupAdiadoAte:''},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[],deliveries:[],purchaseOrders:[],returns:[],productCategories:[],expenseCategories:[],recurringBills:[]};}
 var S;
 try{S=JSON.parse(localStorage.getItem(CHAVE))||estadoInicial();}catch(e){S=estadoInicial();}
 if(!S.settings)S=estadoInicial();
@@ -693,7 +693,7 @@ function categoriasDespesa(base,atual){
 function categoriaEmUso(tipo,nome){
   var k=chaveCategoria(nome);
   if(tipo==='produto')return S.products.some(function(p){return chaveCategoria(p.category)===k;});
-  return S.bills.some(function(b){return chaveCategoria(b.category)===k;});
+  return S.bills.some(function(b){return chaveCategoria(b.category)===k;})||(S.recurringBills||[]).some(function(b){return chaveCategoria(b.category)===k;});
 }
 function campoCategoria(rot,id,cats,selecionada,tipo){
   var criadas=categoriasCriadas(tipo);
@@ -795,6 +795,146 @@ function campoValor(rot,id,valor,ajuda){
 function val(id){var e=document.getElementById(id);return e?e.value:'';}
 function confirmar(msg,fn){if(confirm(msg))fn();}
 
+
+/* ---------- Contas recorrentes, meta diária e lembrete de backup ---------- */
+function ultimoDiaMes(ano,mes){return new Date(ano,mes,0).getDate();}
+function diffMesesChave(a,b){ /* b - a, chaves AAAA-MM */
+  if(!a||!b)return 0;
+  return (Number(b.slice(0,4))-Number(a.slice(0,4)))*12+(Number(b.slice(5,7))-Number(a.slice(5,7)));
+}
+function gerarContasRecorrentes(){
+  if(!Array.isArray(S.recurringBills))S.recurringBills=[];
+  var h=hoje(),mesAtual=h.slice(0,7),geradas=0,mudou=false;
+  S.recurringBills.forEach(function(r){
+    if(!r||r.active===false)return;
+    if(r.startMonth&&r.startMonth>mesAtual)return;
+    if(r.lastGeneratedMonth===mesAtual)return;
+    var jaExiste=S.bills.some(function(b){return b.recurringId===r.id&&b.recurringMonth===mesAtual;});
+    if(jaExiste){r.lastGeneratedMonth=mesAtual;mudou=true;return;}
+    var pulados=r.lastGeneratedMonth?Math.max(0,diffMesesChave(r.lastGeneratedMonth,mesAtual)-1):0;
+    if(pulados>0){r.mesesPulados=pulados;r.mesesPuladosAte=mesAtual;}
+    var ano=Number(mesAtual.slice(0,4)),mes=Number(mesAtual.slice(5,7));
+    var dia=Math.min(Math.max(1,parseInt(r.day)||1),ultimoDiaMes(ano,mes));
+    S.bills.push({id:'rec-'+r.id+'-'+mesAtual,type:'pagar',description:r.description,category:r.category||'Outros',
+      amount:Number(r.amount||0),paid:0,dueDate:mesAtual+'-'+String(dia).padStart(2,'0'),
+      supplierId:r.supplierId||'',customerId:'',cardId:'',notes:'',payments:[],
+      recurringId:r.id,recurringMonth:mesAtual,origin:'recorrente'});
+    r.lastGeneratedMonth=mesAtual;geradas++;mudou=true;
+  });
+  if(mudou)salvar();
+  return geradas;
+}
+function formRecorrente(id){
+  var r=id?(S.recurringBills||[]).filter(function(x){return x.id===id;})[0]:null;
+  abrirModal('<h3>'+(r?'✏️ Editar conta recorrente':'🔁 Nova conta recorrente')+'</h3>'
+    +'<p class="met-nota">Ela lança sozinha uma conta a pagar todo mês, no dia escolhido. '+(r?'Editar vale pros próximos meses — a conta deste mês, se já foi gerada, não muda.':'A conta deste mês já é lançada ao salvar.')+' Se o app ficar fechado por meses, só o mês atual é lançado (sem inundar de contas atrasadas).</p>'
+    +campo('Descrição','rc-desc','text',r?r.description:'','placeholder="Ex.: Aluguel, luz, internet…"')
+    +campoCategoria('Categoria','rc-cat',categoriasDespesa(CONTA_CATEGORIAS,r?r.category:''),r?r.category:CONTA_CATEGORIAS[0],'despesa')
+    +'<div class="linha2"><div>'+campoValor('Valor mensal (R$)','rc-valor',r?fmtValorInput(r.amount):'')+'</div>'
+    +'<div>'+campo('Dia do vencimento (1 a 31)','rc-dia','number',r?r.day:10,'min="1" max="31"')+'</div></div>'
+    +'<small class="campo-ajuda">Dia 31 em mês curto cai no último dia do mês.</small>'
+    +campoSel('Fornecedor (opcional)','rc-forn','<option value="">— nenhum —</option>'+opcoes(S.suppliers,r?r.supplierId||'':''))
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarRecorrente(\''+(r?r.id:'')+'\')">'+(r?'Salvar alterações':'Criar conta recorrente')+'</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarRecorrente(id){
+  if(categoriaPendente('rc-cat'))return;
+  var desc=val('rc-desc').trim(),valor=num(val('rc-valor')),dia=parseInt(val('rc-dia'));
+  if(!desc||valor<=0){alert('Preencha descrição e valor mensal.');return;}
+  if(!(dia>=1&&dia<=31)){alert('O dia do vencimento precisa ser de 1 a 31.');return;}
+  if(!Array.isArray(S.recurringBills))S.recurringBills=[];
+  if(id){
+    var r=S.recurringBills.filter(function(x){return x.id===id;})[0];if(!r)return;
+    r.description=desc;r.category=val('rc-cat');r.amount=valor;r.day=dia;r.supplierId=val('rc-forn');
+  }else{
+    S.recurringBills.push({id:uid(),description:desc,category:val('rc-cat'),amount:valor,day:dia,
+      supplierId:val('rc-forn'),active:true,startMonth:hoje().slice(0,7),lastGeneratedMonth:''});
+  }
+  salvar();gerarContasRecorrentes();fecharModal();ir('contas');
+}
+function alternarRecorrente(id){
+  var r=(S.recurringBills||[]).filter(function(x){return x.id===id;})[0];if(!r)return;
+  r.active=r.active===false?true:false;salvar();
+  if(r.active)gerarContasRecorrentes();
+  render();
+}
+function excluirRecorrente(id){
+  var r=(S.recurringBills||[]).filter(function(x){return x.id===id;})[0];if(!r)return;
+  confirmar('Excluir a conta recorrente “'+r.description+'”? As contas já lançadas continuam em Contas.',function(){
+    S.recurringBills=S.recurringBills.filter(function(x){return x.id!==id;});salvar();render();
+  });
+}
+function htmlRecorrentes(){
+  var lista=(S.recurringBills||[]).slice().sort(function(a,b){return (a.day||0)-(b.day||0);});
+  var linhas=lista.map(function(r){
+    var f=r.supplierId&&fornecedor(r.supplierId)?fornecedor(r.supplierId).name:'';
+    var ativa=r.active!==false;
+    return '<div class="item"><div class="info"><b>'+esc(r.description)+'</b><small>'+brl(r.amount)+' · todo dia '+r.day
+      +(r.category?' · '+esc(r.category):'')+(f?' · '+esc(f):'')
+      +(r.mesesPulados?' · ⚠️ '+r.mesesPulados+' mês(es) sem abrir o app não foram lançados':'')+'</small></div>'
+      +'<span class="selo '+(ativa?'verde':'cinza')+'">'+(ativa?'ativa':'pausada')+'</span>'
+      +'<button class="btn sec peq" onclick="formRecorrente(\''+r.id+'\')">✏️ Editar</button>'
+      +'<button class="btn sec peq" onclick="alternarRecorrente(\''+r.id+'\')">'+(ativa?'⏸️ Pausar':'▶️ Ativar')+'</button>'
+      +'<button class="btn perigo peq" onclick="excluirRecorrente(\''+r.id+'\')">✕</button></div>';
+  }).join('');
+  return '<h3>🔁 Contas recorrentes</h3><div class="card"><p class="met-nota" style="margin-top:0">Aluguel, luz, internet: cadastra uma vez e a conta a pagar do mês entra sozinha ao abrir o app. Meses em que o app não foi aberto <b>não</b> são lançados depois — só o mês atual, pra não inundar.</p>'
+    +'<div class="acoes"><button class="btn" onclick="formRecorrente()">＋ Nova conta recorrente</button></div>'
+    +(lista.length?'<div class="lista" style="margin-top:10px">'+linhas+'</div>':vazio('Nenhuma conta recorrente ainda.'))+'</div>';
+}
+function metaDiariaCalcular(){
+  var h=hoje(),mes=h.slice(0,8)+'01',ano=Number(h.slice(0,4)),mesN=Number(h.slice(5,7));
+  var ultimo=ultimoDiaMes(ano,mesN),diaHoje=Number(h.slice(8,10));
+  function liquido(de,ate){
+    return vendasAtivas().filter(function(v){return v.date>=de&&v.date<=ate;}).reduce(function(s,v){return s+totalVenda(v);},0)
+      -devolucoesAtivas().filter(function(d){return d.date>=de&&d.date<=ate;}).reduce(function(s,d){return s+Number(d.amount||0);},0);
+  }
+  var meta=Number(S.settings.metaMes||0),vendido=liquido(mes,h),hojeV=liquido(h,h);
+  var diasRestantes=Math.max(1,ultimo-diaHoje+1),falta=Math.max(0,meta-vendido);
+  return {meta:meta,vendido:vendido,hoje:hojeV,falta:falta,diasRestantes:diasRestantes,
+    porDia:meta>0?falta/diasRestantes:0,pct:meta>0?Math.min(100,Math.max(0,Math.round(vendido/meta*100))):0,
+    batida:meta>0&&vendido>=meta-0.004};
+}
+function cardMetaDiaria(){
+  var m=metaDiariaCalcular();
+  if(!(m.meta>0)){
+    return '<div class="card meta-card"><div class="rot">🎯 Meta diária de vendas</div>'
+      +'<p class="met-nota">Defina a meta de vendas do mês e o app mostra quanto precisa vender por dia pra bater.</p>'
+      +'<div class="acoes"><button class="btn peq" onclick="ir(\'metas\')">Definir meta do mês</button></div></div>';
+  }
+  if(m.batida){
+    return '<div class="card meta-card"><div class="rot">🎯 Meta do mês batida! 🎉</div>'
+      +'<div class="val pos" style="font-size:26px">'+brl(m.vendido)+'</div>'
+      +'<p class="met-nota">Parabéns: passou da meta de '+brl(m.meta)+' ('+m.pct+'%). Vendido hoje: '+brl(m.hoje)+'.</p>'
+      +'<div class="barra" style="margin-top:8px"><i style="width:100%"></i></div></div>';
+  }
+  var recado=m.hoje>=m.porDia-0.004?'Hoje já bateu o ritmo do dia. 👏':'Foco no balcão: cada venda de hoje alivia os próximos dias.';
+  return '<div class="card meta-card"><div class="rot">🎯 Meta diária de vendas</div>'
+    +'<div class="val" style="font-size:26px">'+brl(m.porDia)+'<small style="font-size:14px"> por dia</small></div>'
+    +'<p class="met-nota">Meta do mês '+brl(m.meta)+' · vendido até hoje '+brl(m.vendido)+' ('+m.pct+'%) · falta <b>'+brl(m.falta)+'</b> em '+m.diasRestantes+' dia(s), contando hoje.<br>'
+    +'Vendido hoje: <b>'+brl(m.hoje)+'</b> de '+brl(m.porDia)+' do ritmo diário. '+recado+'</p>'
+    +'<div class="barra" style="margin-top:8px"><i style="width:'+m.pct+'%"></i></div></div>';
+}
+function diasDesde(iso){
+  if(!iso)return null;
+  var a=new Date(iso+'T12:00:00'),b=new Date(hoje()+'T12:00:00');
+  return Math.round((b-a)/86400000);
+}
+function lembreteBackupHtml(){
+  var dias=S.settings.backupLembreteDias==null?7:Number(S.settings.backupLembreteDias);
+  if(!(dias>0))return '';
+  if(S.settings.backupAdiadoAte&&S.settings.backupAdiadoAte>=hoje())return '';
+  var ultimo=S.settings.ultimoBackup||'',passados=diasDesde(ultimo);
+  if(ultimo&&passados!=null&&passados<dias)return '';
+  var texto=ultimo?('Seu último backup foi em '+fmtData(ultimo)+' ('+passados+' dia(s) atrás).')
+    :'Você ainda não baixou um backup dos dados.';
+  return '<div class="alerta">💾 <b>Lembrete de backup:</b> '+texto+' Baixe uma cópia e guarde em lugar seguro.'
+    +'<div class="acoes" style="margin-top:8px"><button class="btn peq" onclick="exportarBackup()">Baixar backup agora</button>'
+    +'<button class="btn sec peq" onclick="adiarBackup()">Lembrar depois</button></div></div>';
+}
+function adiarBackup(){
+  S.settings.backupAdiadoAte=addDias(hoje(),1);salvar();render();
+}
+
 /* ---------- Painel ---------- */
 function somaVendas(desde){return vendasAtivas().filter(function(v){return v.date>=desde;}).reduce(function(s,v){return s+totalVenda(v);},0)-devolucoesAtivas().filter(function(d){return d.date>=desde;}).reduce(function(s,d){return s+Number(d.amount||0);},0);}
 function telaInicio(){
@@ -814,6 +954,7 @@ function telaInicio(){
     +'<div class="card"><span class="icone">🏦</span><div class="rot">Saldo caixa e bancos</div><div class="val '+(saldoBancos<0?'neg':'pos')+'">'+brl(saldoBancos)+'</div></div>'
     +'<div class="card"><span class="icone">💰</span><div class="rot">Lucro bruto do mês</div><div class="val '+(lucro<0?'neg':'pos')+'">'+brl(lucro)+'</div></div>'
     +'</div>';
+  html+=lembreteBackupHtml();
   /* Despesas do mes -- FALTA PAGAR (pedido do Scool): saldo em aberto
      (valor - ja pago) das contas A PAGAR vencidas + vencendo neste mes.
      Conta paga, a receber, retirada/saida ja paga e mes futuro ficam fora
@@ -848,7 +989,7 @@ function telaInicio(){
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'fluxo\')"><span>🌊 <b>Saldo previsto em 30 dias: '+brl(fx30.saldoFinal)+'</b>'+(fx30.primeiroNegativo?' <span class="met-comp neg">⚠️ caixa fica negativo em '+fmtData(fx30.primeiroNegativo)+'</span>':'')+'<small>Entra '+brl(fx30.totalEntra)+' · sai '+brl(fx30.totalSai)+' nas contas já lançadas</small></span><span class="met-resumo-seta">Ver fluxo ›</span></button>';
   var dreAtual=dreCalcular(h.slice(0,7));
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'dre\')"><span>🧾 <b>DRE do mês: lucro líquido '+brl(dreAtual.lucroLiquido)+'</b>'+(dreAtual.margemLiquida==null?'':' <span class="met-comp '+(dreAtual.lucroLiquido<0?'neg':'pos')+'">'+dreAtual.margemLiquida.toFixed(1).replace('.',',')+'% da receita</span>')+'<small>Receita líquida '+brl(dreAtual.receitaLiquida)+' · despesas do DRE '+brl(dreAtual.totalDespesas)+'</small></span><span class="met-resumo-seta">Ver DRE ›</span></button>';
-  if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card meta-card"><div class="rot">🎯 Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
+  html+=cardMetaDiaria();
   html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button><button class="btn sec" onclick="ir(\'pedidos\')">Pedidos de compra</button><button class="btn sec" onclick="formSaida()">💸 Nova saída</button></div>';
   if(vencidas.length)html+='<div class="alerta">⚠️ <b>'+vencidas.length+' conta(s) vencida(s)</b> somando '+brl(vencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'contas\');return false">Ver contas</a></div>';
   var cobVencidas=cobContas().filter(function(b){return b.dueDate<h;});
@@ -996,7 +1137,7 @@ function cardCaixaVendas(){
 function telaVendas(){
   var lista=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
   if(filtro)lista=lista.filter(function(v){var c=cliente(v.customerId);return JSON.stringify(v).toLowerCase().indexOf(filtro.toLowerCase())>=0||(c&&c.name.toLowerCase().indexOf(filtro.toLowerCase())>=0);});
-  return ''+cabecalho('🧾','Vendas','Registre vendas e acompanhe o histórico da loja')+cardCaixaVendas()+'<input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+  return ''+cabecalho('🧾','Vendas','Registre vendas e acompanhe o histórico da loja')+cardCaixaVendas()+cardMetaDiaria()+'<input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
     +'<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="ir(\'devolucoes\')">↩️ Trocas e devoluções</button></div>'
     +(lista.length?'<div class="lista-vendas">'+lista.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda registrada ainda.'));
 }
@@ -1778,7 +1919,7 @@ function telaContas(){
   function linha(b){
     var quem=b.customerId&&cliente(b.customerId)?cliente(b.customerId).name:(b.supplierId&&fornecedor(b.supplierId)?fornecedor(b.supplierId).name:'');
     return '<div class="item"><div class="info"><b>'+esc(b.description)+'</b><small>'+(b.type==='pagar'?'A pagar':'A receber')+' · vence '+fmtData(b.dueDate)+(quem?' · '+esc(quem):'')+(b.category?' · '+esc(b.category):'')+'<br>Falta '+brl(saldoContaBill(b))+' de '+brl(b.amount)+(Number(b.paid||0)>0?' · já '+(b.type==='pagar'?'pago':'recebido')+' '+brl(b.paid):'')+(b.notes?'<br>📝 '+esc(b.notes):'')+'</small></div>'
-      +seloBill(b)+(b.origin==='saida'?'<span class="selo">💸 saída</span>':'')+(b.saleId?'<span class="selo">venda</span>':'')+(b.purchaseId||b.orderId?'<span class="selo">compra</span>':'')
+      +seloBill(b)+(b.origin==='saida'?'<span class="selo">💸 saída</span>':'')+(b.recurringId?'<span class="selo">🔁 recorrente</span>':'')+(b.saleId?'<span class="selo">venda</span>':'')+(b.purchaseId||b.orderId?'<span class="selo">compra</span>':'')
       +'<button class="btn sec peq" onclick="formEditarConta(\''+b.id+'\')">✏️ Editar</button>'
       +(saldoContaBill(b)>0?'<button class="btn peq" onclick="formPagamento(\''+b.id+'\')">'+(b.type==='pagar'?'Pagar':'Receber')+'</button>':'')
       +(b.origin==='saida'?'<button class="btn perigo peq" onclick="excluirSaida(\''+b.id+'\')" title="Excluir saída e estornar o saldo">✕</button>':'<button class="btn perigo peq" onclick="confirmar(\'Apagar esta conta?\',function(){S.bills=S.bills.filter(function(x){return x.id!==\''+b.id+'\';});salvar();render();})">✕</button>')+'</div>';
@@ -1788,6 +1929,7 @@ function telaContas(){
   return ''+cabecalho('📅','Contas','A pagar e a receber, sem perder nenhum vencimento')+'<div class="grid"><div class="card"><div class="rot">📤 A pagar</div><div class="val neg">'+brl(totPagar)+'</div></div>'
     +'<div class="card"><div class="rot">📥 A receber</div><div class="val pos">'+brl(totReceber)+'</div></div></div>'
     +'<div class="acoes"><button class="btn" onclick="formConta(\'pagar\')">＋ Conta a pagar</button><button class="btn sec" onclick="formConta(\'receber\')">＋ Conta a receber</button></div>'
+    +htmlRecorrentes()
     +'<h3>Em aberto</h3>'+(abertas.length?'<div class="lista">'+abertas.map(linha).join('')+'</div>':vazio('Nenhuma conta em aberto. 🎉'))
     +(pagas.length?'<h3>Quitadas recentes</h3><div class="lista">'+pagas.map(linha).join('')+'</div>':'');
 }
@@ -1884,7 +2026,7 @@ function salvarPagamento(id){
    entregas e pedidos de compra
    ============================================================ */
 function garantirColecoes(estado){
-  ['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns','productCategories','expenseCategories'].forEach(function(col){
+  ['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns','productCategories','expenseCategories','recurringBills'].forEach(function(col){
     if(!Array.isArray(estado[col]))estado[col]=[];
   });
   ['productCategories','expenseCategories'].forEach(function(col){
@@ -4350,6 +4492,8 @@ function telaConfig(){
     +campo('PIN de entrada (vazio = sem PIN)','cfg-pin','password',S.settings.pin||'','inputmode="numeric" maxlength="8"')
     +'<div class="acoes"><button class="btn bloco" onclick="salvarConfig()">Salvar configurações</button></div></div>'
     +'<h3>Backup dos dados</h3><div class="card"><p>Com a sincronização ligada, os dados ficam <b>na nuvem e neste aparelho</b>. Mesmo assim, faça backup de vez em quando e guarde o arquivo em lugar seguro.</p>'
+    +'<p class="met-nota">'+(S.settings.ultimoBackup?'Último backup baixado em <b>'+fmtData(S.settings.ultimoBackup)+'</b>.':'Nenhum backup baixado ainda.')+'</p>'
+    +campoSel('Lembrar de fazer backup','cfg-backup-dias',[7,15,30,0].map(function(d){var atual=S.settings.backupLembreteDias==null?7:Number(S.settings.backupLembreteDias);return '<option value="'+d+'"'+(d===atual?' selected':'')+'>'+(d===0?'Não lembrar':'A cada '+d+' dias')+'</option>';}).join(''))
     +'<div class="acoes"><button class="btn" onclick="exportarBackup()">Exportar backup</button></div>'
     +'<label>Restaurar backup</label><input type="file" accept="application/json,.json" onchange="importarBackup(this)"></div>'
     +'<h3>Zona de perigo</h3><div class="card"><button class="btn perigo bloco" onclick="apagarTudo()">Apagar todos os dados</button></div>';
@@ -4358,15 +4502,16 @@ function salvarConfig(){
   S.settings.storeName=val('cfg-nome').trim()||'MR Construção';
   S.settings.logo=logoTemp||'logo.png';
   S.settings.pin=val('cfg-pin').trim();
+  var bd=document.getElementById('cfg-backup-dias');if(bd)S.settings.backupLembreteDias=Number(bd.value);
   salvar();render();alert('Configurações salvas.');
 }
-function exportarBackup(){baixar('backup-mr-construcao-'+hoje()+'.json',JSON.stringify(S,null,2),'application/json');}
+function exportarBackup(){S.settings.ultimoBackup=hoje();S.settings.backupAdiadoAte='';salvar();baixar('backup-mr-construcao-'+hoje()+'.json',JSON.stringify(S,null,2),'application/json');if(view==='inicio'||view==='config')render();}
 function importarBackup(input){
   var f=input.files&&input.files[0];if(!f)return;
   var r=new FileReader();
   r.onload=function(){try{var dados=JSON.parse(r.result);if(!dados.settings||!dados.products)throw new Error('formato');
     if(!confirm('Restaurar este backup? Os dados atuais serão substituídos.'))return;
-    S=normalizarEstado(dados);salvar();desbloqueado=!S.settings.pin;mostrarPin();render();alert('Backup restaurado.');
+    S=normalizarEstado(dados);salvar();gerarContasRecorrentes();desbloqueado=!S.settings.pin;mostrarPin();render();alert('Backup restaurado.');
   }catch(e){alert('Arquivo de backup inválido.');}};
   r.readAsText(f);
 }
@@ -4404,7 +4549,7 @@ function tentarPin(){
      simultaneamente podem fazer um item "ressuscitar". O uso
      esperado é sequencial: PC no balcão, celular na rua.
    ============================================================ */
-var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns','productCategories','expenseCategories'];
+var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves','deliveries','purchaseOrders','returns','productCategories','expenseCategories','recurringBills'];
 var CHAVE_SYNC_META='mrconstrucao_sync_meta_v1';
 var sb=null, syncUser=null, syncCanal=null, syncTimer=null, syncRetryTimer=null;
 var syncOcupado=false, pullDepois=false, syncBypass=false, syncStatusDetalhe='';
@@ -4494,6 +4639,7 @@ function adotarEstadoRemoto(dadosRemotos,versao){
   aplicandoRemoto=true;salvarLocal();aplicandoRemoto=false;
   syncMeta.versaoBase=versao;syncMeta.pendente=false;syncMeta.ultimoSync=Date.now();salvarMetaSync();
   desbloqueado=desbloqueado||!pinLocal;
+  gerarContasRecorrentes();
   mostrarPin();render();atualizarStatusSync();
 }
 function htmlSyncConfig(){
@@ -4718,6 +4864,7 @@ window.addEventListener('focus',function(){if(syncUser)puxarRemoto();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncUser)puxarRemoto();});
 setInterval(function(){if(syncUser&&!document.hidden)puxarRemoto();},30000);
 
+gerarContasRecorrentes();
 mostrarPin();
 render();
 iniciarSync();
