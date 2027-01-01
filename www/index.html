@@ -435,6 +435,23 @@ button.est-card.ativo{border:2px solid var(--carvao);background:#fff3cf;box-shad
 .dev-danificado{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--vermelho);cursor:pointer}
 .dev-danificado input{width:19px;height:19px;accent-color:var(--vermelho)}
 .credito-box{background:var(--verde-bg);border:1.5px solid var(--verde);border-left:9px solid var(--verde);border-radius:7px;padding:12px 14px;margin:10px 0;line-height:1.55}
+/* ---------- Curva ABC e material parado / promoções ---------- */
+.abc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.abc-card{background:#fff;border:2px solid var(--borda);border-top:9px solid var(--cinza);border-radius:var(--raio);padding:12px 14px;box-shadow:var(--sombra);text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.abc-card .letra{font-size:26px;font-weight:900;line-height:1}
+.abc-card .val{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:4px}
+.abc-card small{color:var(--cinza);font-weight:700;line-height:1.45;display:block}
+.abc-card.classe-a{border-top-color:var(--verde)}
+.abc-card.classe-b{border-top-color:var(--amarelo2)}
+.abc-card.classe-c{border-top-color:var(--vermelho)}
+.abc-card.ativo{outline:3px solid var(--carvao);outline-offset:-1px}
+.par-promo{background:#fff7e0;border:2px solid var(--amarelo2);border-left:9px solid var(--laranja);border-radius:var(--raio);padding:12px 14px;margin:12px 0;line-height:1.55}
+.par-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:9px}
+.par-form label{margin:0 0 4px}
+.par-form input{width:100%}
+.preco-de{text-decoration:line-through;color:var(--cinza);font-weight:700}
+.preco-por{color:var(--vermelho);font-weight:900}
+@media(max-width:640px){.abc-cards{grid-template-columns:1fr}.par-form{grid-template-columns:1fr 1fr}.par-form .btn{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -477,6 +494,25 @@ function addDias(iso,dias){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()
 function addMeses(iso,m){var d=new Date(iso+'T12:00:00');d.setMonth(d.getMonth()+m);return d.toISOString().slice(0,10);}
 function nomePag(p){var f=PAGAMENTOS.filter(function(x){return x[0]===p;})[0];return f?f[1]:p;}
 function prod(id){return S.products.filter(function(p){return p.id===id;})[0];}
+/* Preço promocional (material parado): promoPrice/promoUntil são opcionais.
+   A promoção só vale enquanto não venceu e é menor que o preço normal;
+   o preço normal (p.price) nunca é apagado. */
+function promoAtiva(p){
+  if(!p)return false;
+  var promo=Number(p.promoPrice||0),normal=Number(p.price||0);
+  if(!(promo>0))return false;
+  if(normal>0&&promo>=normal)return false;
+  if(p.promoUntil&&String(p.promoUntil)<hoje())return false;
+  return true;
+}
+function precoAtual(p){
+  if(!p)return 0;
+  return promoAtiva(p)?Number(p.promoPrice):Number(p.price||0);
+}
+function seloPromo(p){
+  if(!promoAtiva(p))return '';
+  return '<span class="selo vermelho">🔥 promoção'+(p.promoUntil?' até '+fmtData(p.promoUntil):'')+'</span>';
+}
 function cliente(id){return S.customers.filter(function(c){return c.id===id;})[0];}
 function fornecedor(id){return S.suppliers.filter(function(c){return c.id===id;})[0];}
 function conta(id){return S.accounts.filter(function(a){return a.id===id;})[0];}
@@ -492,13 +528,13 @@ function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
 function cabecalho(icone,titulo,sub){return '<div class="pagina-cabecalho"><div class="pagina-icone">'+icone+'</div><div><h2>'+titulo+'</h2><p>'+sub+'</p></div></div>';}
 function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
 var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
-function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes','saidas'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
+function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo','catalogo','devolucoes','saidas','abc','parados'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
 function render(){
   document.getElementById('nome-loja').textContent=S.settings.storeName||'MR Construção';
   document.getElementById('logo-topo').src=S.settings.logo||'logo.png';
   renderNav();
   var el=document.getElementById('app');
-  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes,saidas:telaSaidas};
+  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo,catalogo:telaCatalogo,devolucoes:telaDevolucoes,saidas:telaSaidas,abc:telaAbc,parados:telaParados};
   el.innerHTML=(telas[view]||telaInicio)();
 }
 function fecharModal(){pararCameraScanner();document.getElementById('modal').innerHTML='';}
@@ -545,7 +581,7 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['saidas','💸','Saída de dinheiro','Gasto rápido que já sai do saldo'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['catalogo','📲','Catálogo de preços','Preços no WhatsApp do cliente'],['devolucoes','↩️','Trocas e devoluções','Devolução, crédito e reembolso'],['saidas','💸','Saída de dinheiro','Gasto rápido que já sai do saldo'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['abc','🏆','Curva ABC','Os produtos campeões de venda'],['parados','🔥','Material parado','Promoção pra girar o estoque'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
   return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
@@ -561,7 +597,7 @@ function linhasItens(modo){
 }
 function itemMudou(i,campo,valor,modo){
   var it=itensTemp[i];if(!it)return;
-  if(campo==='productId'){var p=prod(valor);it.productId=valor;it.name=p?p.name:'';it.unit=p?p.unit:'un';it.cost=p?Number(p.cost||0):0;it.price=p?(modo==='compra'?Number(p.cost||0):Number(p.price||0)):0;}
+  if(campo==='productId'){var p=prod(valor);it.productId=valor;it.name=p?p.name:'';it.unit=p?p.unit:'un';it.cost=p?Number(p.cost||0):0;it.price=p?(modo==='compra'?Number(p.cost||0):precoAtual(p)):0;}
   else it[campo]=num(valor);
   atualizarItens(modo);
 }
@@ -611,10 +647,10 @@ function vendaBuscar(texto){
   }).slice(0,12);
   if(!vendaResultados.length){box.innerHTML='<p style="color:var(--cinza);margin:8px 0">Nenhum produto encontrado para “'+esc(texto)+'”.</p>';return;}
   box.innerHTML=vendaResultados.map(function(p,i){
-    var semPreco=!(Number(p.price)>0);
+    var semPreco=!(precoAtual(p)>0);
     return '<button type="button" class="venda-resultado" onclick="vendaAddResultado('+i+')">'
-      +'<span class="info"><b>'+esc(p.name)+'</b><small>Estoque: '+Number(p.stock||0)+' '+esc(p.unit||'un')+(p.category?' · '+esc(p.category):'')+(semPreco?' · ⚠️ sem preço':'')+'</small></span>'
-      +'<span class="preco">'+(semPreco?'—':brl(p.price))+'</span><span class="mais">＋</span></button>';
+      +'<span class="info"><b>'+esc(p.name)+'</b><small>Estoque: '+Number(p.stock||0)+' '+esc(p.unit||'un')+(p.category?' · '+esc(p.category):'')+(semPreco?' · ⚠️ sem preço':'')+(promoAtiva(p)?' · 🔥 promoção':'')+'</small></span>'
+      +'<span class="preco">'+(semPreco?'—':(promoAtiva(p)?'<span class="preco-de">'+brl(p.price)+'</span> <span class="preco-por">'+brl(precoAtual(p))+'</span>':brl(precoAtual(p))))+'</span><span class="mais">＋</span></button>';
   }).join('');
 }
 function vendaBuscaTecla(ev){
@@ -633,7 +669,7 @@ function linhasCarrinho(){
     var p=prod(it.productId);
     var semPreco=!(Number(it.price)>0);
     return '<div class="cart-item">'
-      +'<div class="topo"><div class="nome">'+esc(it.name)+'<br><small style="color:var(--cinza);font-weight:600">'+(p?'Estoque: '+Number(p.stock||0)+' '+esc(p.unit||'un'):'')+'</small></div>'
+      +'<div class="topo"><div class="nome">'+esc(it.name)+(p&&promoAtiva(p)?' '+seloPromo(p):'')+'<br><small style="color:var(--cinza);font-weight:600">'+(p?'Estoque: '+Number(p.stock||0)+' '+esc(p.unit||'un'):'')+'</small></div>'
       +'<button type="button" class="btn perigo peq" onclick="itemRemover('+i+',\'venda\')" title="Remover item">✕</button></div>'
       +(semPreco?'<div class="aviso-preco">⚠️ Produto sem preço — digite o preço abaixo antes de salvar.</div>':'')
       +'<div class="preco-linha">Preço '+esc(it.unit||'un')+': R$ <input type="number" step="any" min="0" value="'+Number(it.price||0)+'" oninput="vendaItemPreco('+i+',this.value)"></div>'
@@ -911,7 +947,7 @@ function estMostrarMais(){estLimite+=60;render();}
 function telaEstoque(){
   var todos=S.products.slice();
   var valorCusto=todos.reduce(function(s,p){return s+Number(p.stock||0)*Number(p.cost||0);},0);
-  var valorVenda=todos.reduce(function(s,p){return s+Number(p.stock||0)*Number(p.price||0);},0);
+  var valorVenda=todos.reduce(function(s,p){return s+Number(p.stock||0)*precoAtual(p);},0);
   var nBaixo=0,nSem=0,catMap={};
   todos.forEach(function(p){
     var st=estoqueStatus(p);
@@ -960,7 +996,7 @@ function telaEstoque(){
     +'<button type="button" class="est-chip sem-chip'+(estAlerta==='sem'?' ativo':'')+'" onclick="estFiltroAlerta(\'sem\')">🔴 Sem estoque<span class="n">'+nSem+'</span></button>'
     +'</div>'
     +'<p class="est-regra">Alerta: <b>sem estoque</b> = 0 ou menos · <b>baixo</b> = até o estoque mínimo do produto, ou até 5 quando não há mínimo definido.</p>'
-    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="ir(\'catalogo\')">📲 Catálogo de preços</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
+    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button><button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button><button class="btn sec" onclick="ir(\'catalogo\')">📲 Catálogo de preços</button><button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado</button><button class="btn sec" onclick="ir(\'abc\')">🏆 Curva ABC</button><button class="btn sec" onclick="abrirScanner(\'estoque\')">📷 Bipar código</button><button class="btn sec" onclick="document.getElementById(\'arq-planilha\').click()">📥 Importar planilha</button><input id="arq-planilha" type="file" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="importarPlanilha(this)"></div>'
     +'<div class="est-barra"><span class="est-contador">'+lista.length+' de '+todos.length+' produtos'+(mostrando.length<lista.length?' · mostrando '+mostrando.length:'')+'</span>'
     +'<label class="est-ordem" style="margin:0">Ordenar <select onchange="estOrdemMudou(this.value)">'
     +'<option value="nome"'+(estOrdem==='nome'?' selected':'')+'>Nome A–Z</option>'
@@ -972,16 +1008,18 @@ function telaEstoque(){
   if(!lista.length)return html+'<div class="vazio">Nenhum produto encontrado com essa busca/filtro.<br><br><button type="button" class="btn sec" onclick="estLimpar()">Limpar filtros</button></div>';
   html+='<div class="lista">'+mostrando.map(function(p){
     var st=estoqueStatus(p);
-    var margem=Number(p.price)>0?Math.round((p.price-p.cost)/p.price*100):null;
+    var preco=precoAtual(p);
+    var margem=preco>0?Math.round((preco-p.cost)/preco*100):null;
     var selos='';
     if(st==='sem')selos+='<span class="selo vermelho">🔴 Sem estoque</span>';
     else if(st==='baixo')selos+='<span class="selo">⚠️ Estoque baixo</span>';
-    if(!(Number(p.price)>0))selos+='<span class="selo cinza">sem preço</span>';
+    if(!(preco>0))selos+='<span class="selo cinza">sem preço</span>';
+    if(promoAtiva(p))selos+=seloPromo(p);
     return '<div class="est-item '+(st==='ok'?'':st)+'">'
       +(p.photo?'<img src="'+p.photo+'" alt="">':'')
       +'<div class="info"><div class="nome">'+esc(p.name)+'</div>'
       +'<div class="meta">'+esc(p.category||'Sem categoria')+(p.sku?' · Cód. '+esc(p.sku):'')+(Number(p.minStock)>0?' · mínimo '+p.minStock+' '+esc(p.unit):'')+'</div>'
-      +'<div class="precos">Custo <b>'+brl(p.cost)+'</b> → Venda <b>'+brl(p.price)+'</b>'+(margem!==null?' · Margem <b>'+margem+'%</b>':'')+' · Em estoque <b>'+brl(Number(p.stock||0)*Number(p.cost||0))+'</b></div>'
+      +'<div class="precos">Custo <b>'+brl(p.cost)+'</b> → Venda '+(promoAtiva(p)?'<span class="preco-de">'+brl(p.price)+'</span> <b class="preco-por">'+brl(preco)+'</b>':'<b>'+brl(preco)+'</b>')+(margem!==null?' · Margem <b>'+margem+'%</b>':'')+' · Em estoque <b>'+brl(Number(p.stock||0)*Number(p.cost||0))+'</b></div>'
       +(selos?'<div class="est-selos">'+selos+'</div>':'')
       +'</div>'
       +'<div class="est-qtd"><b>'+p.stock+'</b><small>'+esc(p.unit)+'</small></div>'
@@ -1004,6 +1042,7 @@ function formProduto(id,codigoPreenchido){
     +'<div>'+campo('Preço de venda (R$)','p-preco','number',p.price,'step="any" min="0"')+'</div></div>'
     +'<div class="linha2"><div>'+campo('Quantidade em estoque','p-estoque','number',p.stock,'step="any"')+'</div>'
     +'<div>'+campo('Estoque mínimo (alerta)','p-min','number',p.minStock,'step="any" min="0"')+'</div></div>'
+    +(promoAtiva(p)?'<div class="par-promo">🔥 <b>Em promoção:</b> de '+brl(p.price)+' por <b>'+brl(p.promoPrice)+'</b>'+(p.promoUntil?' até '+fmtData(p.promoUntil):'')+'. O preço de venda acima continua sendo o preço normal.<div class="acoes"><button type="button" class="btn sec peq" onclick="parEncerrar(\''+p.id+'\',true)">Encerrar promoção</button></div></div>':'')
     +'<label>Foto do produto (opcional)</label><input type="file" accept="image/*" onchange="lerFoto(this,function(d){fotoTemp=d;})">'
     +'<input type="hidden" id="p-id" value="'+(id||'')+'">'
     +'<div class="acoes"><button class="btn bloco" onclick="salvarProduto()">Salvar produto</button>'
@@ -1529,7 +1568,7 @@ function vendaAddProduto(p){
   var existente=null;
   for(var k=0;k<itensTemp.length;k++)if(itensTemp[k].productId===p.id){existente=itensTemp[k];break;}
   if(existente)existente.qty=Number(existente.qty||0)+1;
-  else itensTemp.push({productId:p.id,name:p.name,qty:1,price:Number(p.price||0),cost:Number(p.cost||0),unit:p.unit||'un'});
+  else itensTemp.push({productId:p.id,name:p.name,qty:1,price:precoAtual(p),cost:Number(p.cost||0),unit:p.unit||'un'});
   atualizarItens('venda');
 }
 function abrirScanner(destino){
@@ -2278,8 +2317,8 @@ function salvarCartao(){
 
 /* ---------- Catálogo de preços no WhatsApp ---------- */
 var catBusca='',catCategoria='',catSoEstoque=true,catSel={},catClienteId='',catLimite=100;
-function catProdutosComPreco(){return S.products.filter(function(p){return Number(p.price)>0;});}
-function catSemPreco(){return S.products.filter(function(p){return !(Number(p.price)>0);}).length;}
+function catProdutosComPreco(){return S.products.filter(function(p){return precoAtual(p)>0;});}
+function catSemPreco(){return S.products.filter(function(p){return !(precoAtual(p)>0);}).length;}
 function catFiltrados(){
   var termos=normalizarBusca(catBusca).trim().split(/\s+/).filter(Boolean);
   return catProdutosComPreco().filter(function(p){
@@ -2313,7 +2352,7 @@ function catTexto(){
   var linhas=['🧱 *'+(S.settings.storeName||'MR Construção')+'* — Catálogo de preços','📅 '+fmtData(hoje()),''];
   catAgrupados(sel).forEach(function(g){
     linhas.push('*'+g.categoria.toUpperCase()+'*');
-    g.itens.forEach(function(p){linhas.push('• '+p.name+' — '+brl(p.price)+'/'+(p.unit||'un'));});
+    g.itens.forEach(function(p){linhas.push(promoAtiva(p)?'• '+p.name+' — de '+brl(p.price)+' por '+brl(precoAtual(p))+'/'+(p.unit||'un')+' 🔥':'• '+p.name+' — '+brl(precoAtual(p))+'/'+(p.unit||'un'));});
     linhas.push('');
   });
   linhas.push('Preços sujeitos a alteração e disponibilidade de estoque.');
@@ -2368,7 +2407,7 @@ function catDocHtml(){
     return '<h4 style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em">'+esc(g.categoria)+'</h4>'
       +'<table class="doc-tabela"><thead><tr><th>Código</th><th>Produto</th><th class="num">Preço</th></tr></thead><tbody>'
       +g.itens.map(function(p){
-        return '<tr><td>'+esc(p.sku||'—')+'</td><td>'+esc(p.name)+'</td><td class="num"><b>'+brl(p.price)+'</b>/'+esc(p.unit||'un')+'</td></tr>';
+        return '<tr><td>'+esc(p.sku||'—')+'</td><td>'+esc(p.name)+(promoAtiva(p)?' 🔥':'')+'</td><td class="num">'+(promoAtiva(p)?'<span class="preco-de">'+brl(p.price)+'</span> <b class="preco-por">'+brl(precoAtual(p))+'</b>':'<b>'+brl(precoAtual(p))+'</b>')+'/'+esc(p.unit||'un')+'</td></tr>';
       }).join('')+'</tbody></table>';
   }).join('');
   return '<div class="doc">'
@@ -2418,7 +2457,7 @@ function telaCatalogo(){
     html+='<div class="lista">'+mostrando.map(function(p){
       return '<label class="cat-item"><input type="checkbox" '+(catSel[p.id]?'checked':'')+' onchange="catToggle(\''+p.id+'\',this.checked)">'
         +'<span class="info"><span class="nome">'+esc(p.name)+'</span><br><span class="meta">'+esc(p.category||'Sem categoria')+(p.sku?' · Cód. '+esc(p.sku):'')+' · estoque '+Number(p.stock||0)+' '+esc(p.unit||'un')+'</span></span>'
-        +'<span class="cat-preco">'+brl(p.price)+'<small>/'+esc(p.unit||'un')+'</small></span></label>';
+        +'<span class="cat-preco">'+(promoAtiva(p)?'<span class="preco-de">'+brl(p.price)+'</span> <span class="preco-por">'+brl(precoAtual(p))+'</span> 🔥':brl(precoAtual(p)))+'<small>/'+esc(p.unit||'un')+'</small></span></label>';
     }).join('')+'</div>';
     if(mostrando.length<lista.length)
       html+='<button type="button" class="btn sec bloco est-mais" onclick="catMostrarMais()">Mostrar mais '+(lista.length-mostrando.length)+' produtos</button>';
@@ -2526,7 +2565,7 @@ function formDevolucaoAvulsa(){
     +'<p style="color:var(--cinza);font-weight:650">Pra quando a venda não está no app. Um item por vez — repita se forem vários.</p>'
     +campoSel('Cliente','dev-cliente','<option value="">— sem cliente —</option>'+opcoes(S.customers,''))
     +'<label>Produto</label><select id="dev-produto" onchange="devAvulsaProdutoMudou()"><option value="">— produto —</option>'
-    +S.products.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+brl(p.price)+')</option>';}).join('')+'</select>'
+    +S.products.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+brl(precoAtual(p))+')</option>';}).join('')+'</select>'
     +'<div class="linha2"><div>'+campo('Quantidade devolvida','dev-qty','number',1,'step="any" min="0"')+'</div>'
     +'<div>'+campo('Valor unitário (R$)','dev-preco','text','','inputmode="decimal" placeholder="0,00"')+'</div></div>'
     +'<label class="dev-danificado"><input type="checkbox" id="dev-dmg"> Danificado — não voltar pro estoque</label>'
@@ -2538,7 +2577,7 @@ function formDevolucaoAvulsa(){
 function devAvulsaProdutoMudou(){
   var p=prod(val('dev-produto'));
   var e=document.getElementById('dev-preco');
-  if(p&&e)e.value=Number(p.price||0).toFixed(2).replace('.',',');
+  if(p&&e)e.value=precoAtual(p).toFixed(2).replace('.',',');
 }
 function salvarDevolucaoAvulsa(){
   var p=prod(val('dev-produto'));
@@ -2656,6 +2695,332 @@ function telaDevolucoes(){
         :'<span class="selo cinza">cancelada</span>')
       +'</div>';
   }).join('')+'</div>';
+  return html;
+}
+
+/* ---------- Curva ABC dos produtos ---------- */
+var abcPeriodo='90',abcClasse='A',abcLimite=100;
+function abcPeriodoMudou(t){abcPeriodo=t;abcLimite=100;render();}
+function abcClasseMudou(c){abcClasse=c;abcLimite=100;render();}
+function abcMostrarMais(){abcLimite+=100;render();}
+function abcIntervalo(){
+  var h=hoje();
+  if(abcPeriodo==='30')return{de:addDias(h,-29),ate:h,rot:'últimos 30 dias'};
+  if(abcPeriodo==='ano')return{de:h.slice(0,4)+'-01-01',ate:h,rot:'este ano'};
+  if(abcPeriodo==='tudo')return{de:'0001-01-01',ate:'9999-12-31',rot:'tudo que já foi registrado'};
+  return{de:addDias(h,-89),ate:h,rot:'últimos 90 dias'};
+}
+/* Faturamento de itens por produto no período, líquido de devoluções
+   (mesma base das métricas: venda cancelada fora, devolução desconta).
+   A = produtos que, somados do maior pro menor, chegam a ~80% do
+   faturamento; B = próximos ~15%; C = o resto, incluindo produto com
+   estoque que não vendeu no período. */
+function abcCalcular(){
+  var iv=abcIntervalo(),mapa={};
+  function entrada(it){
+    var chave=it.productId||('nome:'+it.name);
+    if(!mapa[chave]){
+      var p=it.productId?prod(it.productId):null;
+      mapa[chave]={chave:chave,productId:it.productId||'',p:p,nome:p?p.name:it.name,
+        unit:it.unit||(p?p.unit:'un'),qty:0,fat:0};
+    }
+    return mapa[chave];
+  }
+  vendasAtivas().filter(function(v){return v.date>=iv.de&&v.date<=iv.ate;}).forEach(function(v){
+    (v.items||[]).forEach(function(it){
+      var e=entrada(it),q=Number(it.qty||0);
+      e.qty+=q;e.fat+=q*Number(it.price||0);
+    });
+  });
+  devolucoesAtivas().filter(function(d){return d.date>=iv.de&&d.date<=iv.ate;}).forEach(function(d){
+    (d.items||[]).forEach(function(it){
+      var e=entrada(it),q=Number(it.qty||0);
+      e.qty-=q;e.fat-=q*Number(it.price||0);
+    });
+  });
+  var vendidos=Object.keys(mapa).map(function(k){return mapa[k];})
+    .filter(function(e){return e.fat>0.004;})
+    .sort(function(a,b){return b.fat-a.fat||String(a.nome).localeCompare(String(b.nome),'pt-BR');});
+  var total=vendidos.reduce(function(s,e){return s+e.fat;},0);
+  var acumulado=0;
+  vendidos.forEach(function(e){
+    var antes=total>0?acumulado/total*100:0;
+    e.pct=total>0?e.fat/total*100:0;
+    acumulado+=e.fat;
+    e.acumulado=total>0?acumulado/total*100:0;
+    e.classe=antes<80?'A':(antes<95?'B':'C');
+    e.semVenda=false;
+  });
+  var idsVendidos={};
+  vendidos.forEach(function(e){if(e.productId)idsVendidos[e.productId]=1;});
+  /* C também recebe: produto com estoque que não vendeu no período e
+     produto cuja venda foi toda devolvida (líquido zero ou negativo). */
+  var resto=Object.keys(mapa).map(function(k){return mapa[k];})
+    .filter(function(e){return !(e.fat>0.004);})
+    .map(function(e){e.classe='C';e.pct=0;e.acumulado=null;e.semVenda=true;return e;});
+  S.products.forEach(function(p){
+    if(Number(p.stock||0)>0&&!idsVendidos[p.id]&&!mapa[p.id])
+      resto.push({chave:p.id,productId:p.id,p:p,nome:p.name,unit:p.unit||'un',qty:0,fat:0,classe:'C',pct:0,acumulado:null,semVenda:true});
+  });
+  resto.sort(function(a,b){
+    var va=a.p?Number(a.p.stock||0)*Number(a.p.cost||0):0;
+    var vb=b.p?Number(b.p.stock||0)*Number(b.p.cost||0):0;
+    return vb-va||String(a.nome).localeCompare(String(b.nome),'pt-BR');
+  });
+  var classes={A:[],B:[],C:[]};
+  vendidos.forEach(function(e){classes[e.classe].push(e);});
+  resto.forEach(function(e){classes.C.push(e);});
+  function resumo(lista){
+    var fat=lista.reduce(function(s,e){return s+Math.max(0,e.fat);},0);
+    return{n:lista.length,fat:fat,pct:total>0?fat/total*100:0};
+  }
+  return{iv:iv,total:total,classes:classes,
+    resumo:{A:resumo(classes.A),B:resumo(classes.B),C:resumo(classes.C)},
+    nVendas:vendasAtivas().filter(function(v){return v.date>=iv.de&&v.date<=iv.ate;}).length};
+}
+function abcExportar(){
+  var r=abcCalcular();
+  if(!(r.total>0)){alert('Ainda sem vendas suficientes neste período pra montar a curva ABC.');return;}
+  var linhas=[['Classe','Código','Produto','Categoria','Qtd vendida','Faturamento','% do faturamento','% acumulado','Estoque atual']];
+  ['A','B','C'].forEach(function(c){
+    r.classes[c].forEach(function(e){
+      linhas.push([c,e.p?(e.p.sku||''):'',e.nome,e.p?(e.p.category||''):'',
+        e.qty,Math.max(0,e.fat).toFixed(2),e.pct.toFixed(1).replace('.',','),
+        e.acumulado==null?'':e.acumulado.toFixed(1).replace('.',','),
+        e.p?Number(e.p.stock||0):'']);
+    });
+  });
+  baixar('curva-abc-mr-construcao.csv',csv(linhas));
+}
+function telaAbc(){
+  var r=abcCalcular();
+  var chips=[['30','30 dias'],['90','90 dias'],['ano','Este ano'],['tudo','Tudo']];
+  var html=''+cabecalho('🏆','Curva ABC','Os produtos campeões de venda — e os que quase não giram')
+    +'<div class="met-chips">'+chips.map(function(c){
+      return '<button type="button" class="met-chip'+(abcPeriodo===c[0]?' ativo':'')+'" onclick="abcPeriodoMudou(\''+c[0]+'\')">'+c[1]+'</button>';
+    }).join('')+'</div>'
+    +'<p class="est-regra">Como funciona: <b>A</b> = poucos produtos que somam até <b>~80%</b> do faturamento de itens ('+esc(r.iv.rot)+', já descontando devoluções) — campeão não pode faltar. '
+    +'<b>B</b> = próximos <b>~15%</b>. <b>C</b> = o resto, incluindo produto com estoque que não vendeu no período.</p>';
+  if(!(r.total>0)){
+    return html+'<div class="vazio met-vazio">🏆 Ainda sem vendas suficientes neste período pra montar a curva ABC.<br>'
+      +'Conforme as vendas entrarem no app, os campeões aparecem aqui sozinhos.'
+      +'<div class="acoes" style="justify-content:center"><button class="btn" onclick="formVenda()">＋ Nova venda</button></div></div>';
+  }
+  var rotulos={A:'Campeões · ~80% do faturamento',B:'Meio de campo · ~15%',C:'Giro baixo e sem venda no período'};
+  html+='<div class="abc-cards">'+['A','B','C'].map(function(c){
+    var x=r.resumo[c];
+    return '<button type="button" class="abc-card classe-'+c.toLowerCase()+(abcClasse===c?' ativo':'')+'" onclick="abcClasseMudou(\''+c+'\')">'
+      +'<div class="letra">Classe '+c+'</div><div class="val">'+brl(x.fat)+' <small style="font-size:13px">('+x.pct.toFixed(0)+'%)</small></div>'
+      +'<small>'+x.n+' produto(s) · '+rotulos[c]+'</small></button>';
+  }).join('')+'</div>'
+    +'<p class="met-periodo-rot">Faturamento de itens no período: <b>'+brl(r.total)+'</b> · '+r.nVendas+' venda(s)</p>'
+    +'<div class="acoes"><button class="btn sec" onclick="abcExportar()">⬇️ Exportar curva ABC (CSV)</button>'
+    +'<button class="btn sec" onclick="ir(\'reposicao\')">🔁 Lista de reposição</button>'
+    +'<button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado</button></div>';
+  var lista=r.classes[abcClasse],mostrando=lista.slice(0,abcLimite);
+  html+='<h3>Classe '+abcClasse+' — '+lista.length+' produto(s)</h3>';
+  if(!lista.length)return html+vazio('Nenhum produto na classe '+abcClasse+' neste período.');
+  html+='<div class="lista">'+mostrando.map(function(e){
+    var p=e.p,st=p?estoqueStatus(p):'ok';
+    var alerta='';
+    if(abcClasse==='A'&&p&&st!=='ok')
+      alerta='<span class="selo vermelho">'+(st==='sem'?'🔴 Campeão sem estoque!':'⚠️ Campeão com estoque baixo')+'</span>';
+    else if(p&&st==='sem')alerta='<span class="selo vermelho">🔴 Sem estoque</span>';
+    else if(p&&st==='baixo')alerta='<span class="selo">⚠️ Estoque baixo</span>';
+    return '<div class="est-item '+(st==='ok'?'':st)+'"><div class="info">'
+      +'<div class="nome">'+esc(e.nome)+'</div>'
+      +'<div class="meta">'+(p?esc(p.category||'Sem categoria'):'produto fora do cadastro')+(p&&p.sku?' · Cód. '+esc(p.sku):'')+'</div>'
+      +'<div class="precos">'+(e.semVenda
+          ?(e.fat<=-0.004||e.qty<0?'Venda toda devolvida no período':'Sem venda no período')
+          :'Vendeu <b>'+e.qty.toLocaleString('pt-BR')+' '+esc(e.unit)+'</b> · <b>'+brl(e.fat)+'</b> · '+e.pct.toFixed(1).replace('.',',')+'% do faturamento · acumulado '+e.acumulado.toFixed(1).replace('.',',')+'%')
+      +'</div>'
+      +((alerta||(p&&promoAtiva(p)))?'<div class="est-selos">'+alerta+(p?seloPromo(p):'')+'</div>':'')
+      +'</div>'
+      +'<div class="est-qtd"><b>'+(p?Number(p.stock||0):'—')+'</b><small>'+esc(e.unit)+' em estoque</small></div>'
+      +(abcClasse==='A'&&p&&st!=='ok'?'<div class="est-acoes"><button class="btn peq" onclick="ir(\'reposicao\')">🔁 Repor</button></div>':'')
+      +'</div>';
+  }).join('')+'</div>';
+  if(mostrando.length<lista.length)
+    html+='<button type="button" class="btn sec bloco est-mais" onclick="abcMostrarMais()">Mostrar mais '+(lista.length-mostrando.length)+' produtos</button>';
+  return html;
+}
+
+/* ---------- Material parado e promoções ---------- */
+var parDias=60,parGrupo='todos',parPrecoTemp={},parClienteId='',parLimite=60;
+function parDiasMudou(d){parDias=d;parLimite=60;render();}
+function parGrupoMudou(g){parGrupo=g;parLimite=60;render();}
+function parMostrarMais(){parLimite+=60;render();}
+function parUltimasVendas(){
+  var mapa={},primeira='',nVendas=0;
+  vendasAtivas().forEach(function(v){
+    if(!v.date)return;
+    nVendas++;
+    if(!primeira||v.date<primeira)primeira=v.date;
+    (v.items||[]).forEach(function(it){
+      if(it.productId&&(!mapa[it.productId]||v.date>mapa[it.productId]))mapa[it.productId]=v.date;
+    });
+  });
+  return{mapa:mapa,primeira:primeira,nVendas:nVendas};
+}
+/* Sugestão de desconto: 10% (30+ dias), 15% (60+), 20% (90+ ou nunca
+   vendeu), limitada pela margem — nunca sugere abaixo do custo. */
+function parSugestao(p,diasParado){
+  var preco=Number(p.price||0),custo=Number(p.cost||0);
+  if(!(preco>0))return{desconto:0,preco:0,apertada:false};
+  var base=diasParado==null||diasParado>=90?20:(diasParado>=60?15:10);
+  var maxDesc=custo>0&&preco>custo?Math.floor((1-custo/preco)*100):(custo>0?0:base);
+  var desconto=Math.min(base,Math.max(0,maxDesc));
+  return{desconto:desconto,preco:Math.round(preco*(1-desconto/100)*100)/100,apertada:desconto<base};
+}
+function parItens(){
+  var uv=parUltimasVendas(),h=hoje();
+  var itens=S.products.filter(function(p){return Number(p.stock||0)>0;}).map(function(p){
+    var ultima=uv.mapa[p.id]||'';
+    var dias=ultima?diffDias(ultima,h):null;
+    return{p:p,ultima:ultima,dias:dias,valorParado:Number(p.stock||0)*Number(p.cost||0),
+      sugestao:parSugestao(p,dias)};
+  }).filter(function(x){
+    if(parGrupo==='nunca')return !x.ultima;
+    if(parGrupo==='semvenda')return !!x.ultima&&x.dias>=parDias;
+    return !x.ultima||x.dias>=parDias;
+  });
+  itens.sort(function(a,b){return b.valorParado-a.valorParado||String(a.p.name).localeCompare(String(b.p.name),'pt-BR');});
+  return{itens:itens,primeira:uv.primeira,nVendas:uv.nVendas};
+}
+function parPrecoVal(p,sugestao){
+  return parPrecoTemp[p.id]!=null?Number(parPrecoTemp[p.id]):sugestao.preco;
+}
+function parPrecoMudou(id,valor){
+  parPrecoTemp[id]=Math.max(0,parseFloat(String(valor).replace(',','.'))||0);
+  render();
+}
+function parAplicar(id){
+  var p=prod(id);if(!p)return;
+  var preco=Number(p.price||0);
+  if(!(preco>0)){alert('Este produto ainda não tem preço de venda. Coloque o preço no Estoque antes de fazer promoção.');return;}
+  var el=document.getElementById('par-preco-'+id);
+  var promo=el?Math.max(0,parseFloat(String(el.value).replace(',','.'))||0):parPrecoVal(p,parSugestao(p,null));
+  if(!(promo>0)){alert('Informe o preço promocional.');return;}
+  if(promo>=preco){alert('O preço promocional precisa ser menor que o preço normal ('+brl(preco)+').');return;}
+  if(Number(p.cost||0)>0&&promo<Number(p.cost)&&!confirm('⚠️ '+brl(promo)+' está ABAIXO do custo ('+brl(p.cost)+').\nAplicar a promoção mesmo assim?'))return;
+  var ateEl=document.getElementById('par-ate-'+id);
+  p.promoPrice=Math.round(promo*100)/100;
+  p.promoUntil=ateEl&&ateEl.value?ateEl.value:addDias(hoje(),15);
+  delete parPrecoTemp[id];
+  salvar();render();
+}
+function parEncerrar(id,voltarEstoque){
+  var p=prod(id);if(!p)return;
+  if(!confirm('Encerrar a promoção de '+p.name+'? O preço volta para '+brl(p.price)+'.'))return;
+  delete p.promoPrice;delete p.promoUntil;
+  salvar();fecharModal();
+  if(voltarEstoque)ir('estoque');else render();
+}
+function parPromocoesAtivas(){
+  return S.products.filter(promoAtiva)
+    .sort(function(a,b){return String(a.name).localeCompare(String(b.name),'pt-BR');});
+}
+function parTexto(){
+  var promos=parPromocoesAtivas();
+  if(!promos.length)return '';
+  var linhas=['🔥 *PROMOÇÕES — '+(S.settings.storeName||'MR Construção')+'*','📅 '+fmtData(hoje()),''];
+  promos.forEach(function(p){
+    var desc=Number(p.price)>0?Math.round((1-precoAtual(p)/Number(p.price))*100):0;
+    linhas.push('• '+p.name+' — de '+brl(p.price)+' por *'+brl(precoAtual(p))+'*/'+(p.unit||'un')+(desc>0?' ('+desc+'% OFF)':''));
+  });
+  linhas.push('');
+  linhas.push('Promoção por tempo limitado e enquanto durar o estoque. Chama a gente! 🏗️');
+  return linhas.join('\n');
+}
+function parClienteMudou(id){parClienteId=id;}
+function parEnviar(){
+  if(!parPromocoesAtivas().length){alert('Nenhuma promoção ativa pra enviar. Aplique uma promoção primeiro.');return;}
+  var c=cliente(parClienteId);
+  if(!c){alert('Escolha o cliente que vai receber as promoções.');return;}
+  if(!String(c.phone||'').replace(/\D/g,'')){
+    if(confirm(c.name+' não tem telefone/WhatsApp cadastrado. Quer editar o cliente agora para colocar o número?'))formCliente(c.id);
+    return;
+  }
+  whats(c.phone,parTexto());
+}
+function parCopiar(){
+  if(!parPromocoesAtivas().length){alert('Nenhuma promoção ativa pra copiar. Aplique uma promoção primeiro.');return;}
+  copiarTexto(parTexto());
+}
+function telaParados(){
+  var r=parItens(),promos=parPromocoesAtivas();
+  var valorParado=r.itens.reduce(function(s,x){return s+x.valorParado;},0);
+  var html=''+cabecalho('🔥','Material parado','Promoção pra girar o estoque que não vende');
+  /* Promoções ativas: sempre visíveis, mesmo sem venda nenhuma ainda. */
+  if(promos.length){
+    html+='<div class="par-promo"><b>🔥 '+promos.length+' promoção(ões) ativa(s)</b> — a venda e o catálogo já usam o preço promocional.</div>'
+      +'<div class="lista">'+promos.map(function(p){
+        return '<div class="est-item"><div class="info"><div class="nome">'+esc(p.name)+'</div>'
+          +'<div class="precos"><span class="preco-de">'+brl(p.price)+'</span> → <b class="preco-por">'+brl(precoAtual(p))+'</b>/'+esc(p.unit||'un')
+          +(p.promoUntil?' · até '+fmtData(p.promoUntil):'')+' · estoque '+Number(p.stock||0)+' '+esc(p.unit||'un')+'</div>'
+          +'<div class="est-selos">'+seloPromo(p)+'</div></div>'
+          +'<div class="est-acoes"><button class="btn sec peq" onclick="parEncerrar(\''+p.id+'\')">Encerrar</button></div></div>';
+      }).join('')+'</div>'
+      +'<label>Enviar promoções pra qual cliente?</label><select id="par-cliente" onchange="parClienteMudou(this.value)">'
+      +'<option value="">— escolha o cliente —</option>'
+      +S.customers.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===parClienteId?' selected':'')+'>'+esc(c.name)+(c.phone?' · '+esc(c.phone):' · sem WhatsApp')+'</option>';}).join('')
+      +'</select>'
+      +'<div class="acoes"><button class="btn" onclick="parEnviar()">💬 Enviar promoções no WhatsApp</button>'
+      +'<button class="btn sec" onclick="parCopiar()">📋 Copiar lista</button></div>'
+      +'<div class="cat-previa">'+esc(parTexto())+'</div>';
+  }
+  if(!r.nVendas){
+    return html+'<div class="vazio met-vazio">🔥 Ainda sem vendas registradas no app.<br>'
+      +'Sem histórico de venda não dá pra saber o que está parado — os produtos do estoque importado podem ter vendido antes, fora do app. '
+      +'Conforme as vendas entrarem, o material parado aparece aqui com sugestão de promoção.'
+      +'<div class="acoes" style="justify-content:center"><button class="btn" onclick="formVenda()">＋ Nova venda</button></div></div>';
+  }
+  var chipsDias=[[30,'30 dias'],[60,'60 dias'],[90,'90 dias']];
+  var chipsGrupo=[['todos','Todos'],['semvenda','Sem venda no período'],['nunca','Nunca vendeu aqui']];
+  html+='<p class="est-regra">Parado = com estoque e sem vender há pelo menos o período escolhido. '
+    +'Registros de venda no app desde <b>'+fmtData(r.primeira)+'</b> — “nunca vendeu aqui” pode ter vendido antes do app, confira antes de dar desconto.</p>'
+    +'<div class="met-chips">'+chipsDias.map(function(c){
+      return '<button type="button" class="met-chip'+(parDias===c[0]?' ativo':'')+'" onclick="parDiasMudou('+c[0]+')">'+c[1]+'</button>';
+    }).join('')+'</div>'
+    +'<div class="met-chips">'+chipsGrupo.map(function(c){
+      return '<button type="button" class="met-chip'+(parGrupo===c[0]?' ativo':'')+'" onclick="parGrupoMudou(\''+c[0]+'\')">'+c[1]+'</button>';
+    }).join('')+'</div>'
+    +'<div class="grid">'
+    +'<div class="card"><span class="icone">📦</span><div class="rot">Produtos parados</div><div class="val">'+r.itens.length+'</div><small>com estoque, sem girar</small></div>'
+    +'<div class="card destaque"><span class="icone">💰</span><div class="rot">Valor parado</div><div class="val">'+brl(valorParado)+'</div><small>pelo custo — dinheiro dormindo na prateleira</small></div>'
+    +'<div class="card"><span class="icone">🔥</span><div class="rot">Promoções ativas</div><div class="val">'+promos.length+'</div><small>preço promocional valendo</small></div>'
+    +'</div>';
+  if(!r.itens.length)
+    return html+vazio('Nenhum material parado neste filtro. Estoque girando! 🎉');
+  var mostrando=r.itens.slice(0,parLimite);
+  html+='<p class="met-periodo-rot">Mostrando '+mostrando.length+' de '+r.itens.length+' produto(s) parado(s), do maior valor parado pro menor</p>'
+    +'<div class="lista">'+mostrando.map(function(x){
+      var p=x.p,preco=Number(p.price||0),custo=Number(p.cost||0);
+      var margem=preco>0?Math.round((preco-custo)/preco*100):null;
+      var promoVal=parPrecoVal(p,x.sugestao);
+      var abaixoCusto=custo>0&&promoVal>0&&promoVal<custo;
+      var descAtual=preco>0&&promoVal>0?Math.round((1-promoVal/preco)*100):0;
+      return '<div class="est-item"><div class="info"><div class="nome">'+esc(p.name)+'</div>'
+        +'<div class="meta">'+esc(p.category||'Sem categoria')+(p.sku?' · Cód. '+esc(p.sku):'')+' · estoque <b>'+Number(p.stock||0)+' '+esc(p.unit||'un')+'</b></div>'
+        +'<div class="precos">Parado: <b>'+brl(x.valorParado)+'</b> (custo) · Preço <b>'+(preco>0?brl(preco):'— sem preço')+'</b>'
+        +(margem!==null?' · Margem <b>'+margem+'%</b>':'')
+        +'<br>'+(x.ultima?'Última venda: <b>'+fmtData(x.ultima)+'</b> ('+x.dias+' dia(s) atrás)':'<b>Nunca vendeu aqui</b> no app')+'</div>'
+        +(promoAtiva(p)
+          ?'<div class="est-selos">'+seloPromo(p)+'</div><div class="precos">Promoção ativa: <span class="preco-de">'+brl(preco)+'</span> → <b class="preco-por">'+brl(precoAtual(p))+'</b></div>'
+            +'<div class="acoes"><button class="btn sec peq" onclick="parEncerrar(\''+p.id+'\')">Encerrar promoção</button></div>'
+          :(preco>0
+            ?'<div class="precos">Sugestão: <b>'+x.sugestao.desconto+'% OFF</b> → <b>'+brl(x.sugestao.preco)+'</b>'
+              +(x.sugestao.apertada?' <small>(desconto limitado pela margem pra não furar o custo)</small>':'')+'</div>'
+              +'<div class="par-form"><div><label>Preço promocional (R$)</label>'
+              +'<input id="par-preco-'+p.id+'" type="number" step="any" min="0" value="'+promoVal+'" onchange="parPrecoMudou(\''+p.id+'\',this.value)"></div>'
+              +'<div><label>Válida até</label><input id="par-ate-'+p.id+'" type="date" value="'+addDias(hoje(),15)+'"></div>'
+              +'<button class="btn peq" onclick="parAplicar(\''+p.id+'\')">🔥 Aplicar'+(descAtual>0?' ('+descAtual+'% OFF)':'')+'</button></div>'
+              +(abaixoCusto?'<p class="neg" style="font-weight:800;margin:6px 0 0">⚠️ Preço abaixo do custo ('+brl(custo)+') — você perde dinheiro em cada unidade.</p>':'')
+            :'<p class="neg" style="font-weight:800;margin:6px 0 0">Sem preço de venda — coloque o preço no Estoque pra poder fazer promoção.</p>'))
+        +'</div></div>';
+    }).join('')+'</div>';
+  if(mostrando.length<r.itens.length)
+    html+='<button type="button" class="btn sec bloco est-mais" onclick="parMostrarMais()">Mostrar mais '+(r.itens.length-mostrando.length)+' produtos</button>';
   return html;
 }
 
@@ -2932,6 +3297,7 @@ function telaRelatorios(){
   vendasAtivas().forEach(function(v){(v.items||[]).forEach(function(it){vendidos[it.productId]=1;});});
   var parado=S.products.filter(function(p){return Number(p.stock||0)>0&&!vendidos[p.id];})
     .sort(function(a,b){return Number(b.stock)*Number(b.cost||0)-Number(a.stock)*Number(a.cost||0);});
+  html+='<div class="acoes"><button class="btn sec" onclick="ir(\'abc\')">🏆 Curva ABC dos produtos</button><button class="btn sec" onclick="ir(\'parados\')">🔥 Material parado e promoções</button></div>';
   html+='<h3>Material parado (em estoque, sem venda)</h3>'
     +(parado.length?'<div class="lista">'+parado.slice(0,8).map(function(p){
         return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+p.stock+' '+esc(p.unit)+' · '+brl(Number(p.stock)*Number(p.cost||0))+' parado</small></div></div>';
