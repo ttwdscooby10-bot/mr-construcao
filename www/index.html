@@ -870,13 +870,42 @@ function itemVenda(v){
     +(v.status!=='ativa'?'<span class="selo cinza">'+v.status+'</span>':'')
     +(Number(v.creditUsed)>0?'<span class="selo verde">crédito '+brl(v.creditUsed)+'</span>':'')
     +(v.status==='ativa'?'<button class="btn sec peq" onclick="formDevolucaoVenda(\''+v.id+'\')">↩️ Devolver</button>':'')
+    +'<button class="btn sec peq" onclick="notaVenda(\''+v.id+'\')">🧾 Emitir nota</button>'
     +'<button class="btn sec peq" onclick="reciboVenda(\''+v.id+'\')">🖨️ Recibo</button>'
     +'<button class="btn sec peq" onclick="detalheVenda(\''+v.id+'\')">Ver</button></div>';
+}
+/* Card do caixa do dia no topo de Vendas: mesmo registro da aba Caixa
+   (sessaoHoje/esperadoCaixa), abrir/fechar aqui reflete lá e vice-versa. */
+function horaAtual(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function cardCaixaVendas(){
+  var s=sessaoHoje();
+  if(!s){
+    return '<div class="card destaque"><span class="icone">💵</span><div class="rot">Caixa do dia</div>'
+      +'<p style="margin:6px 0">A loja ainda não abriu o caixa de hoje.</p>'
+      +campoValor('Valor inicial em dinheiro na gaveta (R$)','cx-abertura-vendas','','Quanto tem de troco ao abrir, ex.: 200,00')
+      +'<button class="btn bloco" onclick="abrirCaixa(\'cx-abertura-vendas\')">▶️ Início de caixa — abrir a loja</button></div>';
+  }
+  var e=esperadoCaixa(s);
+  if(s.status==='aberto'){
+    return '<div class="card"><span class="icone">💵</span><div class="rot">Caixa aberto'+(s.openedAt?' às '+esc(s.openedAt):' hoje')+'</div>'
+      +'<div class="grid" style="margin-top:8px">'
+      +'<div class="card"><div class="rot">Valor inicial</div><div class="val">'+brl(s.opening)+'</div></div>'
+      +'<div class="card"><div class="rot">Vendas em dinheiro hoje</div><div class="val pos">'+brl(e.vendasDinheiro)+'</div></div>'
+      +'<div class="card"><div class="rot">💵 Esperado no caixa</div><div class="val">'+brl(e.esperado)+'</div></div></div>'
+      +((e.sangria||e.saidasDinheiro||e.reforco)?'<p><small>Sangrias '+brl(e.sangria)+' · Saídas em dinheiro '+brl(e.saidasDinheiro||0)+' · Reforços '+brl(e.reforco)+' já estão na conta do esperado.</small></p>':'')
+      +campoValor('Valor contado ao fechar (R$)','cx-contado-vendas','','Conte o dinheiro da gaveta e digite aqui, ex.: 850,50')
+      +'<button class="btn bloco" onclick="fecharCaixa(\'cx-contado-vendas\')">⏹️ Fim de caixa — fechar a loja</button>'
+      +'<div class="acoes"><button class="btn sec" onclick="ir(\'caixa\')">Ver caixa do dia (sangria/reforço)</button></div></div>';
+  }
+  var diferenca=Number(s.counted||0)-e.esperado;
+  return '<div class="card"><span class="icone">💵</span><div class="rot">Caixa de hoje fechado'+(s.closedAt?' às '+esc(s.closedAt):'')+'</div>'
+    +'<p style="margin:6px 0">Inicial <b>'+brl(s.opening)+'</b> · Vendas em dinheiro <b>'+brl(e.vendasDinheiro)+'</b> · Esperado <b>'+brl(e.esperado)+'</b> · Contado <b>'+brl(s.counted)+'</b> · Diferença <b class="'+(diferenca<0?'neg':'pos')+'">'+brl(diferenca)+(diferenca>0?' (sobra)':diferenca<0?' (falta)':' (bateu certinho)')+'</b></p>'
+    +'<div class="acoes"><button class="btn sec" onclick="ir(\'caixa\')">Ver / apagar na aba Caixa</button></div></div>';
 }
 function telaVendas(){
   var lista=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
   if(filtro)lista=lista.filter(function(v){var c=cliente(v.customerId);return JSON.stringify(v).toLowerCase().indexOf(filtro.toLowerCase())>=0||(c&&c.name.toLowerCase().indexOf(filtro.toLowerCase())>=0);});
-  return ''+cabecalho('🧾','Vendas','Registre vendas e acompanhe o histórico da loja')+'<input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+  return ''+cabecalho('🧾','Vendas','Registre vendas e acompanhe o histórico da loja')+cardCaixaVendas()+'<input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
     +'<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="ir(\'devolucoes\')">↩️ Trocas e devoluções</button></div>'
     +(lista.length?'<div class="lista">'+lista.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda registrada ainda.'));
 }
@@ -1112,7 +1141,7 @@ function salvarVenda(){
   }
   S.sales.push(v);
   if(v.quoteId){var q=S.quotes.filter(function(x){return x.id===v.quoteId;})[0];if(q)q.status='vendido';}
-  salvar();fecharModal();ir('vendas');
+  salvar();fecharModal();ir('vendas');ofertaNotaVenda(v.id);
 }
 function detalheVenda(id){
   var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
@@ -1121,7 +1150,7 @@ function detalheVenda(id){
     +'<p>'+(c?'<b>'+esc(c.name)+'</b><br>':'')+esc(nomePag(v.payment))+(v.obra?'<br>Obra/entrega: '+esc(v.obra):'')+'</p>'
     +v.items.map(function(i){return '<p>'+i.qty+' '+esc(i.unit||'un')+' × '+esc(i.name)+' — '+brl(i.qty*i.price)+'</p>';}).join('')
     +'<p>Desconto: '+brl(v.discount)+'<br>Frete: '+brl(v.freight)+'<br><b>Total: '+brl(totalVenda(v))+'</b>'+(Number(v.creditUsed)>0?'<br>🎟️ Pago com crédito de devolução: '+brl(v.creditUsed)+' · a pagar: '+brl(Math.max(0,totalVenda(v)-Number(v.creditUsed))):'')+(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-Math.max(0,totalVenda(v)-Number(v.creditUsed||0)))):'')+'</p>'
-    +'<div class="acoes"><button class="btn sec" onclick="reciboVenda(\''+v.id+'\')">🖨️ Recibo / PDF</button><button class="btn sec" onclick="criarEntregaVenda(\''+v.id+'\')">🚚 Criar entrega</button></div>'
+    +'<div class="acoes"><button class="btn" onclick="notaVenda(\''+v.id+'\')">🧾 Emitir nota</button><button class="btn sec" onclick="reciboVenda(\''+v.id+'\')">🖨️ Recibo / PDF</button><button class="btn sec" onclick="criarEntregaVenda(\''+v.id+'\')">🚚 Criar entrega</button></div>'
     +(v.status==='ativa'?'<div class="acoes"><button class="btn" onclick="formDevolucaoVenda(\''+v.id+'\')">↩️ Troca / devolução</button><button class="btn perigo" onclick="cancelarVenda(\''+v.id+'\',\'cancelada\')">Cancelar venda</button></div>':'<p><span class="selo cinza">'+v.status+'</span></p>')
     +'<button class="btn sec bloco" onclick="fecharModal()">Fechar</button>');
 }
@@ -1883,11 +1912,12 @@ function documentoHtml(titulo,numero,data,paraRotulo,paraNome,infoExtra,itens,de
     +'<p class="doc-rodape">Obrigado pela preferência! — '+esc(S.settings.storeName||'MR Construção')+'</p>'
     +'</div>';
 }
-function mostrarDocumento(htmlDoc){
+function mostrarDocumento(htmlDoc,botoesExtra){
   var area=document.getElementById('print-area');
   if(area)area.innerHTML=htmlDoc;
   abrirModal('<h3>Documento</h3><div class="doc-preview">'+htmlDoc+'</div>'
     +'<div class="acoes"><button class="btn bloco" onclick="imprimirDocumento()">🖨️ Imprimir / salvar em PDF</button>'
+    +(botoesExtra||'')
     +'<button class="btn sec bloco" onclick="fecharModal()">Fechar</button></div>'
     +'<p><small>No computador, escolha “Salvar como PDF” na tela de impressão. No celular, use a opção de imprimir/compartilhar do aparelho.</small></p>');
 }
@@ -1910,6 +1940,54 @@ function reciboVenda(id){
     +(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-Math.max(0,totalVenda(v)-Number(v.creditUsed||0)))):'')
     +(v.status!=='ativa'?'<br><b>Venda '+esc(v.status)+'</b>':'');
   mostrarDocumento(documentoHtml('Recibo de venda',docNumero('V',v.id,v.date),v.date,'Cliente',c?c.name:'Consumidor',info,itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),''));
+}
+/* Nota de venda: número sequencial próprio, gravado na venda na primeira
+   emissão e estável nas reemissões. Documento de venda, não é NF-e. */
+function numeroNotaVenda(v){
+  if(Number(v.notaNumero)>0)return Number(v.notaNumero);
+  var maior=S.sales.reduce(function(m,x){return Math.max(m,Number(x.notaNumero||0));},0);
+  v.notaNumero=maior+1;salvar();
+  return v.notaNumero;
+}
+function notaNumeroFmt(n){return String(n).padStart(6,'0');}
+function notaInfoPagamento(v){
+  var total=totalVenda(v),restante=Math.max(0,total-Number(v.creditUsed||0));
+  var info='Forma de pagamento: <b>'+esc(nomePag(v.payment))+'</b>';
+  if(v.payment==='parcelado')info+=' em '+Math.max(1,Number(v.installments||1))+'x de '+brl(restante/Math.max(1,Number(v.installments||1)))+(v.dueDate?' · 1ª parcela vence '+fmtData(v.dueDate):'');
+  if(v.payment==='fiado')info+=' · a pagar '+brl(restante)+(v.dueDate?' · vence '+fmtData(v.dueDate):'');
+  if(Number(v.creditUsed)>0)info+='<br>🎟️ Pago com crédito de devolução: '+brl(v.creditUsed)+' · a pagar: '+brl(restante);
+  if(v.received)info+='<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-restante));
+  if(v.obra)info+='<br>Obra/entrega: '+esc(v.obra);
+  if(v.status!=='ativa')info+='<br><b>Venda '+esc(v.status)+'</b>';
+  info+='<br>Emitida em '+fmtData(hoje())+' às '+horaAtual();
+  return info;
+}
+function notaVenda(id){
+  var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
+  var c=cliente(v.customerId),numero=numeroNotaVenda(v);
+  var botoes=(c&&c.phone)?'<button class="btn sec bloco" onclick="whatsNotaVenda(\''+v.id+'\')">💬 Enviar nota no WhatsApp</button>':'';
+  mostrarDocumento(documentoHtml('Nota de venda',notaNumeroFmt(numero),v.date,'Cliente',c?c.name:'Consumidor',notaInfoPagamento(v),itensComCodigo(v.items),v.discount,v.freight,totalVenda(v),'Documento de venda para conferência do cliente — <b>não é nota fiscal</b>.'),botoes);
+}
+function whatsNotaVenda(id){
+  var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
+  var c=cliente(v.customerId);
+  if(!c||!c.phone){alert('Cliente sem WhatsApp cadastrado.');return;}
+  var numero=numeroNotaVenda(v);
+  var linhas=['🧱 *'+(S.settings.storeName||'MR Construção')+'* — Nota de venda nº '+notaNumeroFmt(numero),'📅 '+fmtData(v.date),''];
+  v.items.forEach(function(i){linhas.push('• '+i.qty+' '+esc(i.unit||'un')+' '+i.name+' — '+brl(Number(i.qty||0)*Number(i.price||0)));});
+  if(Number(v.discount)>0)linhas.push('Desconto: − '+brl(v.discount));
+  if(Number(v.freight)>0)linhas.push('Frete/entrega: '+brl(v.freight));
+  linhas.push('*TOTAL: '+brl(totalVenda(v))+'*','Pagamento: '+nomePag(v.payment)+(v.payment==='parcelado'?' em '+Math.max(1,Number(v.installments||1))+'x':'')+(v.payment==='fiado'&&v.dueDate?' · vence '+fmtData(v.dueDate):''));
+  if(v.obra)linhas.push('Obra/entrega: '+v.obra);
+  linhas.push('','Obrigado pela preferência! Documento de venda, não é nota fiscal.');
+  whats(c.phone,linhas.join('\n'));
+}
+function ofertaNotaVenda(id){
+  var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
+  abrirModal('<h3>✅ Venda salva!</h3><p>Total: <b>'+brl(totalVenda(v))+'</b> · '+esc(nomePag(v.payment))+'</p>'
+    +'<p>Quer emitir a nota de venda agora?</p>'
+    +'<div class="acoes"><button class="btn bloco" onclick="notaVenda(\''+v.id+'\')">🧾 Emitir nota</button>'
+    +'<button class="btn sec bloco" onclick="fecharModal()">Agora não</button></div>');
 }
 function docOrcamento(id){
   var q=S.quotes.filter(function(x){return x.id===id;})[0];if(!q)return;
@@ -2589,7 +2667,7 @@ function telaCaixa(){
   var html=''+cabecalho('💵','Caixa do dia','Abertura, sangrias, reforços e fechamento')+'';
   if(!s){
     html+='<div class="card"><p>O caixa de hoje ainda não foi aberto.</p>'+campoValor('Valor de abertura (troco inicial) (R$)','cx-abertura','','Quanto tem na gaveta ao abrir, ex.: 200,00')
-      +'<button class="btn bloco" onclick="abrirCaixa()">Abrir caixa</button></div>';
+      +'<button class="btn bloco" onclick="abrirCaixa()">▶️ Início de caixa — abrir a loja</button></div>';
   }else{
     var e=esperadoCaixa(s);
     html+='<div class="grid"><div class="card"><div class="rot">Abertura</div><div class="val">'+brl(s.opening)+'</div></div>'
@@ -2601,7 +2679,7 @@ function telaCaixa(){
     if(s.status==='aberto'){
       html+='<div class="acoes"><button class="btn" onclick="formSaida()">💸 Nova saída</button><button class="btn sec" onclick="formMovCaixa(\'sangria\')">Sangria (retirar)</button><button class="btn sec" onclick="formMovCaixa(\'reforco\')">Reforço (colocar)</button></div>'
         +'<div class="card">'+campoValor('Valor contado no fechamento (R$)','cx-contado','','Conte o dinheiro da gaveta e digite aqui, ex.: 850,50')
-        +'<button class="btn bloco" onclick="fecharCaixa()">Fechar caixa</button></div>';
+        +'<button class="btn bloco" onclick="fecharCaixa()">⏹️ Fim de caixa — fechar a loja</button></div>';
     }else{
       html+='<div class="alerta">Caixa fechado. Contado: <b>'+brl(s.counted)+'</b> · Esperado: <b>'+brl(e.esperado)+'</b> · Diferença: <b>'+brl(Number(s.counted||0)-e.esperado)+'</b></div>';
     }
@@ -2610,8 +2688,9 @@ function telaCaixa(){
   if(historico.length)html+='<h3>Histórico</h3><div class="lista">'+historico.map(function(x){return '<div class="item"><div class="info"><b>'+fmtData(x.date)+'</b><small>Abertura '+brl(x.opening)+(x.status==='fechado'?' · contado '+brl(x.counted):' · aberto')+'</small></div><button class="btn perigo peq" onclick="apagarCaixa(\''+x.id+'\')">🗑️ Apagar</button></div>';}).join('')+'</div>';
   return html;
 }
-function abrirCaixa(){
-  S.cashSessions.push({id:uid(),date:hoje(),opening:num(val('cx-abertura')),status:'aberto',counted:null});
+function abrirCaixa(campoId){
+  if(sessaoHoje()){alert('O caixa de hoje já existe. Veja na aba Caixa do dia.');render();return;}
+  S.cashSessions.push({id:uid(),date:hoje(),opening:num(val(campoId||'cx-abertura')),status:'aberto',counted:null,openedAt:horaAtual(),closedAt:null});
   salvar();render();
 }
 function formMovCaixa(tipo){
@@ -2625,12 +2704,13 @@ function salvarMovCaixa(tipo){
   var a=conta('caixa');if(a)a.balance=Number(a.balance||0)+(tipo==='reforco'?v:-v);
   salvar();fecharModal();render();
 }
-function fecharCaixa(){
-  var s=sessaoHoje();if(!s)return;
-  if(!val('cx-contado').trim()){alert('Digite o valor contado no fechamento (pode ser 0,00).');return;}
-  var contado=num(val('cx-contado')),e=esperadoCaixa(s);
-  if(!confirm('Fechar o caixa?\nEsperado: '+brl(e.esperado)+'\nContado: '+brl(contado)+'\nDiferença: '+brl(contado-e.esperado)))return;
-  s.status='fechado';s.counted=contado;salvar();render();
+function fecharCaixa(campoId){
+  var s=sessaoHoje();if(!s||s.status!=='aberto')return;
+  var campo=campoId||'cx-contado';
+  if(!val(campo).trim()){alert('Digite o valor contado no fechamento (pode ser 0,00).');return;}
+  var contado=num(val(campo)),e=esperadoCaixa(s),diferenca=contado-e.esperado;
+  if(!confirm('Fechar o caixa?\nEsperado: '+brl(e.esperado)+'\nContado: '+brl(contado)+'\nDiferença: '+brl(diferenca)+(diferenca>0?' (sobra)':diferenca<0?' (falta)':' (bateu certinho)')))return;
+  s.status='fechado';s.counted=contado;s.closedAt=horaAtual();salvar();render();
 }
 function apagarCaixa(id){
   var s=S.cashSessions.filter(function(x){return x.id===id;})[0];if(!s)return;
