@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MR Construção — Finanças da Loja</title>
+<style>
+:root{--laranja:#f59e0b;--laranja2:#d97706;--preto:#171717;--fundo:#faf7f2;--card:#fff;--cinza:#6b7280;--borda:#e7e0d4;--verde:#15803d;--vermelho:#dc2626;--azul:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--fundo);color:var(--preto);padding-bottom:86px}
+header{position:sticky;top:0;z-index:20;background:var(--preto);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px}
+header img{width:52px;height:52px;object-fit:cover;border-radius:12px;background:#fff}
+header h1{font-size:19px;margin:0;line-height:1.1}
+header small{color:#fbbf24;font-weight:600}
+main{max-width:860px;margin:0 auto;padding:14px}
+h2{margin:6px 0 12px;font-size:22px}h3{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card .rot{font-size:12px;color:var(--cinza);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.card .val{font-size:22px;font-weight:800;margin-top:4px}
+.pos{color:var(--verde)}.neg{color:var(--vermelho)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--laranja);color:#111;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:800;cursor:pointer;min-height:50px}
+.btn:active{background:var(--laranja2)}
+.btn.sec{background:#fff;border:1px solid var(--borda);color:var(--preto)}
+.btn.perigo{background:#fee2e2;color:var(--vermelho)}
+.btn.peq{padding:8px 12px;min-height:40px;font-size:14px;border-radius:10px}
+.btn.bloco{width:100%}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.lista{display:flex;flex-direction:column;gap:10px}
+.item{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.item img{width:54px;height:54px;object-fit:cover;border-radius:10px}
+.item .info{flex:1;min-width:0}.item b{display:block}
+.item small{color:var(--cinza)}
+.selo{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;background:#fef3c7;color:#92400e}
+.selo.verde{background:#dcfce7;color:#166534}.selo.vermelho{background:#fee2e2;color:#991b1b}.selo.cinza{background:#e5e7eb;color:#374151}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--borda);display:flex}
+nav button{flex:1;background:none;border:0;padding:9px 2px 12px;font-size:12px;font-weight:700;color:var(--cinza);cursor:pointer}
+nav button span{display:block;font-size:21px;line-height:1.15}
+nav button.ativo{color:var(--laranja2)}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:#374151}
+input,select,textarea{width:100%;padding:13px;border:1px solid #d1d5db;border-radius:12px;font-size:16px;background:#fff}
+textarea{min-height:70px}
+.linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+.modal h3{margin-top:0;font-size:20px}
+.vazio{text-align:center;color:var(--cinza);padding:28px 12px;background:#fff;border:1px dashed var(--borda);border-radius:16px}
+.alerta{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin:8px 0}
+.barra{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--laranja)}
+.grafico{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.grafico .col{flex:1;text-align:center;font-size:11px;color:var(--cinza)}
+.grafico .par{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:115px}
+.grafico .b1,.grafico .b2{width:16px;border-radius:5px 5px 0 0;min-height:3px}
+.grafico .b1{background:var(--laranja)}.grafico .b2{background:var(--preto)}
+.menu-mais{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.menu-mais button{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px 10px;font-size:15px;font-weight:800;cursor:pointer}
+.menu-mais span{display:block;font-size:28px;margin-bottom:6px}
+#pin-tela{position:fixed;inset:0;background:var(--preto);color:#fff;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#pin-tela img{width:130px;height:130px;border-radius:24px;object-fit:cover;background:#fff}
+#pin-tela input{max-width:220px;text-align:center;font-size:26px;letter-spacing:8px}
+#sync-status{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+#login-tela{position:fixed;inset:0;background:var(--preto);color:#fff;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;overflow:auto}
+#login-tela img{width:130px;height:130px;border-radius:24px;object-fit:cover;background:#fff}
+#login-tela .caixa{width:100%;max-width:360px;text-align:left}
+#login-tela label{color:#fbbf24}
+#login-msg{min-height:20px;font-size:14px;color:#fde68a}
+.busca{margin-bottom:12px}
+.item-row{display:grid;grid-template-columns:1fr 74px 96px 40px;gap:7px;margin-bottom:8px}
+.item-row input,.item-row select{padding:10px 8px;font-size:15px}
+@media(min-width:700px){.modal{align-items:center;border-radius:20px}.modal-fundo{align-items:center}}
+</style>
+</head>
+<body>
+<div id="pin-tela" style="display:none"></div>
+<div id="login-tela" style="display:none"></div>
+<header>
+  <img id="logo-topo" src="logo.png" alt="Logo da loja">
+  <div><h1 id="nome-loja">MR Construção</h1><small>Finanças da Loja</small></div>
+  <button id="sync-status" onclick="ir('config')" title="Sincronização">…</button>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+'use strict';
+var CHAVE='mrconstrucao_financas_v1';
+var CATEGORIAS=['Cimento e argamassa','Areia e pedra','Tijolo e bloco','Ferro e aço','Madeira','Ferramentas','Elétrica','Hidráulica','Tintas','Pisos e revestimentos','Telhas e cobertura','Outros'];
+var UNIDADES=['un','saco','kg','m','m²','m³','barra','rolo','lata','caixa','pacote','milheiro'];
+var PAGAMENTOS=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['credito','Crédito'],['parcelado','Parcelado'],['fiado','Fiado']];
+function estadoInicial(){return{settings:{storeName:'MR Construção',logo:'logo.png',pin:'',metaMes:0},products:[],customers:[],suppliers:[],sales:[],quotes:[],purchases:[],bills:[],accounts:[{id:'caixa',name:'Caixa da loja',type:'caixa',balance:0}],cards:[],goals:[],cashSessions:[],cashMoves:[],stockMoves:[]};}
+var S;
+try{S=JSON.parse(localStorage.getItem(CHAVE))||estadoInicial();}catch(e){S=estadoInicial();}
+if(!S.settings)S=estadoInicial();
+var view='inicio', filtro='', desbloqueado=!S.settings.pin;
+var aplicandoRemoto=false, geracaoLocal=0;
+function salvarLocal(){try{localStorage.setItem(CHAVE,JSON.stringify(S));}catch(e){alert('Não consegui salvar. O armazenamento do celular pode estar cheio (fotos grandes ocupam espaço).');}}
+function salvar(){salvarLocal();if(!aplicandoRemoto){geracaoLocal++;marcarPendente();agendarPush();}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function brl(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n;}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtData(iso){if(!iso)return'';var p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso;}
+function addDias(iso,dias){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+dias);return d.toISOString().slice(0,10);}
+function addMeses(iso,m){var d=new Date(iso+'T12:00:00');d.setMonth(d.getMonth()+m);return d.toISOString().slice(0,10);}
+function nomePag(p){var f=PAGAMENTOS.filter(function(x){return x[0]===p;})[0];return f?f[1]:p;}
+function prod(id){return S.products.filter(function(p){return p.id===id;})[0];}
+function cliente(id){return S.customers.filter(function(c){return c.id===id;})[0];}
+function fornecedor(id){return S.suppliers.filter(function(c){return c.id===id;})[0];}
+function conta(id){return S.accounts.filter(function(a){return a.id===id;})[0];}
+function totalItens(itens){return (itens||[]).reduce(function(s,i){return s+Number(i.qty||0)*Number(i.price||0);},0);}
+function custoItens(itens){return (itens||[]).reduce(function(s,i){return s+Number(i.qty||0)*Number(i.cost||0);},0);}
+function vendasAtivas(){return S.sales.filter(function(v){return v.status==='ativa';});}
+function totalVenda(v){return totalItens(v.items)-Number(v.discount||0)+Number(v.freight||0);}
+function saldoContaBill(b){return Math.max(0,Number(b.amount||0)-Number(b.paid||0));}
+function statusBill(b){if(b.cancelled)return'cancelada';if(saldoContaBill(b)<=0.004)return'paga';if(b.dueDate<hoje())return'vencida';if(Number(b.paid||0)>0)return'parcial';return'aberta';}
+function seloBill(b){var st=statusBill(b);var cls=st==='paga'?'verde':(st==='vencida'?'vermelho':(st==='cancelada'?'cinza':''));return '<span class="selo '+cls+'">'+st+'</span>';}
+function opcoes(lista,valor,campo){return lista.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===valor?' selected':'')+'>'+esc(x[campo||'name'])+'</option>';}).join('');}
+function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
+function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
+var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
+function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
+function render(){
+  document.getElementById('nome-loja').textContent=S.settings.storeName||'MR Construção';
+  document.getElementById('logo-topo').src=S.settings.logo||'logo.png';
+  renderNav();
+  var el=document.getElementById('app');
+  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig};
+  el.innerHTML=(telas[view]||telaInicio)();
+}
+function fecharModal(){document.getElementById('modal').innerHTML='';}
+function abrirModal(html){document.getElementById('modal').innerHTML='<div class="modal-fundo" onclick="if(event.target===this)fecharModal()"><div class="modal">'+html+'</div></div>';}
+function campo(rot,id,tipo,valor,extra){return '<label>'+rot+'</label><input id="'+id+'" type="'+(tipo||'text')+'" value="'+esc(valor==null?'':valor)+'" '+(extra||'')+'>';}
+function campoSel(rot,id,opcs){return '<label>'+rot+'</label><select id="'+id+'">'+opcs+'</select>';}
+function val(id){var e=document.getElementById(id);return e?e.value:'';}
+function confirmar(msg,fn){if(confirm(msg))fn();}
+
+/* ---------- Painel ---------- */
+function somaVendas(desde){return vendasAtivas().filter(function(v){return v.date>=desde;}).reduce(function(s,v){return s+totalVenda(v);},0);}
+function telaInicio(){
+  var h=hoje(),semana=addDias(h,-6),mes=h.slice(0,8)+'01';
+  var vendasMes=vendasAtivas().filter(function(v){return v.date>=mes;});
+  var lucro=vendasMes.reduce(function(s,v){return s+totalItens(v.items)-custoItens(v.items)-Number(v.discount||0);},0);
+  var despesas=S.bills.filter(function(b){return b.type==='pagar'&&!b.cancelled;}).reduce(function(s,b){return s+(b.payments||[]).filter(function(p){return p.date>=mes;}).reduce(function(x,p){return x+Number(p.amount||0);},0);},0);
+  var saldoBancos=S.accounts.reduce(function(s,a){return s+Number(a.balance||0);},0);
+  var vencidas=S.bills.filter(function(b){return statusBill(b)==='vencida';});
+  var vencendo=S.bills.filter(function(b){return statusBill(b)!=='paga'&&!b.cancelled&&b.dueDate>=h&&b.dueDate<=addDias(h,7);});
+  var baixo=S.products.filter(function(p){return Number(p.stock||0)<=Number(p.minStock||0);});
+  var meta=Number(S.settings.metaMes||0),vMes=somaVendas(mes);
+  var html='<h2>Painel da loja</h2><div class="grid">'
+    +'<div class="card"><div class="rot">Vendas de hoje</div><div class="val">'+brl(somaVendas(h))+'</div></div>'
+    +'<div class="card"><div class="rot">Últimos 7 dias</div><div class="val">'+brl(somaVendas(semana))+'</div></div>'
+    +'<div class="card"><div class="rot">Vendas do mês</div><div class="val">'+brl(vMes)+'</div></div>'
+    +'<div class="card"><div class="rot">Saldo caixa e bancos</div><div class="val '+(saldoBancos<0?'neg':'pos')+'">'+brl(saldoBancos)+'</div></div>'
+    +'<div class="card"><div class="rot">Lucro bruto do mês</div><div class="val '+(lucro<0?'neg':'pos')+'">'+brl(lucro)+'</div></div>'
+    +'<div class="card"><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despesas)+'</div></div></div>';
+  if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card" style="margin-top:10px"><div class="rot">Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
+  html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button></div>';
+  if(vencidas.length)html+='<div class="alerta">⚠️ <b>'+vencidas.length+' conta(s) vencida(s)</b> somando '+brl(vencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'contas\');return false">Ver contas</a></div>';
+  if(vencendo.length)html+='<div class="alerta">📅 '+vencendo.length+' conta(s) vencendo nos próximos 7 dias.</div>';
+  if(baixo.length)html+='<div class="alerta">📦 <b>Estoque baixo:</b> '+baixo.slice(0,5).map(function(p){return esc(p.name)+' ('+p.stock+' '+esc(p.unit)+')';}).join(', ')+(baixo.length>5?' e mais '+(baixo.length-5):'')+'</div>';
+  var ultimas=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,5);
+  html+='<h3>Últimas vendas</h3>'+(ultimas.length?'<div class="lista">'+ultimas.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda ainda. Toque em “Nova venda” para começar.'));
+  return html;
+}
+function telaMais(){
+  var itens=[['orcamentos','📋','Orçamentos'],['clientes','👥','Clientes e fiado'],['fornecedores','🚚','Fornecedores'],['compras','🛒','Compras'],['caixa','💵','Caixa do dia'],['bancos','🏦','Bancos e cartões'],['relatorios','📊','Relatórios'],['metas','🎯','Metas'],['config','⚙️','Configurações']];
+  return '<h2>Mais opções</h2><div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'</button>';}).join('')+'</div>';
+}
+/* ---------- Editor de itens (venda/orçamento/compra) ---------- */
+var itensTemp=[];
+function linhasItens(modo){
+  return itensTemp.map(function(it,i){
+    var opts='<option value="">— produto —</option>'+S.products.map(function(p){return '<option value="'+p.id+'"'+(p.id===it.productId?' selected':'')+'>'+esc(p.name)+' ('+p.stock+' '+esc(p.unit)+')</option>';}).join('');
+    return '<div class="item-row"><select onchange="itemMudou('+i+',\'productId\',this.value,\''+modo+'\')">'+opts+'</select>'
+      +'<input type="number" step="any" min="0" value="'+it.qty+'" placeholder="Qtd" onchange="itemMudou('+i+',\'qty\',this.value,\''+modo+'\')">'
+      +'<input type="number" step="any" min="0" value="'+it.price+'" placeholder="'+(modo==='compra'?'Custo':'Preço')+'" onchange="itemMudou('+i+',\'price\',this.value,\''+modo+'\')">'
+      +'<button type="button" class="btn perigo peq" onclick="itemRemover('+i+',\''+modo+'\')">✕</button></div>';
+  }).join('');
+}
+function itemMudou(i,campo,valor,modo){
+  var it=itensTemp[i];if(!it)return;
+  if(campo==='productId'){var p=prod(valor);it.productId=valor;it.name=p?p.name:'';it.unit=p?p.unit:'un';it.cost=p?Number(p.cost||0):0;it.price=p?(modo==='compra'?Number(p.cost||0):Number(p.price||0)):0;}
+  else it[campo]=num(valor);
+  atualizarItens(modo);
+}
+function itemRemover(i,modo){itensTemp.splice(i,1);if(!itensTemp.length)itensTemp.push({productId:'',name:'',qty:1,price:0,cost:0,unit:'un'});atualizarItens(modo);}
+function itemAdicionar(modo){itensTemp.push({productId:'',name:'',qty:1,price:0,cost:0,unit:'un'});atualizarItens(modo);}
+function atualizarItens(modo){
+  var box=document.getElementById('itens-box');if(box)box.innerHTML=linhasItens(modo);
+  var t=document.getElementById('itens-total');if(t)t.textContent=brl(totalItens(itensTemp));
+  calcTroco();
+}
+function blocoItens(modo){
+  return '<label>Itens</label><div id="itens-box">'+linhasItens(modo)+'</div>'
+    +'<button type="button" class="btn sec peq" onclick="itemAdicionar(\''+modo+'\')">＋ Adicionar item</button>'
+    +'<p><b>Subtotal dos itens: <span id="itens-total">'+brl(totalItens(itensTemp))+'</span></b></p>';
+}
+function itensValidos(){return itensTemp.filter(function(i){return i.productId&&Number(i.qty)>0;}).map(function(i){return{productId:i.productId,name:i.name,qty:Number(i.qty),price:Number(i.price||0),cost:Number(i.cost||0),unit:i.unit||'un'};});}
+/* ---------- Vendas ---------- */
+function itemVenda(v){
+  var c=cliente(v.customerId);
+  return '<div class="item"><div class="info"><b>'+brl(totalVenda(v))+' · '+esc(nomePag(v.payment))+'</b><small>'+fmtData(v.date)+(c?' · '+esc(c.name):'')+(v.obra?' · Obra: '+esc(v.obra):'')+'<br>'+v.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div>'
+    +(v.status!=='ativa'?'<span class="selo cinza">'+v.status+'</span>':'')
+    +'<button class="btn sec peq" onclick="detalheVenda(\''+v.id+'\')">Ver</button></div>';
+}
+function telaVendas(){
+  var lista=S.sales.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  if(filtro)lista=lista.filter(function(v){var c=cliente(v.customerId);return JSON.stringify(v).toLowerCase().indexOf(filtro.toLowerCase())>=0||(c&&c.name.toLowerCase().indexOf(filtro.toLowerCase())>=0);});
+  return '<h2>Vendas</h2><input class="busca" placeholder="Buscar venda, cliente ou produto…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+    +'<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button></div>'
+    +(lista.length?'<div class="lista">'+lista.map(itemVenda).join('')+'</div>':vazio('Nenhuma venda registrada ainda.'));
+}
+function formVenda(deOrcamento){
+  if(!S.products.length){alert('Cadastre um produto no Estoque antes de vender.');ir('estoque');return;}
+  var q=deOrcamento?S.quotes.filter(function(x){return x.id===deOrcamento;})[0]:null;
+  itensTemp=q?q.items.map(function(i){return Object.assign({},i);}):[{productId:'',name:'',qty:1,price:0,cost:0,unit:'un'}];
+  abrirModal('<h3>'+(q?'Virar orçamento em venda':'Nova venda')+'</h3>'
+    +campo('Data','v-data','date',hoje())
+    +campoSel('Cliente','v-cliente','<option value="">— sem cliente —</option>'+opcoes(S.customers,q?q.customerId:''))
+    +blocoItens('venda')
+    +'<div class="linha2"><div>'+campo('Desconto (R$)','v-desconto','number',q?q.discount:0,'step="any" min="0" oninput="calcTroco()"')+'</div>'
+    +'<div>'+campo('Frete/entrega (R$)','v-frete','number',q?q.freight:0,'step="any" min="0" oninput="calcTroco()"')+'</div></div>'
+    +campoSel('Forma de pagamento','v-pag',PAGAMENTOS.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join(''))
+    +'<div class="linha2"><div>'+campo('Parcelas (se parcelado)','v-parcelas','number',1,'min="1" max="36"')+'</div>'
+    +'<div>'+campo('Vencimento (fiado/parcelado)','v-venc','date',addDias(hoje(),30))+'</div></div>'
+    +'<div class="linha2"><div>'+campo('Taxa da maquininha (%)','v-taxa','number',0,'step="any" min="0"')+'</div>'
+    +'<div>'+campo('Valor recebido (dinheiro)','v-recebido','number','','step="any" min="0" oninput="calcTroco()"')+'</div></div>'
+    +'<p id="v-troco"></p>'
+    +campoSel('Conta que recebe','v-conta',opcoes(S.accounts,'caixa'))
+    +campo('Obra / endereço de entrega','v-obra','text',q?q.obra:'')
+    +'<input type="hidden" id="v-orc" value="'+(q?q.id:'')+'">'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarVenda()">Salvar venda</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+  calcTroco();
+}
+function calcTroco(){
+  var el=document.getElementById('v-troco');if(!el)return;
+  var total=totalItens(itensTemp)-num(val('v-desconto'))+num(val('v-frete'));
+  var rec=num(val('v-recebido'));
+  el.innerHTML='<b>Total da venda: '+brl(total)+'</b>'+(rec>0?' · Troco: <b>'+brl(Math.max(0,rec-total))+'</b>':'');
+}
+function salvarVenda(){
+  var itens=itensValidos();
+  if(!itens.length){alert('Escolha pelo menos um produto.');return;}
+  for(var k=0;k<itens.length;k++){var p=prod(itens[k].productId);if(p&&Number(p.stock)<itens[k].qty&&!confirm('Estoque de '+p.name+' é '+p.stock+' '+p.unit+', menor que a venda. Vender mesmo assim?'))return;}
+  var v={id:uid(),date:val('v-data')||hoje(),customerId:val('v-cliente'),items:itens,discount:num(val('v-desconto')),freight:num(val('v-frete')),payment:val('v-pag'),installments:Math.max(1,parseInt(val('v-parcelas'))||1),dueDate:val('v-venc'),feePct:num(val('v-taxa')),received:num(val('v-recebido')),accountId:val('v-conta'),obra:val('v-obra'),status:'ativa',quoteId:val('v-orc')};
+  var total=totalVenda(v),liquido=total*(1-v.feePct/100);
+  itens.forEach(function(i){var p=prod(i.productId);if(p){p.stock=Number(p.stock||0)-i.qty;S.stockMoves.push({id:uid(),date:v.date,productId:p.id,qty:-i.qty,reason:'venda'});}});
+  if(v.payment==='dinheiro'||v.payment==='pix'||v.payment==='debito'){
+    var a=conta(v.accountId);if(a)a.balance=Number(a.balance||0)+liquido;v.settled=liquido;
+  }else if(v.payment==='credito'){
+    S.bills.push({id:uid(),type:'receber',description:'Cartão de crédito — venda '+fmtData(v.date),category:'Maquininha',amount:liquido,paid:0,dueDate:addDias(v.date,30),customerId:v.customerId,saleId:v.id,payments:[]});
+  }else{
+    var n=v.payment==='parcelado'?v.installments:1,parte=total/n;
+    for(var i2=0;i2<n;i2++)S.bills.push({id:uid(),type:'receber',description:(v.payment==='fiado'?'Fiado':'Parcela '+(i2+1)+'/'+n)+' — venda '+fmtData(v.date),category:v.payment==='fiado'?'Fiado':'Venda parcelada',amount:parte,paid:0,dueDate:addMeses(v.dueDate||addDias(v.date,30),i2),customerId:v.customerId,saleId:v.id,payments:[]});
+  }
+  S.sales.push(v);
+  if(v.quoteId){var q=S.quotes.filter(function(x){return x.id===v.quoteId;})[0];if(q)q.status='vendido';}
+  salvar();fecharModal();ir('vendas');
+}
+function detalheVenda(id){
+  var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
+  var c=cliente(v.customerId);
+  abrirModal('<h3>Venda de '+fmtData(v.date)+'</h3>'
+    +'<p>'+(c?'<b>'+esc(c.name)+'</b><br>':'')+esc(nomePag(v.payment))+(v.obra?'<br>Obra/entrega: '+esc(v.obra):'')+'</p>'
+    +v.items.map(function(i){return '<p>'+i.qty+' '+esc(i.unit||'un')+' × '+esc(i.name)+' — '+brl(i.qty*i.price)+'</p>';}).join('')
+    +'<p>Desconto: '+brl(v.discount)+'<br>Frete: '+brl(v.freight)+'<br><b>Total: '+brl(totalVenda(v))+'</b>'+(v.received?'<br>Recebido: '+brl(v.received)+' · Troco: '+brl(Math.max(0,v.received-totalVenda(v))):'')+'</p>'
+    +(v.status==='ativa'?'<div class="acoes"><button class="btn perigo" onclick="cancelarVenda(\''+v.id+'\',\'cancelada\')">Cancelar venda</button><button class="btn sec" onclick="cancelarVenda(\''+v.id+'\',\'devolvida\')">Devolução</button></div>':'<p><span class="selo cinza">'+v.status+'</span></p>')
+    +'<button class="btn sec bloco" onclick="fecharModal()">Fechar</button>');
+}
+function cancelarVenda(id,status){
+  if(!confirm('Confirmar '+(status==='devolvida'?'a devolução':'o cancelamento')+'? O estoque volta e as contas em aberto dessa venda são canceladas.'))return;
+  var v=S.sales.filter(function(x){return x.id===id;})[0];if(!v)return;
+  v.status=status;
+  v.items.forEach(function(i){var p=prod(i.productId);if(p){p.stock=Number(p.stock||0)+i.qty;S.stockMoves.push({id:uid(),date:hoje(),productId:p.id,qty:i.qty,reason:status});}});
+  if(v.settled){var a=conta(v.accountId);if(a)a.balance=Number(a.balance||0)-v.settled;}
+  S.bills.forEach(function(b){if(b.saleId===v.id&&saldoContaBill(b)>0)b.cancelled=true;});
+  salvar();fecharModal();render();
+}
+/* ---------- Orçamentos ---------- */
+function telaOrcamentos(){
+  var lista=S.quotes.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  return '<h2>Orçamentos</h2><div class="acoes"><button class="btn" onclick="formOrcamento()">＋ Novo orçamento</button></div>'
+    +(lista.length?'<div class="lista">'+lista.map(function(q){var c=cliente(q.customerId);var tot=totalItens(q.items)-Number(q.discount||0)+Number(q.freight||0);
+      return '<div class="item"><div class="info"><b>'+brl(tot)+(c?' · '+esc(c.name):'')+'</b><small>'+fmtData(q.date)+(q.validUntil?' · válido até '+fmtData(q.validUntil):'')+'<br>'+q.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div><span class="selo '+(q.status==='vendido'?'verde':'')+'">'+esc(q.status)+'</span>'
+      +'<button class="btn sec peq" onclick="whatsOrcamento(\''+q.id+'\')">WhatsApp</button>'
+      +(q.status!=='vendido'?'<button class="btn peq" onclick="formVenda(\''+q.id+'\')">Vender</button>':'')
+      +'<button class="btn perigo peq" onclick="confirmar(\'Apagar orçamento?\',function(){S.quotes=S.quotes.filter(function(x){return x.id!==\''+q.id+'\';});salvar();render();})">✕</button></div>';}).join('')+'</div>'
+      :vazio('Nenhum orçamento ainda.'));
+}
+function formOrcamento(){
+  if(!S.products.length){alert('Cadastre um produto no Estoque antes.');ir('estoque');return;}
+  itensTemp=[{productId:'',name:'',qty:1,price:0,cost:0,unit:'un'}];
+  abrirModal('<h3>Novo orçamento</h3>'+campo('Data','q-data','date',hoje())
+    +campoSel('Cliente','q-cliente','<option value="">— sem cliente —</option>'+opcoes(S.customers,''))
+    +blocoItens('orcamento')
+    +'<div class="linha2"><div>'+campo('Desconto (R$)','q-desconto','number',0,'step="any" min="0"')+'</div><div>'+campo('Frete (R$)','q-frete','number',0,'step="any" min="0"')+'</div></div>'
+    +campo('Válido até','q-validade','date',addDias(hoje(),7))
+    +campo('Obra / endereço','q-obra')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarOrcamento()">Salvar orçamento</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarOrcamento(){
+  var itens=itensValidos();if(!itens.length){alert('Escolha pelo menos um produto.');return;}
+  S.quotes.push({id:uid(),date:val('q-data')||hoje(),customerId:val('q-cliente'),items:itens,discount:num(val('q-desconto')),freight:num(val('q-frete')),validUntil:val('q-validade'),obra:val('q-obra'),status:'aberto'});
+  salvar();fecharModal();ir('orcamentos');
+}
+function whats(numero,texto){var n=String(numero||'').replace(/\D/g,'');if(n&&n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(texto),'_blank');}
+function whatsOrcamento(id){
+  var q=S.quotes.filter(function(x){return x.id===id;})[0];if(!q)return;var c=cliente(q.customerId);
+  var tot=totalItens(q.items)-Number(q.discount||0)+Number(q.freight||0);
+  var txt='Olá'+(c?' '+c.name:'')+'! Orçamento da '+(S.settings.storeName||'MR Construção')+':\n'
+    +q.items.map(function(i){return '• '+i.qty+' '+i.unit+' '+i.name+' — '+brl(i.qty*i.price);}).join('\n')
+    +(q.discount?'\nDesconto: '+brl(q.discount):'')+(q.freight?'\nFrete: '+brl(q.freight):'')
+    +'\nTotal: '+brl(tot)+(q.validUntil?'\nVálido até '+fmtData(q.validUntil):'');
+  whats(c?c.phone:'',txt);
+}
+
+/* ---------- Estoque ---------- */
+function telaEstoque(){
+  var lista=S.products.slice();
+  if(filtro)lista=lista.filter(function(p){return (p.name+' '+p.category).toLowerCase().indexOf(filtro.toLowerCase())>=0;});
+  var valorEstoque=S.products.reduce(function(s,p){return s+Number(p.stock||0)*Number(p.cost||0);},0);
+  return '<h2>Estoque de materiais</h2><p>Valor em estoque (custo): <b>'+brl(valorEstoque)+'</b></p>'
+    +'<input class="busca" placeholder="Buscar produto ou categoria…" value="'+esc(filtro)+'" oninput="filtro=this.value;render();var e=document.querySelector(\'.busca\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+    +'<div class="acoes"><button class="btn" onclick="formProduto()">＋ Novo produto</button></div>'
+    +(lista.length?'<div class="lista">'+lista.map(function(p){
+      var margem=Number(p.price)>0?Math.round((p.price-p.cost)/p.price*100):0;
+      var baixo=Number(p.stock||0)<=Number(p.minStock||0);
+      return '<div class="item">'+(p.photo?'<img src="'+p.photo+'" alt="">':'')
+        +'<div class="info"><b>'+esc(p.name)+'</b><small>'+esc(p.category)+' · Custo '+brl(p.cost)+' · Venda '+brl(p.price)+' · Margem '+margem+'%</small></div>'
+        +'<span class="selo '+(baixo?'vermelho':'verde')+'">'+p.stock+' '+esc(p.unit)+'</span>'
+        +'<button class="btn sec peq" onclick="formProduto(\''+p.id+'\')">Editar</button>'
+        +'<button class="btn sec peq" onclick="ajusteEstoque(\''+p.id+'\')">± Estoque</button></div>';}).join('')+'</div>'
+      :vazio('Nenhum produto cadastrado. Toque em “Novo produto”.'));
+}
+var fotoTemp='';
+function formProduto(id){
+  var p=id?prod(id):{name:'',category:CATEGORIAS[0],unit:'un',cost:'',price:'',stock:'',minStock:'',photo:''};
+  fotoTemp=p.photo||'';
+  abrirModal('<h3>'+(id?'Editar produto':'Novo produto')+'</h3>'
+    +campo('Nome do produto','p-nome','text',p.name)
+    +'<div class="linha2"><div>'+campoSel('Categoria','p-cat',CATEGORIAS.map(function(c){return '<option'+(c===p.category?' selected':'')+'>'+c+'</option>';}).join(''))+'</div>'
+    +'<div>'+campoSel('Unidade','p-un',UNIDADES.map(function(u){return '<option'+(u===p.unit?' selected':'')+'>'+u+'</option>';}).join(''))+'</div></div>'
+    +'<div class="linha2"><div>'+campo('Preço de custo (R$)','p-custo','number',p.cost,'step="any" min="0"')+'</div>'
+    +'<div>'+campo('Preço de venda (R$)','p-preco','number',p.price,'step="any" min="0"')+'</div></div>'
+    +'<div class="linha2"><div>'+campo('Quantidade em estoque','p-estoque','number',p.stock,'step="any"')+'</div>'
+    +'<div>'+campo('Estoque mínimo (alerta)','p-min','number',p.minStock,'step="any" min="0"')+'</div></div>'
+    +'<label>Foto do produto (opcional)</label><input type="file" accept="image/*" onchange="lerFoto(this,function(d){fotoTemp=d;})">'
+    +'<input type="hidden" id="p-id" value="'+(id||'')+'">'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarProduto()">Salvar produto</button>'
+    +(id?'<button class="btn perigo bloco" onclick="confirmar(\'Apagar produto?\',function(){S.products=S.products.filter(function(x){return x.id!==\''+id+'\';});salvar();fecharModal();render();})">Apagar</button>':'')
+    +'<button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function lerFoto(input,cb){
+  var f=input.files&&input.files[0];if(!f)return;
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){var c=document.createElement('canvas');var esc2=Math.min(1,600/Math.max(img.width,img.height));c.width=Math.round(img.width*esc2);c.height=Math.round(img.height*esc2);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',0.82));};
+  img.src=url;
+}
+function salvarProduto(){
+  var nome=val('p-nome').trim();if(!nome){alert('Dê um nome ao produto.');return;}
+  var id=val('p-id'),p=id?prod(id):{id:uid()};
+  p.name=nome;p.category=val('p-cat');p.unit=val('p-un');p.cost=num(val('p-custo'));p.price=num(val('p-preco'));
+  p.stock=num(val('p-estoque'));p.minStock=num(val('p-min'));p.photo=fotoTemp;
+  if(!id)S.products.push(p);
+  salvar();fecharModal();ir('estoque');
+}
+function ajusteEstoque(id){
+  var p=prod(id);if(!p)return;
+  abrirModal('<h3>Ajustar estoque</h3><p><b>'+esc(p.name)+'</b> — hoje: '+p.stock+' '+esc(p.unit)+'</p>'
+    +campo('Quantidade (+ entra, − sai)','aj-qtd','number','','step="any"')
+    +campo('Motivo','aj-motivo','text','')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarAjuste(\''+id+'\')">Salvar ajuste</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarAjuste(id){
+  var p=prod(id),q=num(val('aj-qtd'));if(!p||!q){alert('Informe a quantidade.');return;}
+  p.stock=Number(p.stock||0)+q;
+  S.stockMoves.push({id:uid(),date:hoje(),productId:id,qty:q,reason:val('aj-motivo')||'ajuste'});
+  salvar();fecharModal();render();
+}
+/* ---------- Clientes / fiado ---------- */
+function dividaCliente(id){return S.bills.filter(function(b){return b.type==='receber'&&b.customerId===id&&!b.cancelled;}).reduce(function(s,b){return s+saldoContaBill(b);},0);}
+function telaClientes(){
+  var totalFiado=S.customers.reduce(function(s,c){return s+dividaCliente(c.id);},0);
+  return '<h2>Clientes e fiado</h2><p>Total a receber de clientes: <b>'+brl(totalFiado)+'</b></p>'
+    +'<div class="acoes"><button class="btn" onclick="formCliente()">＋ Novo cliente</button></div>'
+    +(S.customers.length?'<div class="lista">'+S.customers.map(function(c){var d=dividaCliente(c.id);
+      return '<div class="item"><div class="info"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'')+(c.obra?' · '+esc(c.obra):'')+'</small></div>'
+      +(d>0?'<span class="selo vermelho">deve '+brl(d)+'</span>':'<span class="selo verde">em dia</span>')
+      +'<button class="btn sec peq" onclick="detalheCliente(\''+c.id+'\')">Ver</button></div>';}).join('')+'</div>'
+      :vazio('Nenhum cliente cadastrado ainda.'));
+}
+function formCliente(id){
+  var c=id?cliente(id):{name:'',phone:'',address:'',obra:'',notes:''};
+  abrirModal('<h3>'+(id?'Editar cliente':'Novo cliente')+'</h3>'
+    +campo('Nome','c-nome','text',c.name)+campo('WhatsApp / telefone','c-tel','tel',c.phone)
+    +campo('Endereço','c-end','text',c.address)+campo('Obra','c-obra','text',c.obra)
+    +'<label>Observações</label><textarea id="c-obs">'+esc(c.notes||'')+'</textarea>'
+    +'<input type="hidden" id="c-id" value="'+(id||'')+'">'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarCliente()">Salvar cliente</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarCliente(){
+  var nome=val('c-nome').trim();if(!nome){alert('Dê um nome ao cliente.');return;}
+  var id=val('c-id'),c=id?cliente(id):{id:uid()};
+  c.name=nome;c.phone=val('c-tel');c.address=val('c-end');c.obra=val('c-obra');c.notes=val('c-obs');
+  if(!id)S.customers.push(c);
+  salvar();fecharModal();ir('clientes');
+}
+function detalheCliente(id){
+  var c=cliente(id);if(!c)return;
+  var contas=S.bills.filter(function(b){return b.customerId===id&&!b.cancelled;}).sort(function(a,b){return a.dueDate.localeCompare(b.dueDate);});
+  var vendas=S.sales.filter(function(v){return v.customerId===id;}).sort(function(a,b){return b.date.localeCompare(a.date);});
+  abrirModal('<h3>'+esc(c.name)+'</h3><p>'+esc(c.phone||'')+(c.address?'<br>'+esc(c.address):'')+(c.obra?'<br>Obra: '+esc(c.obra):'')+'</p>'
+    +'<p><b>Saldo devedor: '+brl(dividaCliente(id))+'</b></p>'
+    +'<div class="acoes"><button class="btn sec peq" onclick="formCliente(\''+id+'\')">Editar</button>'
+    +(dividaCliente(id)>0?'<button class="btn peq" onclick="cobrarCliente(\''+id+'\')">Cobrar no WhatsApp</button>':'')+'</div>'
+    +'<h3>Contas</h3>'+(contas.length?contas.map(function(b){return '<p>'+esc(b.description)+'<br><small>Vence '+fmtData(b.dueDate)+' · falta '+brl(saldoContaBill(b))+'</small> '+seloBill(b)+(saldoContaBill(b)>0?' <button class="btn peq" onclick="formPagamento(\''+b.id+'\')">Receber</button>':'')+'</p>';}).join(''):vazio('Sem contas.'))
+    +'<h3>Compras</h3>'+(vendas.length?vendas.map(function(v){return '<p>'+fmtData(v.date)+' — '+brl(totalVenda(v))+' ('+esc(nomePag(v.payment))+')'+(v.status!=='ativa'?' · '+v.status:'')+'</p>';}).join(''):vazio('Sem compras ainda.'))
+    +'<button class="btn sec bloco" onclick="fecharModal()">Fechar</button>');
+}
+function cobrarCliente(id){
+  var c=cliente(id);if(!c)return;
+  var contas=S.bills.filter(function(b){return b.customerId===id&&!b.cancelled&&saldoContaBill(b)>0;});
+  var txt='Olá '+c.name+', tudo bem? Aqui é da '+(S.settings.storeName||'MR Construção')+'. Passando para lembrar do saldo em aberto de '+brl(dividaCliente(id))+':\n'
+    +contas.map(function(b){return '• '+b.description+' — '+brl(saldoContaBill(b))+' (venc. '+fmtData(b.dueDate)+')';}).join('\n')
+    +'\nQualquer dúvida é só chamar. Obrigado!';
+  whats(c.phone,txt);
+}
+/* ---------- Fornecedores ---------- */
+function telaFornecedores(){
+  return '<h2>Fornecedores</h2><div class="acoes"><button class="btn" onclick="formFornecedor()">＋ Novo fornecedor</button><button class="btn sec" onclick="ir(\'compras\')">Ver compras</button></div>'
+    +(S.suppliers.length?'<div class="lista">'+S.suppliers.map(function(f){
+      var aberto=S.bills.filter(function(b){return b.type==='pagar'&&b.supplierId===f.id&&!b.cancelled;}).reduce(function(s,b){return s+saldoContaBill(b);},0);
+      return '<div class="item"><div class="info"><b>'+esc(f.name)+'</b><small>'+esc(f.phone||'')+(f.notes?' · '+esc(f.notes):'')+'</small></div>'
+      +(aberto>0?'<span class="selo">a pagar '+brl(aberto)+'</span>':'')
+      +'<button class="btn sec peq" onclick="formFornecedor(\''+f.id+'\')">Editar</button></div>';}).join('')+'</div>'
+      :vazio('Nenhum fornecedor cadastrado ainda.'));
+}
+function formFornecedor(id){
+  var f=id?fornecedor(id):{name:'',phone:'',notes:''};
+  abrirModal('<h3>'+(id?'Editar fornecedor':'Novo fornecedor')+'</h3>'
+    +campo('Nome','f-nome','text',f.name)+campo('Telefone / WhatsApp','f-tel','tel',f.phone)+campo('Observações','f-obs','text',f.notes)
+    +'<input type="hidden" id="f-id" value="'+(id||'')+'">'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarFornecedor()">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarFornecedor(){
+  var nome=val('f-nome').trim();if(!nome){alert('Dê um nome ao fornecedor.');return;}
+  var id=val('f-id'),f=id?fornecedor(id):{id:uid()};
+  f.name=nome;f.phone=val('f-tel');f.notes=val('f-obs');
+  if(!id)S.suppliers.push(f);
+  salvar();fecharModal();ir('fornecedores');
+}
+/* ---------- Compras ---------- */
+function telaCompras(){
+  var lista=S.purchases.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  return '<h2>Compras de mercadoria</h2><div class="acoes"><button class="btn" onclick="formCompra()">＋ Nova compra</button></div>'
+    +(lista.length?'<div class="lista">'+lista.map(function(cp){var f=fornecedor(cp.supplierId);
+      return '<div class="item"><div class="info"><b>'+brl(totalItens(cp.items))+(f?' · '+esc(f.name):'')+'</b><small>'+fmtData(cp.date)+' · '+(cp.payment==='prazo'?'a prazo ('+cp.installments+'x)':'à vista')+'<br>'+cp.items.map(function(i){return i.qty+' '+esc(i.unit||'un')+' '+esc(i.name);}).join(', ')+'</small></div></div>';}).join('')+'</div>'
+      :vazio('Nenhuma compra registrada. A compra entra no estoque automaticamente.'));
+}
+function formCompra(){
+  if(!S.products.length){alert('Cadastre os produtos no Estoque antes de comprar.');ir('estoque');return;}
+  itensTemp=[{productId:'',name:'',qty:1,price:0,cost:0,unit:'un'}];
+  abrirModal('<h3>Nova compra</h3>'+campo('Data','cp-data','date',hoje())
+    +campoSel('Fornecedor','cp-forn','<option value="">— sem fornecedor —</option>'+opcoes(S.suppliers,''))
+    +blocoItens('compra')
+    +campoSel('Pagamento','cp-pag','<option value="vista">À vista</option><option value="prazo">A prazo</option>')
+    +'<div class="linha2"><div>'+campo('Parcelas (se a prazo)','cp-parcelas','number',1,'min="1" max="36"')+'</div>'
+    +'<div>'+campo('1º vencimento','cp-venc','date',addDias(hoje(),30))+'</div></div>'
+    +campoSel('Conta que paga (à vista)','cp-conta',opcoes(S.accounts,'caixa'))
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarCompra()">Salvar compra</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarCompra(){
+  var itens=itensValidos();if(!itens.length){alert('Escolha pelo menos um produto.');return;}
+  var cp={id:uid(),date:val('cp-data')||hoje(),supplierId:val('cp-forn'),items:itens,payment:val('cp-pag'),installments:Math.max(1,parseInt(val('cp-parcelas'))||1),dueDate:val('cp-venc'),accountId:val('cp-conta')};
+  itens.forEach(function(i){var p=prod(i.productId);if(p){p.stock=Number(p.stock||0)+i.qty;if(i.price>0)p.cost=i.price;S.stockMoves.push({id:uid(),date:cp.date,productId:p.id,qty:i.qty,reason:'compra'});}});
+  var total=totalItens(itens),f=fornecedor(cp.supplierId);
+  if(cp.payment==='vista'){var a=conta(cp.accountId);if(a)a.balance=Number(a.balance||0)-total;}
+  else{var parte=total/cp.installments;for(var i2=0;i2<cp.installments;i2++)S.bills.push({id:uid(),type:'pagar',description:'Compra'+(f?' '+f.name:'')+' — parcela '+(i2+1)+'/'+cp.installments,category:'Mercadoria',amount:parte,paid:0,dueDate:addMeses(cp.dueDate||addDias(cp.date,30),i2),supplierId:cp.supplierId,purchaseId:cp.id,payments:[]});}
+  S.purchases.push(cp);salvar();fecharModal();ir('compras');
+}
+
+/* ---------- Contas a pagar / receber ---------- */
+function telaContas(){
+  var abertas=S.bills.filter(function(b){return !b.cancelled&&saldoContaBill(b)>0;}).sort(function(a,b){return a.dueDate.localeCompare(b.dueDate);});
+  var pagas=S.bills.filter(function(b){return !b.cancelled&&saldoContaBill(b)<=0.004;}).sort(function(a,b){return b.dueDate.localeCompare(a.dueDate);}).slice(0,15);
+  function linha(b){
+    var quem=b.customerId&&cliente(b.customerId)?cliente(b.customerId).name:(b.supplierId&&fornecedor(b.supplierId)?fornecedor(b.supplierId).name:'');
+    return '<div class="item"><div class="info"><b>'+esc(b.description)+'</b><small>'+(b.type==='pagar'?'A pagar':'A receber')+' · vence '+fmtData(b.dueDate)+(quem?' · '+esc(quem):'')+(b.category?' · '+esc(b.category):'')+'<br>Falta '+brl(saldoContaBill(b))+' de '+brl(b.amount)+'</small></div>'
+      +seloBill(b)
+      +(saldoContaBill(b)>0?'<button class="btn peq" onclick="formPagamento(\''+b.id+'\')">'+(b.type==='pagar'?'Pagar':'Receber')+'</button>':'')
+      +'<button class="btn perigo peq" onclick="confirmar(\'Apagar esta conta?\',function(){S.bills=S.bills.filter(function(x){return x.id!==\''+b.id+'\';});salvar();render();})">✕</button></div>';
+  }
+  var totPagar=abertas.filter(function(b){return b.type==='pagar';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
+  var totReceber=abertas.filter(function(b){return b.type==='receber';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
+  return '<h2>Contas</h2><div class="grid"><div class="card"><div class="rot">A pagar</div><div class="val neg">'+brl(totPagar)+'</div></div>'
+    +'<div class="card"><div class="rot">A receber</div><div class="val pos">'+brl(totReceber)+'</div></div></div>'
+    +'<div class="acoes"><button class="btn" onclick="formConta(\'pagar\')">＋ Conta a pagar</button><button class="btn sec" onclick="formConta(\'receber\')">＋ Conta a receber</button></div>'
+    +'<h3>Em aberto</h3>'+(abertas.length?'<div class="lista">'+abertas.map(linha).join('')+'</div>':vazio('Nenhuma conta em aberto. 🎉'))
+    +(pagas.length?'<h3>Quitadas recentes</h3><div class="lista">'+pagas.map(linha).join('')+'</div>':'');
+}
+function formConta(tipo){
+  abrirModal('<h3>Nova conta '+(tipo==='receber'?'a receber':'a pagar')+'</h3>'
+    +campo('Descrição','ct-desc','text','', 'placeholder="Ex.: Aluguel, luz, fornecedor…"')
+    +campoSel('Categoria','ct-cat',['Mercadoria','Aluguel','Luz','Água','Internet','Funcionários','Impostos e taxas','Empréstimo','Cartão','Fiado','Outros'].map(function(c){return '<option>'+c+'</option>';}).join(''))
+    +'<div class="linha2"><div>'+campo('Valor total (R$)','ct-valor','number','','step="any" min="0"')+'</div>'
+    +'<div>'+campo('Parcelas','ct-parcelas','number',1,'min="1" max="60"')+'</div></div>'
+    +campo('1º vencimento','ct-venc','date',hoje())
+    +campoSel('Cliente (se for fiado/receber)','ct-cliente','<option value="">— nenhum —</option>'+opcoes(S.customers,''))
+    +campoSel('Fornecedor (se for pagar)','ct-forn','<option value="">— nenhum —</option>'+opcoes(S.suppliers,''))
+    +campoSel('Cartão da loja (se for fatura)','ct-cartao','<option value="">— nenhum —</option>'+opcoes(S.cards,''))
+    +'<input type="hidden" id="ct-tipo" value="'+(tipo||'pagar')+'">'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarConta()">Salvar conta</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarConta(){
+  var desc=val('ct-desc').trim(),valor=num(val('ct-valor'));
+  if(!desc||valor<=0){alert('Preencha descrição e valor.');return;}
+  var n=Math.max(1,parseInt(val('ct-parcelas'))||1),parte=valor/n;
+  for(var i=0;i<n;i++)S.bills.push({id:uid(),type:val('ct-tipo'),description:desc+(n>1?' — parcela '+(i+1)+'/'+n:''),category:val('ct-cat'),amount:parte,paid:0,dueDate:addMeses(val('ct-venc')||hoje(),i),customerId:val('ct-cliente'),supplierId:val('ct-forn'),cardId:val('ct-cartao'),payments:[]});
+  salvar();fecharModal();ir('contas');
+}
+function formPagamento(id){
+  var b=S.bills.filter(function(x){return x.id===id;})[0];if(!b)return;
+  abrirModal('<h3>'+(b.type==='pagar'?'Pagar':'Receber')+': '+esc(b.description)+'</h3>'
+    +'<p>Falta <b>'+brl(saldoContaBill(b))+'</b> de '+brl(b.amount)+' · vence '+fmtData(b.dueDate)+'</p>'
+    +campo('Valor '+(b.type==='pagar'?'pago':'recebido')+' (R$)','pg-valor','number',saldoContaBill(b).toFixed(2),'step="any" min="0"')
+    +campo('Data','pg-data','date',hoje())
+    +campoSel('Conta '+(b.type==='pagar'?'de onde sai':'onde entra'),'pg-conta',opcoes(S.accounts,'caixa'))
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarPagamento(\''+id+'\')">Confirmar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarPagamento(id){
+  var b=S.bills.filter(function(x){return x.id===id;})[0];if(!b)return;
+  var v=num(val('pg-valor'));if(v<=0){alert('Informe o valor.');return;}
+  b.paid=Number(b.paid||0)+v;
+  b.payments=b.payments||[];b.payments.push({date:val('pg-data')||hoje(),amount:v,accountId:val('pg-conta')});
+  var a=conta(val('pg-conta'));if(a)a.balance=Number(a.balance||0)+(b.type==='receber'?v:-v);
+  salvar();fecharModal();render();
+}
+/* ---------- Caixa do dia ---------- */
+function sessaoHoje(){return S.cashSessions.filter(function(s){return s.date===hoje();})[0];}
+function esperadoCaixa(sessao){
+  var vendasDinheiro=vendasAtivas().filter(function(v){return v.date===sessao.date&&v.payment==='dinheiro';}).reduce(function(s,v){return s+totalVenda(v);},0);
+  var moves=S.cashMoves.filter(function(m){return m.sessionId===sessao.id;});
+  var sangria=moves.filter(function(m){return m.type==='sangria';}).reduce(function(s,m){return s+Number(m.amount||0);},0);
+  var reforco=moves.filter(function(m){return m.type==='reforco';}).reduce(function(s,m){return s+Number(m.amount||0);},0);
+  return {vendasDinheiro:vendasDinheiro,sangria:sangria,reforco:reforco,esperado:Number(sessao.opening||0)+vendasDinheiro-sangria+reforco};
+}
+function telaCaixa(){
+  var s=sessaoHoje();
+  var historico=S.cashSessions.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,10);
+  var html='<h2>Caixa do dia</h2>';
+  if(!s){
+    html+='<div class="card"><p>O caixa de hoje ainda não foi aberto.</p>'+campo('Valor de abertura (troco inicial)','cx-abertura','number',0,'step="any" min="0"')
+      +'<button class="btn bloco" onclick="abrirCaixa()">Abrir caixa</button></div>';
+  }else{
+    var e=esperadoCaixa(s);
+    html+='<div class="grid"><div class="card"><div class="rot">Abertura</div><div class="val">'+brl(s.opening)+'</div></div>'
+      +'<div class="card"><div class="rot">Vendas em dinheiro hoje</div><div class="val pos">'+brl(e.vendasDinheiro)+'</div></div>'
+      +'<div class="card"><div class="rot">Sangrias</div><div class="val neg">'+brl(e.sangria)+'</div></div>'
+      +'<div class="card"><div class="rot">Reforços</div><div class="val pos">'+brl(e.reforco)+'</div></div>'
+      +'<div class="card"><div class="rot">Deve ter no caixa</div><div class="val">'+brl(e.esperado)+'</div></div></div>';
+    if(s.status==='aberto'){
+      html+='<div class="acoes"><button class="btn sec" onclick="formMovCaixa(\'sangria\')">Sangria (retirar)</button><button class="btn sec" onclick="formMovCaixa(\'reforco\')">Reforço (colocar)</button></div>'
+        +'<div class="card">'+campo('Valor contado no fechamento','cx-contado','number','','step="any" min="0"')
+        +'<button class="btn bloco" onclick="fecharCaixa()">Fechar caixa</button></div>';
+    }else{
+      html+='<div class="alerta">Caixa fechado. Contado: <b>'+brl(s.counted)+'</b> · Esperado: <b>'+brl(e.esperado)+'</b> · Diferença: <b>'+brl(Number(s.counted||0)-e.esperado)+'</b></div>';
+    }
+  }
+  if(historico.length)html+='<h3>Histórico</h3><div class="lista">'+historico.map(function(x){return '<div class="item"><div class="info"><b>'+fmtData(x.date)+'</b><small>Abertura '+brl(x.opening)+(x.status==='fechado'?' · contado '+brl(x.counted):' · aberto')+'</small></div></div>';}).join('')+'</div>';
+  return html;
+}
+function abrirCaixa(){
+  S.cashSessions.push({id:uid(),date:hoje(),opening:num(val('cx-abertura')),status:'aberto',counted:null});
+  salvar();render();
+}
+function formMovCaixa(tipo){
+  abrirModal('<h3>'+(tipo==='sangria'?'Sangria — retirar do caixa':'Reforço — colocar no caixa')+'</h3>'
+    +campo('Valor (R$)','mv-valor','number','','step="any" min="0"')+campo('Motivo','mv-motivo')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarMovCaixa(\''+tipo+'\')">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarMovCaixa(tipo){
+  var s=sessaoHoje(),v=num(val('mv-valor'));if(!s||v<=0){alert('Informe o valor.');return;}
+  S.cashMoves.push({id:uid(),sessionId:s.id,date:hoje(),type:tipo,amount:v,reason:val('mv-motivo')});
+  var a=conta('caixa');if(a)a.balance=Number(a.balance||0)+(tipo==='reforco'?v:-v);
+  salvar();fecharModal();render();
+}
+function fecharCaixa(){
+  var s=sessaoHoje();if(!s)return;
+  var contado=num(val('cx-contado')),e=esperadoCaixa(s);
+  if(!confirm('Fechar o caixa?\nEsperado: '+brl(e.esperado)+'\nContado: '+brl(contado)+'\nDiferença: '+brl(contado-e.esperado)))return;
+  s.status='fechado';s.counted=contado;salvar();render();
+}
+/* ---------- Bancos e cartões ---------- */
+function telaBancos(){
+  var html='<h2>Bancos e cartões da loja</h2><h3>Contas</h3>'
+    +'<div class="acoes"><button class="btn" onclick="formContaBanco()">＋ Nova conta</button></div>';
+  html+=S.accounts.length?'<div class="lista">'+S.accounts.map(function(a){
+    return '<div class="item"><div class="info"><b>'+esc(a.name)+'</b><small>'+esc(a.type)+'</small></div>'
+      +'<b class="'+(Number(a.balance)<0?'neg':'pos')+'">'+brl(a.balance)+'</b>'
+      +'<button class="btn sec peq" onclick="ajusteSaldo(\''+a.id+'\')">Ajustar</button>'
+      +(a.id!=='caixa'?'<button class="btn perigo peq" onclick="confirmar(\'Apagar conta?\',function(){S.accounts=S.accounts.filter(function(x){return x.id!==\''+a.id+'\';});salvar();render();})">✕</button>':'')+'</div>';}).join('')+'</div>'
+    :vazio('Nenhuma conta.');
+  html+='<h3>Cartões da loja</h3><div class="acoes"><button class="btn" onclick="formCartao()">＋ Novo cartão</button></div>';
+  html+=S.cards.length?'<div class="lista">'+S.cards.map(function(c){
+    var usado=S.bills.filter(function(b){return b.cardId===c.id&&!b.cancelled;}).reduce(function(s,b){return s+saldoContaBill(b);},0);
+    return '<div class="item"><div class="info"><b>'+esc(c.name)+'</b><small>Limite '+brl(c.limit)+' · fecha dia '+c.closingDay+' · vence dia '+c.dueDay+'</small></div>'
+      +'<span class="selo">fatura aberta '+brl(usado)+'</span>'
+      +'<button class="btn sec peq" onclick="formCartao(\''+c.id+'\')">Editar</button></div>';}).join('')+'</div>'
+    :vazio('Nenhum cartão cadastrado. Para lançar compra no cartão, crie uma conta a pagar e escolha o cartão.');
+  return html;
+}
+function formContaBanco(){
+  abrirModal('<h3>Nova conta</h3>'+campo('Nome (ex.: Nubank, Itaú, Maquininha)','ab-nome')
+    +campoSel('Tipo','ab-tipo','<option value="banco">Banco</option><option value="caixa">Caixa</option><option value="maquininha">Maquininha</option><option value="outro">Outro</option>')
+    +campo('Saldo inicial (R$)','ab-saldo','number',0,'step="any"')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarContaBanco()">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarContaBanco(){
+  var nome=val('ab-nome').trim();if(!nome){alert('Dê um nome à conta.');return;}
+  S.accounts.push({id:uid(),name:nome,type:val('ab-tipo'),balance:num(val('ab-saldo'))});
+  salvar();fecharModal();ir('bancos');
+}
+function ajusteSaldo(id){
+  var a=conta(id);if(!a)return;
+  abrirModal('<h3>Ajustar saldo — '+esc(a.name)+'</h3><p>Saldo atual: <b>'+brl(a.balance)+'</b></p>'
+    +campo('Novo saldo (R$)','as-saldo','number',Number(a.balance||0).toFixed(2),'step="any"')
+    +'<div class="acoes"><button class="btn bloco" onclick="conta(\''+id+'\').balance=num(val(\'as-saldo\'));salvar();fecharModal();render()">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function formCartao(id){
+  var c=id?S.cards.filter(function(x){return x.id===id;})[0]:{name:'',limit:'',closingDay:'',dueDay:''};
+  abrirModal('<h3>'+(id?'Editar cartão':'Novo cartão da loja')+'</h3>'
+    +campo('Nome do cartão','cd-nome','text',c.name)+campo('Limite (R$)','cd-limite','number',c.limit,'step="any" min="0"')
+    +'<div class="linha2"><div>'+campo('Dia de fechamento','cd-fecha','number',c.closingDay,'min="1" max="31"')+'</div>'
+    +'<div>'+campo('Dia de vencimento','cd-vence','number',c.dueDay,'min="1" max="31"')+'</div></div>'
+    +'<input type="hidden" id="cd-id" value="'+(id||'')+'">'
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarCartao()">Salvar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarCartao(){
+  var nome=val('cd-nome').trim();if(!nome){alert('Dê um nome ao cartão.');return;}
+  var id=val('cd-id'),c=id?S.cards.filter(function(x){return x.id===id;})[0]:{id:uid()};
+  c.name=nome;c.limit=num(val('cd-limite'));c.closingDay=val('cd-fecha');c.dueDay=val('cd-vence');
+  if(!id)S.cards.push(c);
+  salvar();fecharModal();ir('bancos');
+}
+
+/* ---------- Relatórios ---------- */
+function baixar(nome,conteudo,tipo){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([conteudo],{type:tipo||'text/plain;charset=utf-8'}));
+  a.download=nome;document.body.appendChild(a);a.click();a.remove();
+}
+function csv(linhas){return linhas.map(function(l){return l.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"';}).join(';');}).join('\n');}
+function exportarCSV(tipo){
+  if(tipo==='vendas')baixar('vendas-mr-construcao.csv',csv([['Data','Cliente','Pagamento','Itens','Desconto','Frete','Total','Status']].concat(S.sales.map(function(v){var c=cliente(v.customerId);return[fmtData(v.date),c?c.name:'',nomePag(v.payment),v.items.map(function(i){return i.qty+' '+i.unit+' '+i.name;}).join(', '),v.discount,v.freight,totalVenda(v).toFixed(2),v.status];}))));
+  else if(tipo==='contas')baixar('contas-mr-construcao.csv',csv([['Tipo','Descrição','Categoria','Vencimento','Valor','Pago','Falta','Status']].concat(S.bills.filter(function(b){return !b.cancelled;}).map(function(b){return[b.type,b.description,b.category||'',fmtData(b.dueDate),Number(b.amount).toFixed(2),Number(b.paid||0).toFixed(2),saldoContaBill(b).toFixed(2),statusBill(b)];}))));
+  else baixar('estoque-mr-construcao.csv',csv([['Produto','Categoria','Unidade','Custo','Preço','Estoque']].concat(S.products.map(function(p){return[p.name,p.category,p.unit,p.cost,p.price,p.stock];}))));
+}
+function telaRelatorios(){
+  var h=hoje(),mes=h.slice(0,8)+'01';
+  var vendasMes=vendasAtivas().filter(function(v){return v.date>=mes;});
+  var receita=vendasMes.reduce(function(s,v){return s+totalVenda(v);},0);
+  var custo=vendasMes.reduce(function(s,v){return s+custoItens(v.items);},0);
+  var despesas=S.bills.filter(function(b){return b.type==='pagar'&&!b.cancelled;});
+  var despMes=despesas.reduce(function(s,b){return s+(b.payments||[]).filter(function(p){return p.date>=mes;}).reduce(function(x,p){return x+Number(p.amount||0);},0);},0);
+  var porCat={};
+  despesas.forEach(function(b){(b.payments||[]).filter(function(p){return p.date>=mes;}).forEach(function(p){porCat[b.category||'Outros']=(porCat[b.category||'Outros']||0)+Number(p.amount||0);});});
+  var meses=[],maximo=1;
+  for(var i=5;i>=0;i--){var d=new Date();d.setMonth(d.getMonth()-i);var chave=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    var rv=vendasAtivas().filter(function(v){return v.date.slice(0,7)===chave;}).reduce(function(s,v){return s+totalVenda(v);},0);
+    var rd=despesas.reduce(function(s,b){return s+(b.payments||[]).filter(function(p){return p.date.slice(0,7)===chave;}).reduce(function(x,p){return x+Number(p.amount||0);},0);},0);
+    meses.push({rot:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.getMonth()],v:rv,d:rd});maximo=Math.max(maximo,rv,rd);}
+  var vendidos={};
+  vendasAtivas().forEach(function(v){v.items.forEach(function(it){vendidos[it.productId]=(vendidos[it.productId]||0)+Number(it.qty||0);});});
+  var top=S.products.map(function(p){return{p:p,q:vendidos[p.id]||0};}).filter(function(x){return x.q>0;}).sort(function(a,b){return b.q-a.q;}).slice(0,5);
+  var parado=S.products.filter(function(p){return Number(p.stock||0)>0&&!vendidos[p.id];});
+  var fluxo=S.bills.filter(function(b){return !b.cancelled&&saldoContaBill(b)>0&&b.dueDate<=addDias(h,30);});
+  var entra=fluxo.filter(function(b){return b.type==='receber';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
+  var sai=fluxo.filter(function(b){return b.type==='pagar';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
+  return '<h2>Relatórios</h2><div class="grid">'
+    +'<div class="card"><div class="rot">Receita do mês</div><div class="val pos">'+brl(receita)+'</div></div>'
+    +'<div class="card"><div class="rot">Custo da mercadoria</div><div class="val">'+brl(custo)+'</div></div>'
+    +'<div class="card"><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despMes)+'</div></div>'
+    +'<div class="card"><div class="rot">Resultado do mês</div><div class="val '+(receita-custo-despMes<0?'neg':'pos')+'">'+brl(receita-custo-despMes)+'</div></div></div>'
+    +'<div class="card" style="margin-top:10px"><div class="rot">Vendas (laranja) x despesas (preto) — 6 meses</div><div class="grafico">'
+    +meses.map(function(m){return '<div class="col"><div class="par"><div class="b1" style="height:'+Math.round(m.v/maximo*115)+'px"></div><div class="b2" style="height:'+Math.round(m.d/maximo*115)+'px"></div></div>'+m.rot+'</div>';}).join('')
+    +'</div></div>'
+    +'<h3>Despesas do mês por categoria</h3>'+(Object.keys(porCat).length?'<div class="lista">'+Object.keys(porCat).sort(function(a,b){return porCat[b]-porCat[a];}).map(function(c){return '<div class="item"><div class="info"><b>'+esc(c)+'</b></div><b>'+brl(porCat[c])+'</b></div>';}).join('')+'</div>':vazio('Nenhuma despesa paga neste mês.'))
+    +'<h3>Mais vendidos</h3>'+(top.length?'<div class="lista">'+top.map(function(x){return '<div class="item"><div class="info"><b>'+esc(x.p.name)+'</b></div><span class="selo">'+x.q+' '+esc(x.p.unit)+'</span></div>';}).join('')+'</div>':vazio('Sem vendas ainda.'))
+    +'<h3>Material parado (em estoque, sem venda)</h3>'+(parado.length?'<div class="lista">'+parado.map(function(p){return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+p.stock+' '+esc(p.unit)+' · '+brl(Number(p.stock)*Number(p.cost||0))+' parado</small></div></div>';}).join('')+'</div>':vazio('Nenhum material parado.'))
+    +'<h3>Fluxo de caixa — próximos 30 dias</h3><div class="grid"><div class="card"><div class="rot">Vai entrar</div><div class="val pos">'+brl(entra)+'</div></div><div class="card"><div class="rot">Vai sair</div><div class="val neg">'+brl(sai)+'</div></div><div class="card"><div class="rot">Saldo do período</div><div class="val '+(entra-sai<0?'neg':'pos')+'">'+brl(entra-sai)+'</div></div></div>'
+    +'<h3>Exportar</h3><div class="acoes"><button class="btn sec" onclick="exportarCSV(\'vendas\')">Vendas (CSV)</button><button class="btn sec" onclick="exportarCSV(\'contas\')">Contas (CSV)</button><button class="btn sec" onclick="exportarCSV(\'estoque\')">Estoque (CSV)</button></div>';
+}
+/* ---------- Metas ---------- */
+function telaMetas(){
+  return '<h2>Metas da loja</h2>'
+    +'<div class="card">'+campo('Meta de vendas do mês (R$)','mt-mes','number',S.settings.metaMes||'','step="any" min="0"')
+    +'<button class="btn bloco" onclick="S.settings.metaMes=num(val(\'mt-mes\'));salvar();render()">Salvar meta do mês</button></div>'
+    +'<div class="acoes"><button class="btn" onclick="formMeta()">＋ Nova meta</button></div>'
+    +(S.goals.length?'<div class="lista">'+S.goals.map(function(g){var pct=g.target>0?Math.min(100,Math.round(Number(g.saved||0)/g.target*100)):0;
+      return '<div class="item"><div class="info"><b>'+esc(g.name)+'</b><small>'+brl(g.saved)+' de '+brl(g.target)+' ('+pct+'%)</small><div class="barra" style="margin-top:6px"><i style="width:'+pct+'%"></i></div></div>'
+      +'<button class="btn peq" onclick="guardarMeta(\''+g.id+'\')">Guardar</button>'
+      +'<button class="btn perigo peq" onclick="confirmar(\'Apagar meta?\',function(){S.goals=S.goals.filter(function(x){return x.id!==\''+g.id+'\';});salvar();render();})">✕</button></div>';}).join('')+'</div>'
+      :vazio('Nenhuma meta ainda. Ex.: comprar mercadoria, reformar a loja, trocar o caminhão.'));
+}
+function formMeta(){
+  abrirModal('<h3>Nova meta</h3>'+campo('Nome da meta','g-nome')+campo('Valor alvo (R$)','g-alvo','number','','step="any" min="0"')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarMeta()">Salvar meta</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+function salvarMeta(){
+  var nome=val('g-nome').trim(),alvo=num(val('g-alvo'));
+  if(!nome||alvo<=0){alert('Preencha nome e valor alvo.');return;}
+  S.goals.push({id:uid(),name:nome,target:alvo,saved:0});salvar();fecharModal();ir('metas');
+}
+function guardarMeta(id){
+  var g=S.goals.filter(function(x){return x.id===id;})[0];if(!g)return;
+  abrirModal('<h3>Guardar para: '+esc(g.name)+'</h3><p>Guardado: <b>'+brl(g.saved)+'</b> de '+brl(g.target)+'</p>'
+    +campo('Valor a guardar (R$)','g-valor','number','','step="any"')
+    +'<div class="acoes"><button class="btn bloco" onclick="var g=S.goals.filter(function(x){return x.id===\''+id+'\';})[0];g.saved=Number(g.saved||0)+num(val(\'g-valor\'));salvar();fecharModal();render()">Guardar</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
+}
+/* ---------- Configurações / backup / PIN ---------- */
+var logoTemp='';
+function telaConfig(){
+  logoTemp=S.settings.logo||'logo.png';
+  return '<h2>Configurações</h2>'+htmlSyncConfig()+'<div class="card">'
+    +campo('Nome da loja','cfg-nome','text',S.settings.storeName)
+    +'<label>Logo da loja</label><img src="'+esc(S.settings.logo||'logo.png')+'" style="width:110px;height:110px;object-fit:cover;border-radius:16px;background:#fff">'
+    +'<input type="file" accept="image/*" onchange="lerFoto(this,function(d){logoTemp=d;alert(\'Logo escolhida. Toque em Salvar configurações.\');})">'
+    +campo('PIN de entrada (vazio = sem PIN)','cfg-pin','password',S.settings.pin||'','inputmode="numeric" maxlength="8"')
+    +'<div class="acoes"><button class="btn bloco" onclick="salvarConfig()">Salvar configurações</button></div></div>'
+    +'<h3>Backup dos dados</h3><div class="card"><p>Com a sincronização ligada, os dados ficam <b>na nuvem e neste aparelho</b>. Mesmo assim, faça backup de vez em quando e guarde o arquivo em lugar seguro.</p>'
+    +'<div class="acoes"><button class="btn" onclick="exportarBackup()">Exportar backup</button></div>'
+    +'<label>Restaurar backup</label><input type="file" accept="application/json,.json" onchange="importarBackup(this)"></div>'
+    +'<h3>Zona de perigo</h3><div class="card"><button class="btn perigo bloco" onclick="apagarTudo()">Apagar todos os dados</button></div>';
+}
+function salvarConfig(){
+  S.settings.storeName=val('cfg-nome').trim()||'MR Construção';
+  S.settings.logo=logoTemp||'logo.png';
+  S.settings.pin=val('cfg-pin').trim();
+  salvar();render();alert('Configurações salvas.');
+}
+function exportarBackup(){baixar('backup-mr-construcao-'+hoje()+'.json',JSON.stringify(S,null,2),'application/json');}
+function importarBackup(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){try{var dados=JSON.parse(r.result);if(!dados.settings||!dados.products)throw new Error('formato');
+    if(!confirm('Restaurar este backup? Os dados atuais serão substituídos.'))return;
+    S=dados;salvar();desbloqueado=!S.settings.pin;mostrarPin();render();alert('Backup restaurado.');
+  }catch(e){alert('Arquivo de backup inválido.');}};
+  r.readAsText(f);
+}
+function apagarTudo(){
+  if(!confirm('Apagar TODOS os dados da loja? Se a sincronização estiver ligada, o apagamento também vai para a nuvem e para o outro aparelho. Isso não tem volta.'))return;
+  if(!confirm('Tem certeza mesmo? Faça um backup antes se quiser guardar.'))return;
+  S=estadoInicial();salvar();desbloqueado=true;mostrarPin();ir('inicio');
+}
+function mostrarPin(){
+  var tela=document.getElementById('pin-tela');
+  if(S.settings.pin&&!desbloqueado){
+    tela.style.display='flex';
+    tela.innerHTML='<img src="'+esc(S.settings.logo||'logo.png')+'" alt=""><h2>'+esc(S.settings.storeName||'MR Construção')+'</h2><p>Digite o PIN para entrar</p>'
+      +'<input id="pin-input" type="password" inputmode="numeric" maxlength="8"><button class="btn" onclick="tentarPin()">Entrar</button>';
+  }else tela.style.display='none';
+}
+function tentarPin(){
+  if(val('pin-input')===S.settings.pin){desbloqueado=true;mostrarPin();render();}
+  else alert('PIN incorreto.');
+}
+
+/* ============================================================
+   Sincronização PC + celular com login (Supabase)
+   ------------------------------------------------------------
+   - O estado inteiro do app (S) é guardado na nuvem numa
+     linha por usuário: public.loja_estado (dados JSONB).
+   - A chave anon/publishable do config.js é pública e quem
+     protege os dados são as regras RLS do supabase-setup.sql.
+     A chave service_role/secret NUNCA entra no app.
+   - O PIN local e a sessão NÃO são sincronizados: cada
+     aparelho tem o seu PIN.
+   - Limitação conhecida: se os dois aparelhos alterarem ao
+     mesmo tempo, as coleções são mescladas por id (o aparelho
+     que está enviando vence no mesmo item) e exclusões feitas
+     simultaneamente podem fazer um item "ressuscitar". O uso
+     esperado é sequencial: PC no balcão, celular na rua.
+   ============================================================ */
+var COLECOES_SYNC=['products','customers','suppliers','sales','quotes','purchases','bills','accounts','cards','goals','cashSessions','cashMoves','stockMoves'];
+var CHAVE_SYNC_META='mrconstrucao_sync_meta_v1';
+var sb=null, syncUser=null, syncCanal=null, syncTimer=null, syncRetryTimer=null;
+var syncOcupado=false, pullDepois=false, syncBypass=false, syncStatusDetalhe='';
+var syncMeta={userId:null,versaoBase:null,pendente:false,ultimoSync:null};
+try{var _m=JSON.parse(localStorage.getItem(CHAVE_SYNC_META));if(_m&&typeof _m==='object')syncMeta=Object.assign(syncMeta,_m);}catch(e){}
+function salvarMetaSync(){try{localStorage.setItem(CHAVE_SYNC_META,JSON.stringify(syncMeta));}catch(e){}}
+function syncConfigurado(){
+  var url=String(window.MR_SUPABASE_URL||'').trim();
+  var chave=String(window.MR_SUPABASE_ANON_KEY||'').trim();
+  return url.indexOf('https://')===0&&chave.length>20;
+}
+function definirStatusSync(chave,detalhe){
+  var rotulos={
+    aguardando:'⚙️ Aguardando configuração',
+    entrar:'🔐 Entrar p/ sincronizar',
+    local:'📱 Só neste aparelho',
+    sincronizando:'🔄 Sincronizando…',
+    sincronizado:'☁️ Sincronizado',
+    offline:'📴 Offline • pendente',
+    pendente:'🔄 Alterações pendentes',
+    erro:'⚠️ Erro ao sincronizar'
+  };
+  syncStatusDetalhe=detalhe||rotulos[chave]||chave;
+  var el=document.getElementById('sync-status');
+  if(el)el.textContent=rotulos[chave]||chave;
+  var det=document.getElementById('sync-detalhe');
+  if(det)det.textContent=syncStatusDetalhe;
+}
+function atualizarStatusSync(){
+  if(!syncConfigurado()){definirStatusSync('aguardando','Sincronização aguardando configuração: preencha o arquivo config.js com a URL e a chave pública (anon/publishable) do Supabase. Por enquanto os dados ficam só neste aparelho.');return;}
+  if(!syncUser){definirStatusSync(syncBypass?'local':'entrar',syncBypass?'Usando só neste aparelho, sem sincronizar. Entre com sua conta em Configurações para sincronizar.':'Entre com sua conta para sincronizar PC e celular.');return;}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){definirStatusSync('offline','Offline, alterações pendentes: elas serão enviadas quando a internet voltar.');return;}
+  if(syncMeta.pendente){definirStatusSync('pendente','Alterações pendentes de envio para a nuvem.');return;}
+  definirStatusSync('sincronizado','Sincronizado'+(syncMeta.ultimoSync?' às '+new Date(syncMeta.ultimoSync).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'.');
+}
+function marcarPendente(){syncMeta.pendente=true;salvarMetaSync();if(syncUser)atualizarStatusSync();}
+function clonarSync(obj){return JSON.parse(JSON.stringify(obj));}
+function estadoLimpo(estado){
+  if(!estado)return true;
+  for(var i=0;i<COLECOES_SYNC.length;i++){
+    var col=COLECOES_SYNC[i];
+    if(col==='accounts')continue;
+    if((estado[col]||[]).length>0)return false;
+  }
+  var contas=estado.accounts||[];
+  if(contas.length>1)return false;
+  if(contas.length===1&&Number(contas[0].balance||0)!==0)return false;
+  return true;
+}
+function dadosParaSync(estado){
+  var copia=clonarSync(estado);
+  if(copia.settings)delete copia.settings.pin;
+  return copia;
+}
+function normalizarEstado(dados){
+  var base=estadoInicial();
+  if(!dados||typeof dados!=='object')return base;
+  var novo=Object.assign(base,clonarSync(dados));
+  novo.settings=Object.assign(estadoInicial().settings,dados.settings||{});
+  COLECOES_SYNC.forEach(function(col){if(!Array.isArray(novo[col]))novo[col]=[];});
+  if(!novo.accounts.length)novo.accounts=estadoInicial().accounts;
+  return novo;
+}
+function mesclarEstados(local,remoto){
+  var resultado=Object.assign({},clonarSync(remoto||{}),clonarSync(local||{}));
+  COLECOES_SYNC.forEach(function(col){
+    var porId={},semId=[],ordem=[];
+    (remoto&&remoto[col]||[]).concat(local&&local[col]||[]).forEach(function(item){
+      if(item&&item.id!=null){
+        if(!Object.prototype.hasOwnProperty.call(porId,item.id))ordem.push(item.id);
+        porId[item.id]=clonarSync(item);
+      }else if(item){
+        var chave=JSON.stringify(item);
+        if(semId.indexOf(chave)<0)semId.push(chave);
+      }
+    });
+    resultado[col]=ordem.map(function(id){return porId[id];}).concat(semId.map(function(chave){return JSON.parse(chave);}));
+  });
+  resultado.settings=Object.assign({},(remoto&&remoto.settings)||{},(local&&local.settings)||{});
+  if(local&&local.settings)resultado.settings.pin=local.settings.pin||'';
+  return normalizarEstado(resultado);
+}
+function adotarEstadoRemoto(dadosRemotos,versao){
+  var pinLocal=S.settings.pin||'';
+  S=normalizarEstado(dadosRemotos);
+  S.settings.pin=pinLocal;
+  aplicandoRemoto=true;salvarLocal();aplicandoRemoto=false;
+  syncMeta.versaoBase=versao;syncMeta.pendente=false;syncMeta.ultimoSync=Date.now();salvarMetaSync();
+  desbloqueado=desbloqueado||!pinLocal;
+  mostrarPin();render();atualizarStatusSync();
+}
+function htmlSyncConfig(){
+  var html='<h3>Conta e sincronização</h3><div class="card"><p id="sync-detalhe">'+esc(syncStatusDetalhe||'Sincronização')+'</p>';
+  if(!syncConfigurado()){
+    html+='<p>A sincronização ainda não foi configurada neste pacote. Depois de criar o projeto no Supabase e preencher o <b>config.js</b>, o login aparece aqui.</p>';
+  }else if(syncUser){
+    html+='<p>Conectado como <b>'+esc(syncUser.email||'')+'</b>. Use a mesma conta no PC e no celular.</p>'
+      +'<div class="acoes"><button class="btn" onclick="sincronizarAgora()">Sincronizar agora</button>'
+      +'<button class="btn sec" onclick="sairConta()">Sair da conta</button></div>'
+      +'<p><small>Sair da conta não apaga os dados deste aparelho. O PIN não sincroniza: cada aparelho tem o seu.</small></p>';
+  }else{
+    html+='<div class="acoes"><button class="btn bloco" onclick="mostrarLogin()">Entrar / criar conta</button></div>';
+  }
+  return html+'</div>';
+}
+function mostrarLogin(mensagem){
+  var tela=document.getElementById('login-tela');
+  if(!tela)return;
+  tela.style.display='flex';
+  tela.innerHTML='<img src="'+esc(S.settings.logo||'logo.png')+'" alt="">'
+    +'<h2 style="margin:0">'+esc(S.settings.storeName||'MR Construção')+'</h2>'
+    +'<p style="margin:0">Entre para sincronizar PC e celular</p>'
+    +'<div class="caixa">'
+    +campo('E-mail','login-email','email','','autocomplete="email"')
+    +campo('Senha','login-senha','password','','autocomplete="current-password" onkeydown="if(event.key===\'Enter\')entrarConta()"')
+    +'<div id="login-msg">'+esc(mensagem||'')+'</div>'
+    +'<div class="acoes"><button class="btn bloco" onclick="entrarConta()">Entrar</button></div>'
+    +'<div class="acoes"><button class="btn sec bloco" onclick="criarConta()">Criar conta</button></div>'
+    +'<div class="acoes"><button class="btn sec bloco" onclick="continuarLocal()">Continuar só neste aparelho</button></div>'
+    +'<p><small>Use o mesmo e-mail e senha no PC e no celular. Sem entrar, os dados ficam só neste aparelho.</small></p>'
+    +'</div>';
+}
+function esconderLogin(){var tela=document.getElementById('login-tela');if(tela)tela.style.display='none';}
+function msgLogin(texto){var el=document.getElementById('login-msg');if(el)el.textContent=texto;}
+function continuarLocal(){syncBypass=true;esconderLogin();atualizarStatusSync();if(view==='config')render();}
+function credenciaisLogin(){
+  var email=val('login-email').trim(),senha=val('login-senha');
+  if(!email||email.indexOf('@')<0){msgLogin('Digite um e-mail válido.');return null;}
+  if(!senha||senha.length<6){msgLogin('A senha precisa ter pelo menos 6 caracteres.');return null;}
+  return{email:email,password:senha};
+}
+async function entrarConta(){
+  var cred=credenciaisLogin();if(!cred||!sb)return;
+  msgLogin('Entrando…');
+  try{
+    var r=await sb.auth.signInWithPassword(cred);
+    if(r.error){msgLogin('Não consegui entrar. Confira e-mail e senha. ('+r.error.message+')');return;}
+    if(r.data&&r.data.user)await iniciarSessao(r.data.user);
+  }catch(e){msgLogin('Sem conexão para entrar agora. Confira a internet e tente de novo.');}
+}
+async function criarConta(){
+  var cred=credenciaisLogin();if(!cred||!sb)return;
+  msgLogin('Criando conta…');
+  try{
+    var r=await sb.auth.signUp(cred);
+    if(r.error){msgLogin('Não consegui criar a conta. ('+r.error.message+')');return;}
+    if(r.data&&r.data.session&&r.data.user){await iniciarSessao(r.data.user);return;}
+    msgLogin('Conta criada! Se o Supabase pedir confirmação, abra seu e-mail, confirme e depois toque em Entrar.');
+  }catch(e){msgLogin('Sem conexão para criar a conta agora. Confira a internet e tente de novo.');}
+}
+async function sairConta(){
+  if(syncMeta.pendente&&!confirm('Existem alterações ainda não enviadas para a nuvem. Sair mesmo assim?'))return;
+  try{if(sb)await sb.auth.signOut();}catch(e){}
+  encerrarSessaoLocal();
+  mostrarLogin('Você saiu da conta. Os dados continuam neste aparelho.');
+}
+function encerrarSessaoLocal(){
+  syncUser=null;syncBypass=false;
+  if(sb&&syncCanal){try{sb.removeChannel(syncCanal);}catch(e){}syncCanal=null;}
+  atualizarStatusSync();
+  if(view==='config')render();
+}
+function assinarRealtime(){
+  if(!sb||!syncUser)return;
+  if(syncCanal){try{sb.removeChannel(syncCanal);}catch(e){}}
+  try{
+    syncCanal=sb.channel('loja_estado_'+syncUser.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:'loja_estado',filter:'user_id=eq.'+syncUser.id},function(payload){
+        var v=payload&&payload.new?Number(payload.new.versao):0;
+        if(v&&syncMeta.versaoBase!=null&&v<=syncMeta.versaoBase)return;
+        puxarRemoto();
+      })
+      .subscribe();
+  }catch(e){/* polling/foco continua como reserva */}
+}
+async function iniciarSessao(user){
+  if(!user)return;
+  if(syncMeta.userId&&syncMeta.userId!==user.id){
+    if(!estadoLimpo(S)&&!confirm('Este aparelho tem dados de outra conta. Mesclar esses dados na conta que acabou de entrar? Cancelar sai da conta sem mesclar.')){
+      try{await sb.auth.signOut();}catch(e){}
+      encerrarSessaoLocal();
+      mostrarLogin('Entrada cancelada para não misturar contas.');
+      return;
+    }
+    syncMeta.versaoBase=null;
+  }
+  syncMeta.userId=user.id;salvarMetaSync();
+  syncUser=user;syncBypass=false;
+  esconderLogin();
+  definirStatusSync('sincronizando','Sincronizando com a nuvem…');
+  if(view==='config')render();
+  assinarRealtime();
+  await puxarRemoto();
+  if(syncMeta.pendente)await enviarPush();
+  atualizarStatusSync();
+}
+function agendarPush(){
+  if(!syncConfigurado()||!syncUser)return;
+  if(syncTimer)clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){enviarPush();},1200);
+}
+function agendarRetrySync(){
+  if(syncRetryTimer)clearTimeout(syncRetryTimer);
+  syncRetryTimer=setTimeout(function(){if(syncUser){puxarRemoto();}},15000);
+}
+async function enviarPush(){
+  if(!sb||!syncUser||!syncMeta.pendente)return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){atualizarStatusSync();return;}
+  if(syncOcupado)return;
+  syncOcupado=true;
+  definirStatusSync('sincronizando','Enviando alterações para a nuvem…');
+  var geracaoEnviada=geracaoLocal;
+  try{
+    for(var tentativa=0;tentativa<3;tentativa++){
+      var dados=dadosParaSync(S);
+      var agora=new Date().toISOString();
+      if(syncMeta.versaoBase==null){
+        var ins=await sb.from('loja_estado').insert({user_id:syncUser.id,dados:dados,versao:1,atualizado_em:agora}).select('versao').single();
+        if(ins.error){
+          if(ins.error.code==='23505'){await puxarRemoto(true);continue;}
+          throw ins.error;
+        }
+        syncMeta.versaoBase=1;
+      }else{
+        var novaVersao=Number(syncMeta.versaoBase)+1;
+        var upd=await sb.from('loja_estado').update({dados:dados,versao:novaVersao,atualizado_em:agora}).eq('user_id',syncUser.id).eq('versao',syncMeta.versaoBase).select('versao');
+        if(upd.error)throw upd.error;
+        if(!upd.data||!upd.data.length){await puxarRemoto(true);continue;}
+        syncMeta.versaoBase=novaVersao;
+      }
+      syncMeta.ultimoSync=Date.now();
+      if(geracaoLocal===geracaoEnviada)syncMeta.pendente=false;
+      salvarMetaSync();
+      break;
+    }
+    atualizarStatusSync();
+  }catch(e){
+    definirStatusSync('erro','Erro ao sincronizar. Vou tentar de novo em instantes; suas alterações estão salvas neste aparelho.');
+    agendarRetrySync();
+  }finally{
+    syncOcupado=false;
+    if(pullDepois){pullDepois=false;puxarRemoto();}
+    else if(syncMeta.pendente&&geracaoLocal!==geracaoEnviada)agendarPush();
+  }
+}
+async function puxarRemoto(forcar){
+  if(!sb||!syncUser)return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){atualizarStatusSync();return;}
+  if(syncOcupado&&!forcar){pullDepois=true;return;}
+  try{
+    var r=await sb.from('loja_estado').select('dados,versao').eq('user_id',syncUser.id).maybeSingle();
+    if(r.error)throw r.error;
+    if(!r.data){
+      syncMeta.versaoBase=null;syncMeta.pendente=true;salvarMetaSync();
+      if(!syncOcupado)await enviarPush();
+      return;
+    }
+    var versaoRemota=Number(r.data.versao||1);
+    if(syncMeta.versaoBase!=null&&versaoRemota<=Number(syncMeta.versaoBase)){
+      if(syncMeta.pendente&&!syncOcupado)await enviarPush();
+      else atualizarStatusSync();
+      return;
+    }
+    var remoto=normalizarEstado(r.data.dados);
+    if(!syncMeta.pendente&&(syncMeta.versaoBase!=null||estadoLimpo(S))){
+      adotarEstadoRemoto(remoto,versaoRemota);
+    }else{
+      S=mesclarEstados(S,remoto);
+      aplicandoRemoto=true;salvarLocal();aplicandoRemoto=false;
+      syncMeta.versaoBase=versaoRemota;syncMeta.pendente=true;salvarMetaSync();
+      render();
+      if(!syncOcupado)await enviarPush();
+    }
+  }catch(e){
+    definirStatusSync('erro','Erro ao buscar dados da nuvem. Vou tentar de novo em instantes.');
+    agendarRetrySync();
+  }
+}
+async function sincronizarAgora(){
+  if(!syncUser){mostrarLogin();return;}
+  definirStatusSync('sincronizando','Sincronizando agora…');
+  await puxarRemoto();
+  if(syncMeta.pendente)await enviarPush();
+  atualizarStatusSync();
+  if(view==='config')render();
+}
+async function iniciarSync(){
+  atualizarStatusSync();
+  if(!syncConfigurado())return;
+  if(typeof supabase==='undefined'||!supabase.createClient){
+    definirStatusSync('erro','A biblioteca de sincronização não carregou. O app continua funcionando só neste aparelho.');
+    return;
+  }
+  sb=supabase.createClient(String(window.MR_SUPABASE_URL).trim(),String(window.MR_SUPABASE_ANON_KEY).trim(),{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'mr-supabase-auth'}
+  });
+  sb.auth.onAuthStateChange(function(evento,session){
+    if(evento==='SIGNED_OUT'){encerrarSessaoLocal();return;}
+    if(evento==='SIGNED_IN'&&session&&session.user&&(!syncUser||syncUser.id!==session.user.id))iniciarSessao(session.user);
+  });
+  try{
+    var r=await sb.auth.getSession();
+    if(r.data&&r.data.session&&r.data.session.user){await iniciarSessao(r.data.session.user);return;}
+  }catch(e){/* sem conexão: a tela de login oferece uso local */}
+  atualizarStatusSync();
+  mostrarLogin();
+}
+window.addEventListener('online',function(){if(syncUser){puxarRemoto();if(syncMeta.pendente)agendarPush();}else atualizarStatusSync();});
+window.addEventListener('offline',function(){atualizarStatusSync();});
+window.addEventListener('focus',function(){if(syncUser)puxarRemoto();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncUser)puxarRemoto();});
+setInterval(function(){if(syncUser&&!document.hidden)puxarRemoto();},30000);
+
+mostrarPin();
+render();
+iniciarSync();
+</script>
+</body>
+</html>
