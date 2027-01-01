@@ -286,6 +286,22 @@ button.est-card.ativo{border-color:var(--laranja);background:#fff4dd;box-shadow:
   .ped-qtd{grid-area:qtd}.ped-custo{grid-area:custo}.ped-sub{grid-area:sub;align-self:center;font-size:17px}
   .ped-item>.btn{grid-area:remover}
 }
+/* ---------- Limite de fiado e fluxo de caixa previsto ---------- */
+.limite-box{background:#fffdf9;border:1px solid var(--borda);border-left:6px solid var(--laranja);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.55}
+.limite-box.estourado{background:var(--vermelho-bg);border-color:#f3c2c2;border-left-color:var(--vermelho)}
+.barra.estourada i{background:linear-gradient(90deg,#f87171,var(--vermelho))}
+.aviso-limite{border-radius:13px;padding:11px 13px;margin-top:10px;font-size:14px;font-weight:750;line-height:1.55;background:#fff4dd;color:#7c4a03;border:1px solid #f2d492}
+.aviso-limite.estourado{background:var(--vermelho-bg);color:#991b1b;border-color:#f3c2c2}
+.aviso-limite.ok{background:var(--verde-bg);color:#166534;border-color:#bfe6cc}
+.met-col.neg .met-col-barra i{background:linear-gradient(180deg,#f87171,var(--vermelho))}
+.met-col.neg .met-col-val{color:var(--vermelho)}
+.fluxo-dia{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:13px 15px;margin-bottom:10px;box-shadow:var(--sombra)}
+.fluxo-dia-topo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:900;margin-bottom:6px}
+.fluxo-dia-topo small{color:var(--cinza);font-weight:750}
+.fluxo-linha{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #f3ead9;line-height:1.45}
+.fluxo-linha .info{min-width:0}
+.fluxo-linha small{display:block;color:var(--cinza);font-weight:650}
+.fluxo-linha b{white-space:nowrap}
 /* ---------- Scanner de código de barras ---------- */
 #scanner{position:fixed;inset:0;z-index:90;background:rgba(15,10,4,.82);display:none;align-items:center;justify-content:center;padding:16px}
 .scan-caixa{background:#fff;border-radius:22px;padding:20px;width:100%;max-width:480px;max-height:94vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.45)}
@@ -408,13 +424,13 @@ function vazio(msg){return '<div class="vazio">'+esc(msg)+'</div>';}
 function cabecalho(icone,titulo,sub){return '<div class="pagina-cabecalho"><div class="pagina-icone">'+icone+'</div><div><h2>'+titulo+'</h2><p>'+sub+'</p></div></div>';}
 function ir(v){view=v;filtro='';render();window.scrollTo(0,0);}
 var NAV=[['inicio','🏠','Início'],['vendas','🧾','Vendas'],['estoque','📦','Estoque'],['contas','📅','Contas'],['mais','☰','Mais']];
-function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
+function renderNav(){document.getElementById('nav').innerHTML=NAV.map(function(n){var ativo=view===n[0]||(n[0]==='mais'&&['orcamentos','clientes','fornecedores','compras','caixa','bancos','relatorios','metas','config','cobrancas','reposicao','entregas','pedidos','fluxo'].indexOf(view)>=0);return '<button class="'+(ativo?'ativo':'')+'" onclick="ir(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';}).join('');}
 function render(){
   document.getElementById('nome-loja').textContent=S.settings.storeName||'MR Construção';
   document.getElementById('logo-topo').src=S.settings.logo||'logo.png';
   renderNav();
   var el=document.getElementById('app');
-  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos};
+  var telas={inicio:telaInicio,vendas:telaVendas,estoque:telaEstoque,contas:telaContas,mais:telaMais,orcamentos:telaOrcamentos,clientes:telaClientes,fornecedores:telaFornecedores,compras:telaCompras,caixa:telaCaixa,bancos:telaBancos,relatorios:telaRelatorios,metas:telaMetas,config:telaConfig,cobrancas:telaCobrancas,reposicao:telaReposicao,entregas:telaEntregas,pedidos:telaPedidos,fluxo:telaFluxo};
   el.innerHTML=(telas[view]||telaInicio)();
 }
 function fecharModal(){pararCameraScanner();document.getElementById('modal').innerHTML='';}
@@ -445,6 +461,8 @@ function telaInicio(){
     +'<div class="card"><span class="icone">🧾</span><div class="rot">Despesas pagas no mês</div><div class="val neg">'+brl(despesas)+'</div></div></div>';
   var metIv=metIntervalo('mes'),metR=metCalcular(metIv.de,metIv.ate),metAnt=metCalcular(metIv.antDe,metIv.antAte);
   html+='<button type="button" class="met-resumo-painel" onclick="ir(\'relatorios\')"><span>📊 <b>Faturamento do mês: '+brl(metR.faturamento)+'</b> '+metComparativo(metR.faturamento,metAnt.faturamento)+'<small>Ticket médio '+brl(metR.ticket)+' · '+metR.nVendas+' venda(s) no mês</small></span><span class="met-resumo-seta">Ver métricas ›</span></button>';
+  var fx30=fluxoCalcular(30);
+  html+='<button type="button" class="met-resumo-painel" onclick="ir(\'fluxo\')"><span>🌊 <b>Saldo previsto em 30 dias: '+brl(fx30.saldoFinal)+'</b>'+(fx30.primeiroNegativo?' <span class="met-comp neg">⚠️ caixa fica negativo em '+fmtData(fx30.primeiroNegativo)+'</span>':'')+'<small>Entra '+brl(fx30.totalEntra)+' · sai '+brl(fx30.totalSai)+' nas contas já lançadas</small></span><span class="met-resumo-seta">Ver fluxo ›</span></button>';
   if(meta>0){var pct=Math.min(100,Math.round(vMes/meta*100));html+='<div class="card meta-card"><div class="rot">🎯 Meta do mês: '+brl(meta)+' ('+pct+'%)</div><div class="barra" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';}
   html+='<div class="acoes"><button class="btn" onclick="formVenda()">＋ Nova venda</button><button class="btn sec" onclick="formProduto()">＋ Produto</button><button class="btn sec" onclick="formConta()">＋ Conta</button><button class="btn sec" onclick="ir(\'orcamentos\')">Orçamentos</button><button class="btn sec" onclick="ir(\'pedidos\')">Pedidos de compra</button></div>';
   if(vencidas.length)html+='<div class="alerta">⚠️ <b>'+vencidas.length+' conta(s) vencida(s)</b> somando '+brl(vencidas.reduce(function(s,b){return s+saldoContaBill(b);},0))+'. <a href="#" onclick="ir(\'contas\');return false">Ver contas</a></div>';
@@ -459,7 +477,7 @@ function telaInicio(){
   return html;
 }
 function telaMais(){
-  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
+  var itens=[['orcamentos','📋','Orçamentos','Monte e envie pelo WhatsApp'],['clientes','👥','Clientes e fiado','Cadastro e quem está devendo'],['cobrancas','💬','Cobranças de fiado','Vencidos e cobrança no WhatsApp'],['entregas','🚚','Entregas','Separação e entrega na obra'],['pedidos','🧾','Pedidos de compra','Código, quantidade e total'],['reposicao','🔁','Lista de reposição','O que está acabando'],['fornecedores','🏭','Fornecedores','Quem fornece pra loja'],['compras','🛒','Compras','Entrada de mercadoria'],['caixa','💵','Caixa do dia','Abertura e fechamento'],['bancos','🏦','Bancos e cartões','Saldos e faturas'],['relatorios','📊','Métricas e faturamento','Faturamento, lucro e gráficos'],['fluxo','🌊','Fluxo de caixa previsto','Saldo dia a dia dos próximos dias'],['metas','🎯','Metas','Objetivos da loja'],['config','⚙️','Configurações','Sincronização e backup']];
   return ''+cabecalho('🧭','Mais opções','Orçamentos, clientes, caixa, relatórios e ajustes')+'<div class="menu-mais">'+itens.map(function(i){return '<button onclick="ir(\''+i[0]+'\')"><span>'+i[1]+'</span>'+i[2]+'<small>'+i[3]+'</small></button>';}).join('')+'</div>';
 }
 /* ---------- Editor de itens (venda/orçamento/compra) ---------- */
@@ -610,6 +628,26 @@ function vendaClienteMudou(){
   var fiadoSemCliente=val('v-pag')==='fiado'&&!(sel&&sel.value);
   if(sel)sel.classList.toggle('campo-alerta',fiadoSemCliente);
   if(aviso)aviso.style.display=fiadoSemCliente?'':'none';
+  vendaLimiteAviso();
+}
+function vendaLimiteInfo(){
+  // Só fiado entra no limite (parcelado fica fora, como pedido).
+  if(val('v-pag')!=='fiado')return null;
+  var c=cliente(val('v-cliente'));if(!c)return null;
+  var limite=Number(c.creditLimit||0);if(!(limite>0))return null;
+  var devendo=dividaCliente(c.id),total=Math.max(0,vendaTotalAtual());
+  return{cliente:c,limite:limite,devendo:devendo,total:total,depois:devendo+total,estoura:devendo+total>limite+0.004};
+}
+function vendaLimiteAviso(){
+  var box=document.getElementById('v-limite-aviso');if(!box)return;
+  var info=vendaLimiteInfo();
+  if(!info){box.style.display='none';box.innerHTML='';return;}
+  box.style.display='';
+  box.className='aviso-limite'+(info.estoura?' estourado':' ok');
+  box.innerHTML=(info.estoura?'🔴 <b>Passa do limite de fiado!</b> ':'📒 <b>Limite de fiado de '+esc(info.cliente.name)+':</b> ')
+    +'limite '+brl(info.limite)+' · já devendo '+brl(info.devendo)+' · esta venda '+brl(info.total)
+    +' · <b>total depois: '+brl(info.depois)+'</b>'
+    +(info.estoura?' — '+brl(info.depois-info.limite)+' acima do limite.':' — ainda sobra '+brl(info.limite-info.depois)+' de limite.');
 }
 function vendaRecebidoRapido(valor){
   var el=document.getElementById('v-recebido');if(!el)return;
@@ -647,7 +685,7 @@ function formVenda(deOrcamento){
     +'<div id="bloco-taxa" style="display:none">'+campo('Taxa da maquininha (%)','v-taxa','text','0','inputmode="decimal"')+'</div>'
     +'<div id="bloco-parcelas" style="display:none">'+campo('Parcelas','v-parcelas','number',1,'min="1" max="36"')+'</div>'
     +'<div id="bloco-venc" style="display:none">'+campo('Vencimento (fiado/parcelado)','v-venc','date',addDias(hoje(),30))+'</div>'
-    +'<div id="bloco-fiado-aviso" style="display:none"><div class="aviso-preco" id="v-fiado-aviso" style="display:none">⚠️ Fiado sem cliente: escolha o cliente lá em cima pra saber quem deve.</div></div>'
+    +'<div id="bloco-fiado-aviso" style="display:none"><div class="aviso-preco" id="v-fiado-aviso" style="display:none">⚠️ Fiado sem cliente: escolha o cliente lá em cima pra saber quem deve.</div><div id="v-limite-aviso" style="display:none"></div><p style="color:var(--cinza);font-size:13px;font-weight:650;margin:8px 0 0">O limite de fiado vale só para o fiado — venda parcelada não entra nessa conta.</p></div>'
     +campoSel('Conta que recebe','v-conta',opcoes(S.accounts,'caixa'))
     +campo('Obra / endereço de entrega','v-obra','text',q?q.obra:'')
     +'</div>'
@@ -668,11 +706,14 @@ function calcTroco(){
     var rec=num(val('v-recebido'));
     trocoEl.textContent=(val('v-pag')==='dinheiro'&&rec>0)?('Troco: '+brl(Math.max(0,rec-total))+(rec<total?' (faltam '+brl(total-rec)+')':'')):'';
   }
+  vendaLimiteAviso();
 }
 function salvarVenda(){
   var itens=itensValidos();
   if(!itens.length){alert('Escolha pelo menos um produto.');return;}
   for(var k=0;k<itens.length;k++){var p=prod(itens[k].productId);if(p&&Number(p.stock)<itens[k].qty&&!confirm('Estoque de '+p.name+' é '+p.stock+' '+p.unit+', menor que a venda. Vender mesmo assim?'))return;}
+  var limInfo=vendaLimiteInfo();
+  if(limInfo&&limInfo.estoura&&!confirm('⚠️ '+limInfo.cliente.name+' vai passar do limite de fiado!\nLimite: '+brl(limInfo.limite)+'\nJá devendo: '+brl(limInfo.devendo)+'\nEsta venda: '+brl(limInfo.total)+'\nTotal depois: '+brl(limInfo.depois)+' ('+brl(limInfo.depois-limInfo.limite)+' acima do limite)\n\nSalvar mesmo assim?'))return;
   var v={id:uid(),date:val('v-data')||hoje(),customerId:val('v-cliente'),items:itens,discount:num(val('v-desconto')),freight:num(val('v-frete')),payment:val('v-pag'),installments:Math.max(1,parseInt(val('v-parcelas'))||1),dueDate:val('v-venc'),feePct:num(val('v-taxa')),received:num(val('v-recebido')),accountId:val('v-conta'),obra:val('v-obra'),status:'ativa',quoteId:val('v-orc')};
   var total=totalVenda(v),liquido=total*(1-v.feePct/100);
   itens.forEach(function(i){var p=prod(i.productId);if(p){p.stock=Number(p.stock||0)-i.qty;S.stockMoves.push({id:uid(),date:v.date,productId:p.id,qty:-i.qty,reason:'venda'});}});
@@ -1036,22 +1077,45 @@ function confirmarImportacao(){
 }
 
 /* ---------- Clientes / fiado ---------- */
-function dividaCliente(id){return S.bills.filter(function(b){return b.type==='receber'&&b.customerId===id&&!b.cancelled;}).reduce(function(s,b){return s+saldoContaBill(b);},0);}
+function dividaCliente(id){
+  var canceladas=metVendasCanceladas();
+  return S.bills.filter(function(b){return b.type==='receber'&&b.customerId===id&&!b.cancelled&&!(b.saleId&&canceladas[b.saleId]);})
+    .reduce(function(s,b){return s+saldoContaBill(b);},0);
+}
+function limiteCliente(c){
+  var limite=Number((c&&c.creditLimit)||0);
+  if(!(limite>0))return null;
+  var devendo=dividaCliente(c.id);
+  return{limite:limite,devendo:devendo,disponivel:limite-devendo,estourado:devendo>limite+0.004,
+    pct:Math.min(100,Math.round(devendo/limite*100))};
+}
+function limiteHtml(c){
+  var l=limiteCliente(c);
+  if(!l)return '<div class="limite-box">📒 <b>Limite de fiado:</b> sem limite definido. <small>Edite o cliente para definir um limite.</small></div>';
+  return '<div class="limite-box'+(l.estourado?' estourado':'')+'">'
+    +(l.estourado?'🔴 <b>Acima do limite de fiado!</b><br>':'📒 <b>Limite de fiado</b><br>')
+    +'Limite: <b>'+brl(l.limite)+'</b> · já devendo: <b>'+brl(l.devendo)+'</b> · '
+    +(l.estourado?'passou <b>'+brl(-l.disponivel)+'</b> do limite':'ainda pode pegar: <b>'+brl(l.disponivel)+'</b>')
+    +'<div class="barra'+(l.estourado?' estourada':'')+'" style="margin-top:8px"><i style="width:'+l.pct+'%"></i></div>'
+    +'<small>'+l.pct+'% do limite usado</small></div>';
+}
 function telaClientes(){
   var totalFiado=S.customers.reduce(function(s,c){return s+dividaCliente(c.id);},0);
   return ''+cabecalho('👥','Clientes e fiado','Cadastro, dívidas e histórico de compras')+'<div class="resumo-linha"><span>💳 Total a receber de clientes</span><b>'+brl(totalFiado)+'</b></div>'
     +'<div class="acoes"><button class="btn" onclick="formCliente()">＋ Novo cliente</button><button class="btn sec" onclick="ir(\'cobrancas\')">💬 Cobranças de fiado</button></div>'
-    +(S.customers.length?'<div class="lista">'+S.customers.map(function(c){var d=dividaCliente(c.id);
-      return '<div class="item"><div class="info"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'')+(c.obra?' · '+esc(c.obra):'')+'</small></div>'
-      +(d>0?'<span class="selo vermelho">deve '+brl(d)+'</span>':'<span class="selo verde">em dia</span>')
+    +(S.customers.length?'<div class="lista">'+S.customers.map(function(c){var d=dividaCliente(c.id),l=limiteCliente(c);
+      return '<div class="item"><div class="info"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'')+(c.obra?' · '+esc(c.obra):'')
+      +(l?'<br>Limite de fiado '+brl(l.limite)+' · '+(l.estourado?'🔴 <b>'+brl(-l.disponivel)+' acima do limite</b>':'pode pegar '+brl(l.disponivel)):'')+'</small></div>'
+      +(l&&l.estourado?'<span class="selo vermelho">🔴 acima do limite</span>':(d>0?'<span class="selo vermelho">deve '+brl(d)+'</span>':'<span class="selo verde">em dia</span>'))
       +'<button class="btn sec peq" onclick="detalheCliente(\''+c.id+'\')">Ver</button></div>';}).join('')+'</div>'
       :vazio('Nenhum cliente cadastrado ainda.'));
 }
 function formCliente(id){
-  var c=id?cliente(id):{name:'',phone:'',address:'',obra:'',notes:''};
+  var c=id?cliente(id):{name:'',phone:'',address:'',obra:'',notes:'',creditLimit:0};
   abrirModal('<h3>'+(id?'Editar cliente':'Novo cliente')+'</h3>'
     +campo('Nome','c-nome','text',c.name)+campo('WhatsApp / telefone','c-tel','tel',c.phone)
     +campo('Endereço','c-end','text',c.address)+campo('Obra','c-obra','text',c.obra)
+    +campo('Limite de fiado (R$) — vazio ou 0 = sem limite','c-limite','text',Number(c.creditLimit)>0?String(c.creditLimit).replace('.',','):'','inputmode="decimal" placeholder="Ex.: 500,00"')
     +'<label>Observações</label><textarea id="c-obs">'+esc(c.notes||'')+'</textarea>'
     +'<input type="hidden" id="c-id" value="'+(id||'')+'">'
     +'<div class="acoes"><button class="btn bloco" onclick="salvarCliente()">Salvar cliente</button><button class="btn sec bloco" onclick="fecharModal()">Cancelar</button></div>');
@@ -1059,7 +1123,7 @@ function formCliente(id){
 function salvarCliente(){
   var nome=val('c-nome').trim();if(!nome){alert('Dê um nome ao cliente.');return;}
   var id=val('c-id'),c=id?cliente(id):{id:uid()};
-  c.name=nome;c.phone=val('c-tel');c.address=val('c-end');c.obra=val('c-obra');c.notes=val('c-obs');
+  c.name=nome;c.phone=val('c-tel');c.address=val('c-end');c.obra=val('c-obra');c.notes=val('c-obs');c.creditLimit=Math.max(0,num(val('c-limite')));
   if(!id)S.customers.push(c);
   salvar();fecharModal();ir('clientes');
 }
@@ -1068,7 +1132,7 @@ function detalheCliente(id){
   var contas=S.bills.filter(function(b){return b.customerId===id&&!b.cancelled;}).sort(function(a,b){return a.dueDate.localeCompare(b.dueDate);});
   var vendas=S.sales.filter(function(v){return v.customerId===id;}).sort(function(a,b){return b.date.localeCompare(a.date);});
   abrirModal('<h3>'+esc(c.name)+'</h3><p>'+esc(c.phone||'')+(c.address?'<br>'+esc(c.address):'')+(c.obra?'<br>Obra: '+esc(c.obra):'')+'</p>'
-    +'<p><b>Saldo devedor: '+brl(dividaCliente(id))+'</b></p>'
+    +'<p><b>Saldo devedor: '+brl(dividaCliente(id))+'</b></p>'+limiteHtml(c)
     +'<div class="acoes"><button class="btn sec peq" onclick="formCliente(\''+id+'\')">Editar</button>'
     +(dividaCliente(id)>0?'<button class="btn peq" onclick="cobrarCliente(\''+id+'\')">Cobrar no WhatsApp</button>':'')+'</div>'
     +'<h3>Contas</h3>'+(contas.length?contas.map(function(b){return '<p>'+esc(b.description)+'<br><small>Vence '+fmtData(b.dueDate)+' · falta '+brl(saldoContaBill(b))+'</small> '+seloBill(b)+(saldoContaBill(b)>0?' <button class="btn peq" onclick="formPagamento(\''+b.id+'\')">Receber</button>':'')+'</p>';}).join(''):vazio('Sem contas.'))
@@ -1275,8 +1339,10 @@ function telaCobrancas(){
         +'<button class="btn sec peq" onclick="formPagamento(\''+b.id+'\')">Receber</button>'
         +'<button class="btn peq" onclick="cobrarConta(\''+b.id+'\')">💬 Cobrar</button></div>';
     }).join('');
+    var lc=c?limiteCliente(c):null;
     return '<div class="item cob-item"><div class="info"><b>'+esc(c?c.name:'Cliente')+' — deve '+brl(tot)+'</b>'
-      +'<small>'+(c&&c.phone?esc(c.phone):'⚠️ sem telefone cadastrado')+'</small>'+linhas+'</div>'
+      +(lc&&lc.estourado?' <span class="selo vermelho">🔴 acima do limite de '+brl(lc.limite)+'</span>':'')
+      +'<small>'+(c&&c.phone?esc(c.phone):'⚠️ sem telefone cadastrado')+(lc&&!lc.estourado?' · limite '+brl(lc.limite)+' · pode pegar '+brl(lc.disponivel):'')+'</small>'+linhas+'</div>'
       +'<button class="btn peq" onclick="cobrarCliente(\''+g.customerId+'\')">💬 Cobrar tudo</button></div>';
   }).join('')+'</div>';
   return html;
@@ -2197,13 +2263,13 @@ function telaRelatorios(){
         return '<div class="item"><div class="info"><b>'+esc(p.name)+'</b><small>'+p.stock+' '+esc(p.unit)+' · '+brl(Number(p.stock)*Number(p.cost||0))+' parado</small></div></div>';
       }).join('')+'</div>'+(parado.length>8?'<p class="met-periodo-rot">…e mais '+(parado.length-8)+' produto(s) parados.</p>':'')
       :vazio('Nenhum material parado.'));
-  var fluxo=S.bills.filter(function(b){return !b.cancelled&&saldoContaBill(b)>0&&b.dueDate<=addDias(h,30);});
-  var entra=fluxo.filter(function(b){return b.type==='receber';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
-  var sai=fluxo.filter(function(b){return b.type==='pagar';}).reduce(function(s,b){return s+saldoContaBill(b);},0);
-  html+='<h3>Fluxo de caixa — próximos 30 dias</h3><div class="grid">'
-    +'<div class="card"><div class="rot">Vai entrar</div><div class="val pos">'+brl(entra)+'</div></div>'
-    +'<div class="card"><div class="rot">Vai sair</div><div class="val neg">'+brl(sai)+'</div></div>'
-    +'<div class="card"><div class="rot">Saldo do período</div><div class="val '+(entra-sai<0?'neg':'pos')+'">'+brl(entra-sai)+'</div></div></div>';
+  var fx30=fluxoCalcular(30);
+  html+='<h3>Fluxo de caixa previsto — próximos 30 dias</h3><div class="grid">'
+    +'<div class="card"><div class="rot">Vai entrar</div><div class="val pos">'+brl(fx30.totalEntra)+'</div></div>'
+    +'<div class="card"><div class="rot">Vai sair</div><div class="val neg">'+brl(fx30.totalSai)+'</div></div>'
+    +'<div class="card"><div class="rot">Saldo previsto no fim</div><div class="val '+(fx30.saldoFinal<0?'neg':'pos')+'">'+brl(fx30.saldoFinal)+'</div>'
+    +(fx30.primeiroNegativo?'<small class="neg"><b>⚠️ caixa fica negativo em '+fmtData(fx30.primeiroNegativo)+'</b></small>':'<small>menor saldo '+brl(fx30.menor.saldo)+' em '+fmtData(fx30.menor.date)+'</small>')+'</div></div>'
+    +'<div class="acoes"><button class="btn sec" onclick="ir(\'fluxo\')">🌊 Ver fluxo dia a dia</button></div>';
   html+='<h3>Exportar</h3><div class="acoes"><button class="btn sec" onclick="exportarCSV(\'vendas\')">Vendas (CSV)</button>'
     +'<button class="btn sec" onclick="exportarCSV(\'contas\')">Contas (CSV)</button>'
     +'<button class="btn sec" onclick="exportarCSV(\'estoque\')">Estoque (CSV)</button></div>';
@@ -2211,6 +2277,97 @@ function telaRelatorios(){
     +'Lucro bruto estimado é a receita dos itens (sem frete, já tirando o desconto) menos o custo da mercadoria, usando o custo guardado na venda ou o do cadastro atual. '
     +'Recebido soma as vendas à vista (dinheiro, Pix e débito, líquido da taxa da maquininha) com os recebimentos lançados nas contas a receber — crédito, parcelado e fiado só entram quando o dinheiro cai. '
     +'Resultado de caixa é recebido menos despesas pagas; é diferente do lucro.</p>';
+  return html;
+}
+
+/* ---------- Fluxo de caixa previsto ---------- */
+var fluxoDias=30;
+function fluxoDiasMudou(d){fluxoDias=d;render();}
+function fluxoCalcular(dias){
+  var h=hoje(),fim=addDias(h,dias-1),canceladas=metVendasCanceladas();
+  var saldoInicial=S.accounts.reduce(function(s,a){return s+Number(a.balance||0);},0);
+  var porDia={},i,d;
+  for(i=0;i<dias;i++){d=addDias(h,i);porDia[d]={date:d,entra:0,sai:0,items:[]};}
+  var totalEntra=0,totalSai=0,vencidoEntra=0,vencidoSai=0,nContas=0;
+  S.bills.forEach(function(b){
+    if(b.cancelled)return;
+    if(b.saleId&&canceladas[b.saleId])return;
+    var saldo=saldoContaBill(b);
+    if(saldo<=0.004)return;
+    var venc=b.dueDate||h;
+    if(venc>fim)return;
+    var efetiva=venc<h?h:venc;
+    var dia=porDia[efetiva];if(!dia)return;
+    var item={bill:b,valor:saldo,vencido:venc<h};
+    dia.items.push(item);nContas++;
+    if(b.type==='receber'){dia.entra+=saldo;totalEntra+=saldo;if(item.vencido)vencidoEntra+=saldo;}
+    else{dia.sai+=saldo;totalSai+=saldo;if(item.vencido)vencidoSai+=saldo;}
+  });
+  var lista=[],saldo=saldoInicial,menor=null,primeiroNegativo='';
+  for(i=0;i<dias;i++){
+    d=addDias(h,i);var dia=porDia[d];
+    dia.items.sort(function(a,b){return String(a.bill.dueDate||'').localeCompare(String(b.bill.dueDate||''));});
+    saldo+=dia.entra-dia.sai;dia.saldo=saldo;
+    lista.push(dia);
+    if(!menor||saldo<menor.saldo)menor={saldo:saldo,date:d};
+    if(!primeiroNegativo&&saldo<0)primeiroNegativo=d;
+  }
+  return{dias:dias,inicio:h,fim:fim,saldoInicial:saldoInicial,totalEntra:totalEntra,totalSai:totalSai,
+    saldoFinal:saldo,menor:menor,primeiroNegativo:primeiroNegativo,
+    vencidoEntra:vencidoEntra,vencidoSai:vencidoSai,nContas:nContas,lista:lista};
+}
+function fluxoQuem(b){
+  var c=b.customerId?cliente(b.customerId):null;
+  var f=b.supplierId?fornecedor(b.supplierId):null;
+  return c?c.name:(f?f.name:'');
+}
+function telaFluxo(){
+  var fx=fluxoCalcular(fluxoDias);
+  var chips=[7,15,30,60].map(function(d){
+    return '<button type="button" class="met-chip'+(fluxoDias===d?' ativo':'')+'" onclick="fluxoDiasMudou('+d+')">'+d+' dias</button>';
+  }).join('');
+  var html=''+cabecalho('🌊','Fluxo de caixa previsto','Quanto entra, quanto sai e como fica o saldo dia a dia')
+    +'<div class="met-chips">'+chips+'</div>'
+    +'<p class="met-periodo-rot">De hoje ('+fmtData(fx.inicio)+') até '+fmtData(fx.fim)+' · só contas já lançadas, sem prever vendas futuras. Conta vencida entra em hoje.</p>';
+  if(fx.primeiroNegativo)
+    html+='<div class="alerta" style="background:var(--vermelho-bg);border-color:#f3c2c2;border-left-color:var(--vermelho)">🔴 <b>Atenção: o caixa fica negativo em '+fmtData(fx.primeiroNegativo)+'.</b> Menor saldo previsto: '+brl(fx.menor.saldo)+' em '+fmtData(fx.menor.date)+'. Vale cobrar fiado, negociar vencimento ou segurar compra.</div>';
+  html+='<div class="grid">'
+    +'<div class="card destaque"><span class="icone">🏦</span><div class="rot">Saldo hoje</div><div class="val">'+brl(fx.saldoInicial)+'</div><small>caixa + bancos agora</small></div>'
+    +'<div class="card"><span class="icone">⬆️</span><div class="rot">Vai entrar</div><div class="val pos">'+brl(fx.totalEntra)+'</div><small>'+(fx.vencidoEntra>0?brl(fx.vencidoEntra)+' já vencido':'nada vencido a receber')+'</small></div>'
+    +'<div class="card"><span class="icone">⬇️</span><div class="rot">Vai sair</div><div class="val neg">'+brl(fx.totalSai)+'</div><small>'+(fx.vencidoSai>0?brl(fx.vencidoSai)+' já vencido':'nada vencido a pagar')+'</small></div>'
+    +'<div class="card"><span class="icone">🌊</span><div class="rot">Saldo previsto no fim</div><div class="val '+(fx.saldoFinal<0?'neg':'pos')+'">'+brl(fx.saldoFinal)+'</div><small>em '+fmtData(fx.fim)+'</small></div>'
+    +'<div class="card"><span class="icone">📉</span><div class="rot">Menor saldo do período</div><div class="val '+(fx.menor.saldo<0?'neg':'')+'">'+brl(fx.menor.saldo)+'</div><small>em '+fmtData(fx.menor.date)+'</small></div>'
+    +'</div>';
+  if(!fx.nContas){
+    html+='<div class="vazio" style="margin-top:14px">📅 Nenhuma conta a receber ou a pagar em aberto nos próximos '+fluxoDias+' dias.<br>O saldo fica em '+brl(fx.saldoInicial)+' se nada novo for lançado.'
+      +'<div class="acoes" style="justify-content:center"><button class="btn sec" onclick="ir(\'contas\')">Ver contas</button></div></div>';
+    return html;
+  }
+  var maxAbs=Math.max.apply(null,fx.lista.map(function(d){return Math.abs(d.saldo);}).concat([1]));
+  html+='<h3>Saldo previsto dia a dia</h3><div class="card"><div class="met-grafico">'
+    +fx.lista.map(function(d){
+      var p=d.date.split('-');
+      return '<div class="met-col'+(d.date===fx.inicio?' atual':'')+(d.saldo<0?' neg':'')+'" title="'+fmtData(d.date)+': saldo '+brl(d.saldo)+' (entra '+brl(d.entra)+', sai '+brl(d.sai)+')">'
+        +'<span class="met-col-val">'+metCurto(d.saldo)+'</span>'
+        +'<div class="met-col-barra"><i style="height:'+Math.max(3,Math.round(Math.abs(d.saldo)/maxAbs*100))+'%"></i></div>'
+        +'<span class="met-col-rot">'+p[2]+'/'+p[1]+'</span></div>';
+    }).join('')+'</div>'
+    +'<p class="met-nota" style="margin-top:8px">Barra vermelha = saldo negativo naquele dia. Passe o dedo/mouse numa barra para ver entra e sai do dia.</p></div>';
+  var diasComMov=fx.lista.filter(function(d){return d.items.length;});
+  html+='<h3>Próximos vencimentos</h3>'+diasComMov.map(function(d){
+    var linhas=d.items.map(function(it){
+      var b=it.bill,quem=fluxoQuem(b),receber=b.type==='receber';
+      return '<div class="fluxo-linha"><div class="info"><b>'+esc(b.description||(receber?'A receber':'A pagar'))+'</b>'
+        +(it.vencido?' <span class="selo vermelho">vencido em '+fmtData(b.dueDate)+'</span>':'')
+        +'<small>'+(quem?esc(quem)+' · ':'')+(b.category?esc(b.category)+' · ':'')+'vencimento '+fmtData(b.dueDate||d.date)+'</small></div>'
+        +'<b class="'+(receber?'pos':'neg')+'">'+(receber?'+ ':'− ')+brl(it.valor)+'</b></div>';
+    }).join('');
+    return '<div class="fluxo-dia"><div class="fluxo-dia-topo"><span>'+(d.date===fx.inicio?'Hoje · ':'')+fmtData(d.date)+'</span>'
+      +'<small>entra '+brl(d.entra)+' · sai '+brl(d.sai)+' · saldo no fim do dia <b class="'+(d.saldo<0?'neg':'pos')+'">'+brl(d.saldo)+'</b></small></div>'
+      +linhas+'</div>';
+  }).join('');
+  html+='<p class="met-nota"><b>Como calculamos:</b> saldo de hoje (caixa + bancos) mais as contas a receber em aberto, menos as contas a pagar em aberto, cada uma no seu vencimento. '
+    +'Conta vencida entra em hoje; pagamento parcial entra só pelo que falta. Vendas futuras não entram na previsão — se vender mais, o caixa fica melhor que o previsto.</p>';
   return html;
 }
 /* ---------- Metas ---------- */
